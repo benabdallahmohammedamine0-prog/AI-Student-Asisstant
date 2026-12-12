@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "title": "AI Study Assistant",
+    "description": "Verwandle deine PDF-Kurse in klare Zusammenfassungen, Diagramme und Mindmaps – jede Idee mit ihrer Seite verknüpft."
+  },
+  "nav": {
+    "label": "Hauptnavigation",
+    "dashboard": "Übersicht",
+    "courses": "Meine Kurse",
+    "studio": "KI-Zusammenfassung",
+    "visual": "Diagramme",
+    "mindmaps": "Mindmaps",
+    "tutor": "KI-Tutor",
+    "practice": "Quiz und Karteikarten",
+    "export": "PDF-Export",
+    "settings": "Einstellungen",
+    "soon": "Bald"
+  },
+  "quota": {
+    "title": "Heute analysierte Seiten",
+    "value": "{used} von {limit}",
+    "hint": "Kostenloses Tageskontingent, wird um Mitternacht zurückgesetzt."
+  },
+  "topbar": {
+    "language": "Sprache der Oberfläche",
+    "themeLight": "Zum hellen Modus wechseln",
+    "themeDark": "Zum dunklen Modus wechseln",
+    "account": "Mein Konto",
+    "openMenu": "Menü öffnen"
+  },
+  "preview": {
+    "banner": "Vorschau mit Beispieldaten. Es ist kein echter Kurs gespeichert.",
+    "showEmpty": "Leere Übersicht anzeigen",
+    "showSample": "Zurück zum Beispiel"
+  },
+  "hero": {
+    "greeting": "Hallo {name}",
+    "greetingNew": "Willkommen bei AI Study Assistant",
+    "subtitle": "Lade einen PDF-Kurs hoch und erhalte eine klare Zusammenfassung, Diagramme und Mindmaps – jede Idee mit ihrer Seite verknüpft.",
+    "upload": "Kurs hochladen",
+    "uploadSoon": "Der PDF-Upload kommt in Entwicklungsphase 3.",
+    "supported": "PDF bis 50 MB, Text oder gescannt"
+  },
+  "trace": {
+    "title": "Weiter lernen",
+    "fromCourse": "Aus dem Kurs",
+    "aiSupplement": "KI-Ergänzung",
+    "page": "S. {n}",
+    "pageOf": "PDF-Seite {n}",
+    "hint": "Fahre über eine zitierte Seite, um die Quellstelle zu sehen.",
+    "open": "Zusammenfassung öffnen"
+  },
+  "recent": {
+    "title": "Zuletzt bearbeitete Kurse",
+    "pages": "{n} Seiten",
+    "summaryIn": "Zusammenfassung auf {lang}",
+    "updated": "Geändert am {date}",
+    "viewAll": "Alle meine Kurse",
+    "status": {
+      "uploaded": "Hochgeladen",
+      "processing": "Wird analysiert",
+      "ready": "Bereit",
+      "failed": "Fehlgeschlagen"
+    }
+  },
+  "empty": {
+    "title": "Noch keine Kurse",
+    "body": "Lade dein erstes PDF hoch, um deinen Lernbereich anzulegen. Zusammenfassung, Diagramme und Mindmaps erscheinen dann hier.",
+    "action": "Kurs hochladen"
+  },
+  "tools": {
+    "title": "Werkzeuge",
+    "studio": "Zusammenfassung in Sprache und Niveau deiner Wahl",
+    "visual": "Diagramme von Abläufen und Zusammenhängen",
+    "mindmaps": "Die Ideen des Kurses und ihre Verbindungen",
+    "tutor": "Stelle Fragen zu deinem Kurs",
+    "practice": "Multiple-Choice-Quiz und Lernkarten",
+    "export": "Formatierte Zusammenfassung zum Drucken"
+  }
+}

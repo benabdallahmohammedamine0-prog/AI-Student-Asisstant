@@ -1,0 +1,92 @@
+# AI Study Assistant
+
+Plateforme **gratuite** qui transforme des cours PDF en résumés clairs, schémas et cartes
+mentales, en six langues (français, arabe, anglais, allemand, italien, espagnol), avec
+**chaque idée reliée à sa page source**.
+
+> **État : phase 1 (fondations) terminée.** Aucun fournisseur IA réel n'est connecté :
+> la couche IA tourne sur un fournisseur `mock` clairement étiqueté. Le dashboard affiche
+> des données d'exemple signalées par un bandeau. Voir la
+> [roadmap](docs/development-roadmap.md).
+
+## Contenu du dépôt
+
+```text
+apps/
+  web/            Next.js 16 · Tailwind 4 · shadcn/ui — dashboard en 6 langues, RTL
+  mobile/         Expo 58 · Expo Router — squelette (hors workspaces npm)
+packages/
+  shared/         Types et constantes partagés (langues, blocs, citations, couleurs)
+backend/
+  app/            FastAPI · SQLAlchemy 2 · Celery · abstractions IA/stockage/email
+  alembic/        Migrations (schéma initial : 17 tables + pgvector)
+  tests/          Tests unitaires ; tests/eval/ = futur jeu d'évaluation IA
+docs/             Cahier des charges v1.1, exigences, architecture, base, ADR
+docker-compose.yml  PostgreSQL 17 + pgvector, Redis, Mailpit (+ api/worker en profil full)
+```
+
+## Prérequis
+
+- Node.js 20+ et npm
+- Python 3.12 et [uv](https://docs.astral.sh/uv/)
+- Docker Desktop (PostgreSQL, Redis, Mailpit)
+
+## Démarrage
+
+```powershell
+# 1. Variables d'environnement (valeurs de développement, aucun secret réel)
+Copy-Item .env.example .env
+Copy-Item .env.example backend/.env
+
+# 2. Services
+docker compose up -d postgres redis mailpit
+
+# 3. Backend
+cd backend
+uv sync
+uv run alembic upgrade head
+uv run uvicorn app.main:app --reload            # http://localhost:8000/docs
+
+# 4. Worker Celery (autre terminal)
+cd backend
+uv run celery -A app.workers.celery_app worker -Q default,pdf,ai,render --pool=solo
+
+# 5. Web (autre terminal, à la racine)
+npm install
+npm run dev:web                                 # http://localhost:3000
+```
+
+Mailpit (emails de développement) : http://localhost:8025.
+Tout lancer dans Docker, API et worker compris : `docker compose --profile full up -d`.
+
+## Vérifications
+
+```powershell
+npm run test:backend          # pytest
+cd backend; uv run ruff check .; cd ..
+npm run typecheck             # TypeScript (web + shared)
+npm run lint:web
+npm run build:web
+```
+
+Disponibilité des services : `GET http://localhost:8000/api/v1/health/ready`. Il indique
+l'état de PostgreSQL (et de pgvector) et de Redis, et rapporte l'IA comme `mock`.
+
+## Principes
+
+- **Aucun secret dans le frontend.** Les clés API vivent uniquement dans les variables
+  d'environnement du backend ; le frontend n'appelle jamais un fournisseur IA.
+- **Traçabilité.** Chaque bloc de résumé porte une origine (« Du cours » ou « Complément
+  IA ») et des citations `{page, chunk_id, bbox}` issues de l'extraction, jamais du modèle.
+- **Honnêteté.** Un service non configuré est présenté comme tel (`mock`, bandeau
+  d'exemple, « Bientôt »).
+- **Confidentialité.** Les PDF des utilisateurs ne servent jamais à entraîner un modèle
+  sans consentement explicite.
+
+## Documentation
+
+- [Cahier des charges v1.1](docs/cahier-des-charges-v1.1.md) — source de vérité
+- [Exigences](docs/requirements.md) · [Architecture](docs/architecture.md) ·
+  [Base de données](docs/database.md) · [Roadmap](docs/development-roadmap.md)
+- [Décisions d'architecture](docs/decisions/)
+- Points ouverts à trancher : §16 du cahier des charges

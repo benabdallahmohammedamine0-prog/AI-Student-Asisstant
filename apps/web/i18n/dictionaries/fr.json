@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "title": "AI Study Assistant",
+    "description": "Transforme tes cours PDF en résumés clairs, schémas et cartes mentales, avec chaque idée reliée à sa page."
+  },
+  "nav": {
+    "label": "Navigation principale",
+    "dashboard": "Tableau de bord",
+    "courses": "Mes cours",
+    "studio": "Résumé IA",
+    "visual": "Schémas",
+    "mindmaps": "Cartes mentales",
+    "tutor": "Tuteur IA",
+    "practice": "Quiz et flashcards",
+    "export": "Export PDF",
+    "settings": "Paramètres",
+    "soon": "Bientôt"
+  },
+  "quota": {
+    "title": "Pages analysées aujourd'hui",
+    "value": "{used} sur {limit}",
+    "hint": "Quota quotidien gratuit, remis à zéro à minuit."
+  },
+  "topbar": {
+    "language": "Langue de l'interface",
+    "themeLight": "Passer en mode clair",
+    "themeDark": "Passer en mode sombre",
+    "account": "Mon compte",
+    "openMenu": "Ouvrir le menu"
+  },
+  "preview": {
+    "banner": "Aperçu avec des données d'exemple. Aucun cours réel n'est enregistré.",
+    "showEmpty": "Voir le tableau de bord vide",
+    "showSample": "Revoir l'exemple"
+  },
+  "hero": {
+    "greeting": "Bonjour {name}",
+    "greetingNew": "Bienvenue sur AI Study Assistant",
+    "subtitle": "Importe un cours en PDF : tu obtiens un résumé clair, des schémas et des cartes mentales, avec chaque idée reliée à sa page.",
+    "upload": "Importer un cours",
+    "uploadSoon": "L'import des PDF arrive dans la phase 3 du développement.",
+    "supported": "PDF jusqu'à 50 Mo, texte ou scanné"
+  },
+  "trace": {
+    "title": "Reprendre la révision",
+    "fromCourse": "Du cours",
+    "aiSupplement": "Complément IA",
+    "page": "p. {n}",
+    "pageOf": "Page {n} du PDF",
+    "hint": "Survole une page citée pour voir le passage source.",
+    "open": "Ouvrir le résumé"
+  },
+  "recent": {
+    "title": "Cours récents",
+    "pages": "{n} pages",
+    "summaryIn": "Résumé en {lang}",
+    "updated": "Modifié le {date}",
+    "viewAll": "Tous mes cours",
+    "status": {
+      "uploaded": "Importé",
+      "processing": "Analyse en cours",
+      "ready": "Prêt",
+      "failed": "Échec"
+    }
+  },
+  "empty": {
+    "title": "Aucun cours pour l'instant",
+    "body": "Importe ton premier PDF pour créer ton espace de révision. Le résumé, les schémas et les cartes mentales apparaîtront ici.",
+    "action": "Importer un cours"
+  },
+  "tools": {
+    "title": "Outils",
+    "studio": "Résumé dans la langue et au niveau de ton choix",
+    "visual": "Schémas des processus et des relations",
+    "mindmaps": "Les idées du cours et leurs liens",
+    "tutor": "Pose tes questions sur le cours",
+    "practice": "QCM et cartes de révision",
+    "export": "Résumé mis en page, prêt à imprimer"
+  }
+}

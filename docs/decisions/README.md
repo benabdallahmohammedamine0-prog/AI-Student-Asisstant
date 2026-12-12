@@ -1,0 +1,13 @@
+# Décisions d'architecture (ADR)
+
+Chaque fichier explique une décision, son contexte et ses conséquences. Une décision
+n'est jamais modifiée : on en écrit une nouvelle qui la remplace.
+
+| # | Décision | Statut |
+|---|---|---|
+| [0001](0001-celery-redis-task-queue.md) | Celery + Redis pour les traitements longs | Acceptée |
+| [0002](0002-storage-provider-without-minio.md) | `StorageProvider` : disque local en dev, S3 en prod, pas de MinIO | Acceptée |
+| [0003](0003-pdf-extraction-pymupdf-docling.md) | PyMuPDF + Docling pour l'extraction | Acceptée |
+| [0004](0004-pgvector-same-database.md) | pgvector dans le même PostgreSQL | Acceptée (dimension en attente) |
+| [0005](0005-pdf-export-playwright.md) | Export PDF par Playwright | Acceptée |
+| [0006](0006-mobile-outside-workspaces.md) | Application mobile hors des workspaces npm | Acceptée |

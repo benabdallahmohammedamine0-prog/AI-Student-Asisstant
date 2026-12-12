@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "title": "AI Study Assistant",
+    "description": "Turn your PDF courses into clear summaries, diagrams and mind maps, with every idea linked to its page."
+  },
+  "nav": {
+    "label": "Main navigation",
+    "dashboard": "Dashboard",
+    "courses": "My courses",
+    "studio": "AI summary",
+    "visual": "Diagrams",
+    "mindmaps": "Mind maps",
+    "tutor": "AI tutor",
+    "practice": "Quizzes and flashcards",
+    "export": "PDF export",
+    "settings": "Settings",
+    "soon": "Soon"
+  },
+  "quota": {
+    "title": "Pages analysed today",
+    "value": "{used} of {limit}",
+    "hint": "Free daily quota, resets at midnight."
+  },
+  "topbar": {
+    "language": "Interface language",
+    "themeLight": "Switch to light mode",
+    "themeDark": "Switch to dark mode",
+    "account": "My account",
+    "openMenu": "Open menu"
+  },
+  "preview": {
+    "banner": "Preview with sample data. No real course is stored.",
+    "showEmpty": "View the empty dashboard",
+    "showSample": "Back to the sample"
+  },
+  "hero": {
+    "greeting": "Hello {name}",
+    "greetingNew": "Welcome to AI Study Assistant",
+    "subtitle": "Upload a PDF course and get a clear summary, diagrams and mind maps, with every idea linked to its page.",
+    "upload": "Upload a course",
+    "uploadSoon": "PDF upload arrives in development phase 3.",
+    "supported": "PDF up to 50 MB, text or scanned"
+  },
+  "trace": {
+    "title": "Pick up where you left off",
+    "fromCourse": "From the course",
+    "aiSupplement": "AI supplement",
+    "page": "p. {n}",
+    "pageOf": "PDF page {n}",
+    "hint": "Hover a cited page to see the source passage.",
+    "open": "Open summary"
+  },
+  "recent": {
+    "title": "Recent courses",
+    "pages": "{n} pages",
+    "summaryIn": "Summary in {lang}",
+    "updated": "Updated {date}",
+    "viewAll": "All my courses",
+    "status": {
+      "uploaded": "Uploaded",
+      "processing": "Analysing",
+      "ready": "Ready",
+      "failed": "Failed"
+    }
+  },
+  "empty": {
+    "title": "No courses yet",
+    "body": "Upload your first PDF to set up your revision space. Your summary, diagrams and mind maps will appear here.",
+    "action": "Upload a course"
+  },
+  "tools": {
+    "title": "Tools",
+    "studio": "A summary in the language and level you choose",
+    "visual": "Diagrams of processes and relationships",
+    "mindmaps": "The course's ideas and how they connect",
+    "tutor": "Ask questions about your course",
+    "practice": "Multiple-choice quizzes and revision cards",
+    "export": "A formatted summary, ready to print"
+  }
+}

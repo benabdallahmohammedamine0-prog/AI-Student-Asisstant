@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "title": "AI Study Assistant",
+    "description": "Trasforma i tuoi corsi PDF in riassunti chiari, schemi e mappe mentali, con ogni idea collegata alla sua pagina."
+  },
+  "nav": {
+    "label": "Navigazione principale",
+    "dashboard": "Bacheca",
+    "courses": "I miei corsi",
+    "studio": "Riassunto IA",
+    "visual": "Schemi",
+    "mindmaps": "Mappe mentali",
+    "tutor": "Tutor IA",
+    "practice": "Quiz e flashcard",
+    "export": "Esporta PDF",
+    "settings": "Impostazioni",
+    "soon": "Presto"
+  },
+  "quota": {
+    "title": "Pagine analizzate oggi",
+    "value": "{used} su {limit}",
+    "hint": "Quota giornaliera gratuita, azzerata a mezzanotte."
+  },
+  "topbar": {
+    "language": "Lingua dell'interfaccia",
+    "themeLight": "Passa alla modalità chiara",
+    "themeDark": "Passa alla modalità scura",
+    "account": "Il mio account",
+    "openMenu": "Apri il menu"
+  },
+  "preview": {
+    "banner": "Anteprima con dati di esempio. Nessun corso reale è salvato.",
+    "showEmpty": "Mostra la bacheca vuota",
+    "showSample": "Torna all'esempio"
+  },
+  "hero": {
+    "greeting": "Ciao {name}",
+    "greetingNew": "Benvenuto su AI Study Assistant",
+    "subtitle": "Carica un corso in PDF e ottieni un riassunto chiaro, schemi e mappe mentali, con ogni idea collegata alla sua pagina.",
+    "upload": "Carica un corso",
+    "uploadSoon": "Il caricamento dei PDF arriva nella fase 3 dello sviluppo.",
+    "supported": "PDF fino a 50 MB, testo o scansione"
+  },
+  "trace": {
+    "title": "Riprendi il ripasso",
+    "fromCourse": "Dal corso",
+    "aiSupplement": "Aggiunta IA",
+    "page": "p. {n}",
+    "pageOf": "Pagina {n} del PDF",
+    "hint": "Passa sopra una pagina citata per vedere il passaggio originale.",
+    "open": "Apri il riassunto"
+  },
+  "recent": {
+    "title": "Corsi recenti",
+    "pages": "{n} pagine",
+    "summaryIn": "Riassunto in {lang}",
+    "updated": "Modificato il {date}",
+    "viewAll": "Tutti i miei corsi",
+    "status": {
+      "uploaded": "Caricato",
+      "processing": "Analisi in corso",
+      "ready": "Pronto",
+      "failed": "Non riuscito"
+    }
+  },
+  "empty": {
+    "title": "Ancora nessun corso",
+    "body": "Carica il tuo primo PDF per creare il tuo spazio di ripasso. Riassunto, schemi e mappe mentali compariranno qui.",
+    "action": "Carica un corso"
+  },
+  "tools": {
+    "title": "Strumenti",
+    "studio": "Un riassunto nella lingua e nel livello che scegli",
+    "visual": "Schemi di processi e relazioni",
+    "mindmaps": "Le idee del corso e i loro collegamenti",
+    "tutor": "Fai domande sul tuo corso",
+    "practice": "Quiz a scelta multipla e carte di ripasso",
+    "export": "Riassunto impaginato, pronto da stampare"
+  }
+}

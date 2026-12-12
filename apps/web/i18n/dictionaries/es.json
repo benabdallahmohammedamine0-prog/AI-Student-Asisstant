@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "title": "AI Study Assistant",
+    "description": "Convierte tus cursos en PDF en resúmenes claros, esquemas y mapas mentales, con cada idea vinculada a su página."
+  },
+  "nav": {
+    "label": "Navegación principal",
+    "dashboard": "Panel",
+    "courses": "Mis cursos",
+    "studio": "Resumen IA",
+    "visual": "Esquemas",
+    "mindmaps": "Mapas mentales",
+    "tutor": "Tutor IA",
+    "practice": "Tests y tarjetas",
+    "export": "Exportar PDF",
+    "settings": "Ajustes",
+    "soon": "Pronto"
+  },
+  "quota": {
+    "title": "Páginas analizadas hoy",
+    "value": "{used} de {limit}",
+    "hint": "Cuota diaria gratuita, se reinicia a medianoche."
+  },
+  "topbar": {
+    "language": "Idioma de la interfaz",
+    "themeLight": "Cambiar al modo claro",
+    "themeDark": "Cambiar al modo oscuro",
+    "account": "Mi cuenta",
+    "openMenu": "Abrir el menú"
+  },
+  "preview": {
+    "banner": "Vista previa con datos de ejemplo. No hay ningún curso real guardado.",
+    "showEmpty": "Ver el panel vacío",
+    "showSample": "Volver al ejemplo"
+  },
+  "hero": {
+    "greeting": "Hola, {name}",
+    "greetingNew": "Bienvenido a AI Study Assistant",
+    "subtitle": "Sube un curso en PDF y obtén un resumen claro, esquemas y mapas mentales, con cada idea vinculada a su página.",
+    "upload": "Subir un curso",
+    "uploadSoon": "La subida de PDF llega en la fase 3 del desarrollo.",
+    "supported": "PDF de hasta 50 MB, de texto o escaneado"
+  },
+  "trace": {
+    "title": "Retoma tu repaso",
+    "fromCourse": "Del curso",
+    "aiSupplement": "Complemento IA",
+    "page": "p. {n}",
+    "pageOf": "Página {n} del PDF",
+    "hint": "Pasa el cursor sobre una página citada para ver el pasaje original.",
+    "open": "Abrir el resumen"
+  },
+  "recent": {
+    "title": "Cursos recientes",
+    "pages": "{n} páginas",
+    "summaryIn": "Resumen en {lang}",
+    "updated": "Modificado el {date}",
+    "viewAll": "Todos mis cursos",
+    "status": {
+      "uploaded": "Subido",
+      "processing": "Analizando",
+      "ready": "Listo",
+      "failed": "Error"
+    }
+  },
+  "empty": {
+    "title": "Todavía no hay cursos",
+    "body": "Sube tu primer PDF para crear tu espacio de repaso. El resumen, los esquemas y los mapas mentales aparecerán aquí.",
+    "action": "Subir un curso"
+  },
+  "tools": {
+    "title": "Herramientas",
+    "studio": "Un resumen en el idioma y nivel que elijas",
+    "visual": "Esquemas de procesos y relaciones",
+    "mindmaps": "Las ideas del curso y sus conexiones",
+    "tutor": "Haz preguntas sobre tu curso",
+    "practice": "Tests de opción múltiple y tarjetas de repaso",
+    "export": "Resumen maquetado, listo para imprimir"
+  }
+}

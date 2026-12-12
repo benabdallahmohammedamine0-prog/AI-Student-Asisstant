@@ -1,0 +1,28 @@
+"""Import every model so Alembic autogenerate and metadata.create_all see them."""
+
+from app.models.base import Base
+from app.models.course import Course, Document, DocumentChunk, DocumentPage, StoredFile
+from app.models.learning import Chapter, Flashcard, Quiz, Summary, VisualContent
+from app.models.operations import AIGenerationCache, AIUsageLog, ContentReport, ProcessingJob
+from app.models.user import PasswordResetToken, User, UserPreferences
+
+__all__ = [
+    "Base",
+    "User",
+    "UserPreferences",
+    "PasswordResetToken",
+    "Course",
+    "StoredFile",
+    "Document",
+    "DocumentPage",
+    "DocumentChunk",
+    "Summary",
+    "Chapter",
+    "VisualContent",
+    "Quiz",
+    "Flashcard",
+    "ProcessingJob",
+    "AIGenerationCache",
+    "AIUsageLog",
+    "ContentReport",
+]
