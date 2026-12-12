@@ -1,9 +1,101 @@
-import pytest
-from fastapi.testclient import TestClient
+"""Test fixtures.
 
+Unit tests need nothing. Tests using `db` / `auth_client` run against a dedicated
+PostgreSQL database (`<name>_test`) built with the real Alembic migrations, so the
+migrations themselves are tested too. They are skipped if PostgreSQL is not running.
+"""
+
+from collections.abc import Iterator
+from pathlib import Path
+
+import psycopg
+import pytest
+from alembic import command
+from alembic.config import Config
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, text
+from sqlalchemy.engine import make_url
+from sqlalchemy.orm import Session, sessionmaker
+
+from app.api.deps import _email_provider
+from app.core.config import get_settings
+from app.core.database import get_db
+from app.email.providers import InMemoryEmailProvider
 from app.main import create_app
+from app.models import Base
+from app.services.rate_limit import InMemoryRateLimiter, get_rate_limiter
+
+BACKEND_DIR = Path(__file__).resolve().parents[1]
 
 
 @pytest.fixture
 def client() -> TestClient:
     return TestClient(create_app())
+
+
+@pytest.fixture(scope="session")
+def test_database_url() -> str:
+    url = make_url(get_settings().database_url)
+    test_url = url.set(database=f"{url.database}_test")
+    admin_dsn = url.set(drivername="postgresql", database="postgres").render_as_string(
+        hide_password=False
+    )
+    try:
+        with psycopg.connect(admin_dsn, autocommit=True, connect_timeout=3) as conn:
+            conn.execute(f'DROP DATABASE IF EXISTS "{test_url.database}" WITH (FORCE)')
+            conn.execute(f'CREATE DATABASE "{test_url.database}"')
+    except psycopg.OperationalError:
+        pytest.skip("PostgreSQL is not running: `docker compose up -d postgres`")
+
+    rendered = test_url.render_as_string(hide_password=False)
+    cfg = Config(str(BACKEND_DIR / "alembic.ini"))
+    cfg.set_main_option("script_location", str(BACKEND_DIR / "alembic"))
+    cfg.attributes["database_url"] = rendered
+    command.upgrade(cfg, "head")
+    return rendered
+
+
+@pytest.fixture(scope="session")
+def session_factory(test_database_url: str) -> sessionmaker[Session]:
+    engine = create_engine(test_database_url)
+    return sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+
+
+@pytest.fixture
+def db(session_factory: sessionmaker[Session]) -> Iterator[Session]:
+    session = session_factory()
+    yield session
+    session.close()
+    tables = ", ".join(t.name for t in Base.metadata.sorted_tables)
+    with session_factory() as cleanup:
+        cleanup.execute(text(f"TRUNCATE {tables} CASCADE"))
+        cleanup.commit()
+
+
+@pytest.fixture
+def outbox() -> InMemoryEmailProvider:
+    return InMemoryEmailProvider()
+
+
+@pytest.fixture
+def limiter() -> InMemoryRateLimiter:
+    return InMemoryRateLimiter()
+
+
+@pytest.fixture
+def auth_client(
+    db: Session,
+    session_factory: sessionmaker[Session],
+    outbox: InMemoryEmailProvider,
+    limiter: InMemoryRateLimiter,
+) -> TestClient:
+    app = create_app()
+
+    def test_db() -> Iterator[Session]:
+        with session_factory() as session:
+            yield session
+
+    app.dependency_overrides[get_db] = test_db
+    app.dependency_overrides[_email_provider] = lambda: outbox
+    app.dependency_overrides[get_rate_limiter] = lambda: limiter
+    return TestClient(app)

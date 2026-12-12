@@ -76,5 +76,55 @@
     "tutor": "Haz preguntas sobre tu curso",
     "practice": "Tests de opción múltiple y tarjetas de repaso",
     "export": "Resumen maquetado, listo para imprimir"
+  },
+  "auth": {
+    "brandLine": "Tus cursos en PDF se convierten en resúmenes claros, con cada idea vinculada a su página.",
+    "loginTitle": "Iniciar sesión",
+    "loginSubtitle": "Vuelve a tus cursos y resúmenes.",
+    "registerTitle": "Crear una cuenta",
+    "registerSubtitle": "Gratis, sin suscripción.",
+    "forgotTitle": "Contraseña olvidada",
+    "forgotSubtitle": "Escribe tu correo y te enviaremos un enlace para elegir una nueva contraseña.",
+    "resetTitle": "Nueva contraseña",
+    "resetSubtitle": "Elige una contraseña de al menos 8 caracteres.",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "newPassword": "Nueva contraseña",
+    "displayName": "Nombre o apodo",
+    "optional": "opcional",
+    "passwordHint": "Al menos 8 caracteres. Una frase fácil de recordar funciona bien.",
+    "showPassword": "Mostrar la contraseña",
+    "hidePassword": "Ocultar la contraseña",
+    "loginAction": "Iniciar sesión",
+    "registerAction": "Crear mi cuenta",
+    "forgotAction": "Enviar el enlace",
+    "resetAction": "Guardar la contraseña",
+    "forgotLink": "¿Olvidaste tu contraseña?",
+    "noAccount": "¿Aún no tienes cuenta?",
+    "toRegister": "Crear una cuenta",
+    "hasAccount": "¿Ya tienes cuenta?",
+    "toLogin": "Iniciar sesión",
+    "backToLogin": "Volver a iniciar sesión",
+    "forgotSent": "Si existe una cuenta para {email}, se acaba de enviar un enlace. Funciona una sola vez, durante 30 minutos.",
+    "resetDone": "Contraseña cambiada. Se cerró tu sesión en todos tus dispositivos: inicia sesión con la nueva contraseña.",
+    "resetMissingToken": "Este enlace está incompleto. Pide un nuevo enlace de restablecimiento.",
+    "requestNewLink": "Pedir un nuevo enlace",
+    "errors": {
+      "invalid_credentials": "Correo o contraseña incorrectos.",
+      "email_taken": "Ya existe una cuenta con este correo. Inicia sesión o restablece tu contraseña.",
+      "too_many_attempts": "Demasiados intentos. Vuelve a intentarlo en {minutes} min.",
+      "invalid_or_expired_token": "Este enlace ha caducado o ya se usó. Pide uno nuevo.",
+      "validation": "Revisa el correo y la contraseña (al menos 8 caracteres).",
+      "network": "El servidor no responde. Revisa tu conexión y vuelve a intentarlo.",
+      "unknown": "Algo salió mal. Vuelve a intentarlo."
+    }
+  },
+  "account": {
+    "menu": "Menú de la cuenta",
+    "logout": "Cerrar sesión"
+  },
+  "home": {
+    "previewLink": "Ver un resumen de ejemplo",
+    "loading": "Cargando tu espacio…"
   }
 }

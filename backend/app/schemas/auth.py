@@ -1,0 +1,42 @@
+import uuid
+
+from pydantic import BaseModel, EmailStr, Field
+
+from app.models.enums import Language, Theme
+
+# NIST SP 800-63B: at least 8 characters, allow long passphrases, no composition rules.
+Password = Field(min_length=8, max_length=128)
+
+
+class RegisterRequest(BaseModel):
+    email: EmailStr
+    password: str = Password
+    display_name: str | None = Field(default=None, max_length=120)
+    language: Language = Language.FR
+
+
+class LoginRequest(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=1, max_length=128)
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str = Field(min_length=20, max_length=200)
+    password: str = Password
+
+
+class CurrentUser(BaseModel):
+    id: uuid.UUID
+    email: str
+    display_name: str | None
+    ui_language: Language
+    summary_language: Language
+    theme: Theme
+
+
+class MessageResponse(BaseModel):
+    detail: str

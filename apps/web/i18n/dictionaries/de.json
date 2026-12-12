@@ -76,5 +76,55 @@
     "tutor": "Stelle Fragen zu deinem Kurs",
     "practice": "Multiple-Choice-Quiz und Lernkarten",
     "export": "Formatierte Zusammenfassung zum Drucken"
+  },
+  "auth": {
+    "brandLine": "Deine PDF-Kurse werden zu klaren Zusammenfassungen – jede Idee mit ihrer Seite verknüpft.",
+    "loginTitle": "Anmelden",
+    "loginSubtitle": "Zurück zu deinen Kursen und Zusammenfassungen.",
+    "registerTitle": "Konto erstellen",
+    "registerSubtitle": "Kostenlos, ohne Abo.",
+    "forgotTitle": "Passwort vergessen",
+    "forgotSubtitle": "Gib deine E-Mail-Adresse ein. Du erhältst einen Link, um ein neues Passwort zu wählen.",
+    "resetTitle": "Neues Passwort",
+    "resetSubtitle": "Wähle ein Passwort mit mindestens 8 Zeichen.",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "newPassword": "Neues Passwort",
+    "displayName": "Vorname oder Spitzname",
+    "optional": "optional",
+    "passwordHint": "Mindestens 8 Zeichen. Ein leicht zu merkender Satz funktioniert gut.",
+    "showPassword": "Passwort anzeigen",
+    "hidePassword": "Passwort verbergen",
+    "loginAction": "Anmelden",
+    "registerAction": "Konto erstellen",
+    "forgotAction": "Link senden",
+    "resetAction": "Passwort speichern",
+    "forgotLink": "Passwort vergessen?",
+    "noAccount": "Noch kein Konto?",
+    "toRegister": "Konto erstellen",
+    "hasAccount": "Schon ein Konto?",
+    "toLogin": "Anmelden",
+    "backToLogin": "Zurück zur Anmeldung",
+    "forgotSent": "Falls ein Konto für {email} existiert, wurde gerade ein Link dorthin gesendet. Er funktioniert einmal, 30 Minuten lang.",
+    "resetDone": "Passwort geändert. Du wurdest auf allen Geräten abgemeldet: Melde dich mit dem neuen Passwort an.",
+    "resetMissingToken": "Dieser Link ist unvollständig. Fordere einen neuen Link an.",
+    "requestNewLink": "Neuen Link anfordern",
+    "errors": {
+      "invalid_credentials": "E-Mail oder Passwort ist falsch.",
+      "email_taken": "Für diese E-Mail gibt es bereits ein Konto. Melde dich an oder setze dein Passwort zurück.",
+      "too_many_attempts": "Zu viele Versuche. Versuche es in {minutes} Min. erneut.",
+      "invalid_or_expired_token": "Dieser Link ist abgelaufen oder wurde schon benutzt. Fordere einen neuen an.",
+      "validation": "Prüfe E-Mail und Passwort (mindestens 8 Zeichen).",
+      "network": "Der Server antwortet nicht. Prüfe deine Verbindung und versuche es erneut.",
+      "unknown": "Etwas ist schiefgelaufen. Versuche es erneut."
+    }
+  },
+  "account": {
+    "menu": "Kontomenü",
+    "logout": "Abmelden"
+  },
+  "home": {
+    "previewLink": "Beispiel-Zusammenfassung ansehen",
+    "loading": "Dein Bereich wird geladen…"
   }
 }

@@ -1,0 +1,39 @@
+import type { ReactNode } from "react";
+import type { LanguageCode } from "@ai-study/shared";
+import type { Dictionary } from "@/i18n/dictionaries";
+import { SidebarNav } from "./sidebar-nav";
+import { MobileNav } from "./mobile-nav";
+import { LanguageSelector } from "./language-selector";
+import { ThemeToggle } from "./theme-toggle";
+
+/** Signed-in frame: ink rail, top bar, content. `account` is the avatar slot. */
+export function AppShell({
+  dict,
+  locale,
+  account,
+  quota,
+  children,
+}: {
+  dict: Dictionary;
+  locale: LanguageCode;
+  account: ReactNode;
+  quota?: { used: number; limit: number };
+  children: ReactNode;
+}) {
+  const sidebar = <SidebarNav dict={dict} locale={locale} quota={quota} />;
+  return (
+    <div className="flex min-h-dvh">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 lg:block">{sidebar}</aside>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-background/85 px-4 backdrop-blur sm:px-8">
+          <MobileNav label={dict.topbar.openMenu}>{sidebar}</MobileNav>
+          <div className="flex-1" />
+          <LanguageSelector locale={locale} label={dict.topbar.language} />
+          <ThemeToggle labelLight={dict.topbar.themeLight} labelDark={dict.topbar.themeDark} />
+          <div className="ms-1">{account}</div>
+        </div>
+        <main className="flex-1">{children}</main>
+      </div>
+    </div>
+  );
+}

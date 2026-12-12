@@ -24,10 +24,24 @@ def verify_password(password: str, password_hash: str) -> bool:
         return False
 
 
-def new_reset_token() -> tuple[str, str]:
-    """Return (raw_token_for_email, token_hash_for_database)."""
+# Verified against when the email is unknown, so a failed login takes the same time
+# whether or not the account exists (no account enumeration by timing).
+_DUMMY_HASH = _hasher.hash("timing-equaliser-not-a-real-password")
+
+
+def burn_password_check(password: str) -> None:
+    verify_password(password, _DUMMY_HASH)
+
+
+def new_token() -> tuple[str, str]:
+    """Return (raw_token, sha256_hash). The raw value goes to the user only once."""
     raw = secrets.token_urlsafe(32)
     return raw, hash_token(raw)
+
+
+# Kept for readability at call sites.
+new_reset_token = new_token
+new_session_token = new_token
 
 
 def hash_token(raw: str) -> str:

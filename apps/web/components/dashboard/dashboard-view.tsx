@@ -9,11 +9,7 @@ import { Button } from "@/components/ui/button";
 import { TracePanel } from "./trace-panel";
 import { RecentCourses } from "./recent-courses";
 import { ToolList } from "./tool-list";
-import {
-  previewCourses,
-  previewTrace,
-  previewUser,
-} from "@/lib/preview/sample-data";
+import { previewCourses, previewTrace, previewUser } from "@/lib/preview/sample-data";
 
 /**
  * Dashboard body. Phase 1 has no data API yet, so it renders the clearly labelled
@@ -46,7 +42,9 @@ export function DashboardView({ dict, locale }: { dict: Dictionary; locale: Lang
       <header className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-2xl">
           <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-[2.5rem] sm:leading-[1.1]">
-            {showSample ? format(dict.hero.greeting, { name: previewUser.name }) : dict.hero.greetingNew}
+            {showSample
+              ? format(dict.hero.greeting, { name: previewUser.name })
+              : dict.hero.greetingNew}
           </h1>
           <p className="mt-3 max-w-[60ch] text-base leading-relaxed text-muted-foreground">
             {dict.hero.subtitle}

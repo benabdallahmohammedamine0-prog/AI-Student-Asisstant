@@ -38,7 +38,8 @@
 
 ```text
 backend/app/
-  api/        routes HTTP (/api/v1)          core/      config, logs, DB, sécurité
+  api/        routes HTTP (/api/v1), deps    core/      config, logs, DB, sécurité, CSRF
+  services/   logique métier (auth, limitation de débit)
   models/     SQLAlchemy 2.0 typé (17 tables) schemas/   modèles Pydantic d'E/S
   ai/         AIProvider, EmbeddingProvider, cache de génération
   storage/    StorageProvider (LocalStorage)  email/     EmailProvider (SMTP, mémoire)
@@ -71,6 +72,21 @@ backend/app/
   texte, jamais la couleur seule) et `CitationChip`.
 - Données d'exemple : uniquement dans `lib/preview/sample-data.ts`, signalées à l'écran
   par un bandeau. À supprimer quand l'API fournira les vraies données.
+
+## Authentification (phase 2)
+
+```text
+navigateur ──POST /api/v1/auth/login──► Next.js (rewrite) ──► FastAPI
+          ◄── Set-Cookie: ai_study_session (HttpOnly, SameSite=Lax) ──┘
+page /fr  ──► proxy.ts : cookie présent ? sinon → /fr/login?next=/fr
+          ──► lib/auth.ts (serveur) : GET /auth/me avec le cookie → utilisateur
+```
+
+- Le navigateur n'appelle que `/api/v1` sur le domaine du site ; l'URL interne de l'API
+  (`API_INTERNAL_URL`) ne sert qu'au serveur Next.js.
+- Les parties de page qui dépendent de l'utilisateur sont rendues dans un `<Suspense>` :
+  le cadre reste pré-rendu (Partial Prerender).
+- Détails et alternatives : [ADR 0007](decisions/0007-auth-server-sessions.md).
 
 ## Flux cible d'un PDF (phases 3–4)
 

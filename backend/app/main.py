@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app import __version__
 from app.api.router import api_router
 from app.core.config import get_settings
+from app.core.csrf import OriginCheckMiddleware
 from app.core.logging import configure_logging
 
 
@@ -21,6 +22,7 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    app.add_middleware(OriginCheckMiddleware, allowed_origins=settings.cors_origins)
     app.include_router(api_router, prefix=settings.api_prefix)
     return app
 

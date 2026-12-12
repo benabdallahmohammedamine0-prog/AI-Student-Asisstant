@@ -1,37 +1,44 @@
+import { Suspense } from "react";
+import type { LanguageCode } from "@ai-study/shared";
+import type { Dictionary } from "@/i18n/dictionaries";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
-import { previewQuota, previewUser } from "@/lib/preview/sample-data";
-import { SidebarNav } from "@/components/layout/sidebar-nav";
-import { MobileNav } from "@/components/layout/mobile-nav";
-import { LanguageSelector } from "@/components/layout/language-selector";
-import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { DashboardView } from "@/components/dashboard/dashboard-view";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { firstName, requireUser } from "@/lib/auth";
+import { AppShell } from "@/components/layout/app-shell";
+import { UserMenu } from "@/components/layout/user-menu";
+import { DashboardHome } from "@/components/dashboard/dashboard-home";
 
+/**
+ * Dashboard. The frame (rail, top bar) is static and prerendered; the parts that
+ * depend on who is signed in stream in behind <Suspense> (Cache Components).
+ * proxy.ts already sent visitors without a session cookie to the login page.
+ */
 export default async function DashboardPage() {
   const [dict, locale] = await Promise.all([getDictionary(), getLocale()]);
-  const sidebar = <SidebarNav dict={dict} locale={locale} quota={previewQuota} />;
-
   return (
-    <div className="flex min-h-dvh">
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 lg:block">{sidebar}</aside>
-
-      <div className="flex min-w-0 flex-1 flex-col">
-        <div className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-background/85 px-4 backdrop-blur sm:px-8">
-          <MobileNav label={dict.topbar.openMenu}>{sidebar}</MobileNav>
-          <div className="flex-1" />
-          <LanguageSelector locale={locale} label={dict.topbar.language} />
-          <ThemeToggle labelLight={dict.topbar.themeLight} labelDark={dict.topbar.themeDark} />
-          <Avatar className="ms-1 size-9" aria-label={dict.topbar.account}>
-            <AvatarFallback className="bg-primary font-medium text-primary-foreground">
-              {previewUser.initials}
-            </AvatarFallback>
-          </Avatar>
-        </div>
-
-        <main className="flex-1">
-          <DashboardView dict={dict} locale={locale} />
-        </main>
-      </div>
-    </div>
+    <AppShell
+      dict={dict}
+      locale={locale}
+      account={
+        <Suspense fallback={<span className="block size-9 animate-pulse rounded-full bg-muted" />}>
+          <Account dict={dict} locale={locale} />
+        </Suspense>
+      }
+    >
+      <Suspense fallback={<p className="px-8 py-10 text-muted-foreground">{dict.home.loading}</p>}>
+        <Home dict={dict} locale={locale} />
+      </Suspense>
+    </AppShell>
   );
+}
+
+async function Account({ dict, locale }: { dict: Dictionary; locale: LanguageCode }) {
+  const user = await requireUser(locale);
+  return (
+    <UserMenu name={firstName(user)} email={user.email} locale={locale} labels={dict.account} />
+  );
+}
+
+async function Home({ dict, locale }: { dict: Dictionary; locale: LanguageCode }) {
+  const user = await requireUser(locale);
+  return <DashboardHome dict={dict} locale={locale} name={firstName(user)} />;
 }

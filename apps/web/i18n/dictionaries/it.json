@@ -76,5 +76,55 @@
     "tutor": "Fai domande sul tuo corso",
     "practice": "Quiz a scelta multipla e carte di ripasso",
     "export": "Riassunto impaginato, pronto da stampare"
+  },
+  "auth": {
+    "brandLine": "I tuoi corsi PDF diventano riassunti chiari, con ogni idea collegata alla sua pagina.",
+    "loginTitle": "Accedi",
+    "loginSubtitle": "Ritrova i tuoi corsi e i tuoi riassunti.",
+    "registerTitle": "Crea un account",
+    "registerSubtitle": "Gratis, senza abbonamento.",
+    "forgotTitle": "Password dimenticata",
+    "forgotSubtitle": "Inserisci la tua email: riceverai un link per scegliere una nuova password.",
+    "resetTitle": "Nuova password",
+    "resetSubtitle": "Scegli una password di almeno 8 caratteri.",
+    "email": "Email",
+    "password": "Password",
+    "newPassword": "Nuova password",
+    "displayName": "Nome o soprannome",
+    "optional": "facoltativo",
+    "passwordHint": "Almeno 8 caratteri. Una frase facile da ricordare funziona bene.",
+    "showPassword": "Mostra la password",
+    "hidePassword": "Nascondi la password",
+    "loginAction": "Accedi",
+    "registerAction": "Crea il mio account",
+    "forgotAction": "Invia il link",
+    "resetAction": "Salva la password",
+    "forgotLink": "Password dimenticata?",
+    "noAccount": "Non hai ancora un account?",
+    "toRegister": "Crea un account",
+    "hasAccount": "Hai già un account?",
+    "toLogin": "Accedi",
+    "backToLogin": "Torna all'accesso",
+    "forgotSent": "Se esiste un account per {email}, è appena stato inviato un link. Funziona una sola volta, per 30 minuti.",
+    "resetDone": "Password modificata. Sei stato disconnesso da tutti i dispositivi: accedi con la nuova password.",
+    "resetMissingToken": "Questo link è incompleto. Chiedi un nuovo link di reimpostazione.",
+    "requestNewLink": "Chiedi un nuovo link",
+    "errors": {
+      "invalid_credentials": "Email o password errati.",
+      "email_taken": "Esiste già un account con questa email. Accedi o reimposta la password.",
+      "too_many_attempts": "Troppi tentativi. Riprova tra {minutes} min.",
+      "invalid_or_expired_token": "Questo link è scaduto o è già stato usato. Chiedine uno nuovo.",
+      "validation": "Controlla email e password (almeno 8 caratteri).",
+      "network": "Il server non risponde. Controlla la connessione e riprova.",
+      "unknown": "Si è verificato un errore. Riprova."
+    }
+  },
+  "account": {
+    "menu": "Menu dell'account",
+    "logout": "Esci"
+  },
+  "home": {
+    "previewLink": "Vedi un riassunto di esempio",
+    "loading": "Caricamento del tuo spazio…"
   }
 }

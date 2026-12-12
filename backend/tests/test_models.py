@@ -6,6 +6,7 @@ EXPECTED_TABLES = {
     "users",
     "user_preferences",
     "password_reset_tokens",
+    "user_sessions",  # phase 2, ADR 0007
     "courses",
     "stored_files",
     "documents",

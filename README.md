@@ -4,10 +4,11 @@ Plateforme **gratuite** qui transforme des cours PDF en résumés clairs, schém
 mentales, en six langues (français, arabe, anglais, allemand, italien, espagnol), avec
 **chaque idée reliée à sa page source**.
 
-> **État : phase 1 (fondations) terminée.** Aucun fournisseur IA réel n'est connecté :
-> la couche IA tourne sur un fournisseur `mock` clairement étiqueté. Le dashboard affiche
-> des données d'exemple signalées par un bandeau. Voir la
-> [roadmap](docs/development-roadmap.md).
+> **État : phases 1 (fondations) et 2 (authentification) terminées.** Aucun fournisseur
+> IA réel n'est connecté : la couche IA tourne sur un fournisseur `mock` clairement
+> étiqueté. Le dashboard d'un compte reste vide tant que l'import des PDF (phase 3)
+> n'existe pas ; un aperçu avec données d'exemple, signalé par un bandeau, est sur
+> `/fr/preview`. Voir la [roadmap](docs/development-roadmap.md).
 
 ## Contenu du dépôt
 
@@ -56,13 +57,15 @@ npm install
 npm run dev:web                                 # http://localhost:3000
 ```
 
-Mailpit (emails de développement) : http://localhost:8025.
+Ouvre http://localhost:3000 : tu arrives sur la connexion. Crée un compte, puis teste
+« Mot de passe oublié » : l'email arrive dans Mailpit (http://localhost:8025).
+L'aperçu avec données d'exemple reste visible sans compte sur `/fr/preview`.
 Tout lancer dans Docker, API et worker compris : `docker compose --profile full up -d`.
 
 ## Vérifications
 
 ```powershell
-npm run test:backend          # pytest
+npm run test:backend          # pytest (PostgreSQL doit tourner pour les tests d'auth)
 cd backend; uv run ruff check .; cd ..
 npm run typecheck             # TypeScript (web + shared)
 npm run lint:web

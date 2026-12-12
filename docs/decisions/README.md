@@ -11,3 +11,4 @@ n'est jamais modifiée : on en écrit une nouvelle qui la remplace.
 | [0004](0004-pgvector-same-database.md) | pgvector dans le même PostgreSQL | Acceptée (dimension en attente) |
 | [0005](0005-pdf-export-playwright.md) | Export PDF par Playwright | Acceptée |
 | [0006](0006-mobile-outside-workspaces.md) | Application mobile hors des workspaces npm | Acceptée |
+| [0007](0007-auth-server-sessions.md) | Sessions serveur dans un cookie HttpOnly | Acceptée |

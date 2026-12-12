@@ -16,13 +16,26 @@ export function LogoMark({ className }: { className?: string }) {
   );
 }
 
-export function Logo({ className }: { className?: string }) {
+/** `tone="dark"` on the ink rail (default), `tone="light"` on the paper background. */
+export function Logo({ className, tone = "dark" }: { className?: string; tone?: "dark" | "light" }) {
   return (
     <span className={cn("flex items-center gap-2.5", className)}>
-      <LogoMark />
-      <span className="text-[0.95rem] leading-tight font-semibold tracking-tight text-white">
+      <LogoMark className={tone === "light" ? "drop-shadow-[0_0_0.5px_#17152B]" : undefined} />
+      <span
+        className={cn(
+          "text-[0.95rem] leading-tight font-semibold tracking-tight",
+          tone === "dark" ? "text-white" : "text-foreground",
+        )}
+      >
         AI Study
-        <span className="block font-normal text-sidebar-foreground">Assistant</span>
+        <span
+          className={cn(
+            "block font-normal",
+            tone === "dark" ? "text-sidebar-foreground" : "text-muted-foreground",
+          )}
+        >
+          Assistant
+        </span>
       </span>
     </span>
   );

@@ -22,26 +22,43 @@ export function MobileNav({ label, children }: { label: string; children: ReactN
 
   return (
     <div className="lg:hidden">
-      <Button variant="ghost" size="icon" className="size-9" aria-label={label} aria-expanded={open} onClick={() => setOpen(true)}>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="size-9"
+        aria-label={label}
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
+      >
         <Menu className="size-5" aria-hidden="true" />
       </Button>
       {open &&
         createPortal(
-        <div className="fixed inset-0 z-50 flex lg:hidden" role="dialog" aria-modal="true" aria-label={label}>
-          <button type="button" aria-label="×" className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
-          <div className="relative h-full w-72 max-w-[85vw]">
-            {children}
-            <Button
-              variant="ghost"
-              size="icon"
+          <div
+            className="fixed inset-0 z-50 flex lg:hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label={label}
+          >
+            <button
+              type="button"
               aria-label="×"
-              className="absolute end-3 top-5 size-8 text-sidebar-foreground hover:bg-sidebar-accent hover:text-white"
+              className="absolute inset-0 bg-black/40"
               onClick={() => setOpen(false)}
-            >
-              <X className="size-4" aria-hidden="true" />
-            </Button>
-          </div>
-        </div>,
+            />
+            <div className="relative h-full w-72 max-w-[85vw]">
+              {children}
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="×"
+                className="absolute end-3 top-5 size-8 text-sidebar-foreground hover:bg-sidebar-accent hover:text-white"
+                onClick={() => setOpen(false)}
+              >
+                <X className="size-4" aria-hidden="true" />
+              </Button>
+            </div>
+          </div>,
           document.body,
         )}
     </div>

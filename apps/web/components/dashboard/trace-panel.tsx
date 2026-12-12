@@ -15,10 +15,32 @@ const PAGE_H = 842;
 
 /** Decorative text lines of the page thumbnail: [top, width%] in points. */
 const LINES: [number, number][] = [
-  [70, 46], [124, 92], [140, 88], [156, 94], [172, 90], [188, 52],
-  [230, 38], [262, 93], [278, 86], [306, 92], [322, 95], [338, 89], [354, 70],
-  [396, 90], [412, 94], [428, 61], [470, 88], [486, 92], [502, 80], [518, 47],
-  [560, 91], [576, 85], [592, 93], [608, 66], [650, 90], [666, 72],
+  [70, 46],
+  [124, 92],
+  [140, 88],
+  [156, 94],
+  [172, 90],
+  [188, 52],
+  [230, 38],
+  [262, 93],
+  [278, 86],
+  [306, 92],
+  [322, 95],
+  [338, 89],
+  [354, 70],
+  [396, 90],
+  [412, 94],
+  [428, 61],
+  [470, 88],
+  [486, 92],
+  [502, 80],
+  [518, 47],
+  [560, 91],
+  [576, 85],
+  [592, 93],
+  [608, 66],
+  [650, 90],
+  [666, 72],
 ];
 
 /**
@@ -29,8 +51,7 @@ const LINES: [number, number][] = [
 export function TracePanel({ dict, trace }: { dict: Dictionary; trace: typeof previewTrace }) {
   const [active, setActive] = useState<string>(trace.blocks[0].id);
   const activeBox = trace.blocks.find((b) => b.id === active)?.citations[0]?.bbox as
-    | BoundingBox
-    | undefined;
+    BoundingBox | undefined;
 
   return (
     <section
@@ -42,8 +63,12 @@ export function TracePanel({ dict, trace }: { dict: Dictionary; trace: typeof pr
           {dict.trace.title}
         </h2>
         {/* Course content keeps its own direction (dir="auto"): a French course stays LTR in the Arabic UI. */}
-        <p dir="auto" className="mt-2 text-xl font-semibold tracking-tight">{trace.courseTitle}</p>
-        <p dir="auto" className="mt-0.5 text-sm text-muted-foreground">{trace.chapter}</p>
+        <p dir="auto" className="mt-2 text-xl font-semibold tracking-tight">
+          {trace.courseTitle}
+        </p>
+        <p dir="auto" className="mt-0.5 text-sm text-muted-foreground">
+          {trace.chapter}
+        </p>
 
         <ol className="mt-6 flex flex-col gap-5">
           {trace.blocks.map((block) => {
@@ -71,7 +96,9 @@ export function TracePanel({ dict, trace }: { dict: Dictionary; trace: typeof pr
                     />
                   ))}
                 </div>
-                <p dir="auto" className="mt-2 max-w-[68ch] text-[0.95rem] leading-relaxed">{block.text}</p>
+                <p dir="auto" className="mt-2 max-w-[68ch] text-[0.95rem] leading-relaxed">
+                  {block.text}
+                </p>
               </li>
             );
           })}

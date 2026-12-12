@@ -76,5 +76,55 @@
     "tutor": "Pose tes questions sur le cours",
     "practice": "QCM et cartes de révision",
     "export": "Résumé mis en page, prêt à imprimer"
+  },
+  "auth": {
+    "brandLine": "Tes cours PDF deviennent des résumés clairs, avec chaque idée reliée à sa page.",
+    "loginTitle": "Connexion",
+    "loginSubtitle": "Retrouve tes cours et tes résumés.",
+    "registerTitle": "Créer un compte",
+    "registerSubtitle": "Gratuit, sans abonnement.",
+    "forgotTitle": "Mot de passe oublié",
+    "forgotSubtitle": "Indique ton email : tu recevras un lien pour choisir un nouveau mot de passe.",
+    "resetTitle": "Nouveau mot de passe",
+    "resetSubtitle": "Choisis un mot de passe d'au moins 8 caractères.",
+    "email": "Email",
+    "password": "Mot de passe",
+    "newPassword": "Nouveau mot de passe",
+    "displayName": "Prénom ou pseudo",
+    "optional": "facultatif",
+    "passwordHint": "Au moins 8 caractères. Une phrase facile à retenir fonctionne très bien.",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "loginAction": "Se connecter",
+    "registerAction": "Créer mon compte",
+    "forgotAction": "Envoyer le lien",
+    "resetAction": "Enregistrer le mot de passe",
+    "forgotLink": "Mot de passe oublié ?",
+    "noAccount": "Pas encore de compte ?",
+    "toRegister": "Créer un compte",
+    "hasAccount": "Déjà un compte ?",
+    "toLogin": "Se connecter",
+    "backToLogin": "Retour à la connexion",
+    "forgotSent": "Si un compte existe pour {email}, un lien vient d'y être envoyé. Il fonctionne une seule fois, pendant 30 minutes.",
+    "resetDone": "Mot de passe modifié. Tu as été déconnecté de tous tes appareils : connecte-toi avec le nouveau mot de passe.",
+    "resetMissingToken": "Ce lien est incomplet. Demande un nouveau lien de réinitialisation.",
+    "requestNewLink": "Demander un nouveau lien",
+    "errors": {
+      "invalid_credentials": "Email ou mot de passe incorrect.",
+      "email_taken": "Un compte existe déjà avec cet email. Connecte-toi ou réinitialise ton mot de passe.",
+      "too_many_attempts": "Trop de tentatives. Réessaie dans {minutes} min.",
+      "invalid_or_expired_token": "Ce lien a expiré ou a déjà servi. Demande un nouveau lien.",
+      "validation": "Vérifie l'email et le mot de passe (8 caractères minimum).",
+      "network": "Le serveur ne répond pas. Vérifie ta connexion et réessaie.",
+      "unknown": "Une erreur est survenue. Réessaie."
+    }
+  },
+  "account": {
+    "menu": "Menu du compte",
+    "logout": "Se déconnecter"
+  },
+  "home": {
+    "previewLink": "Voir un exemple de résumé",
+    "loading": "Chargement de ton espace…"
   }
 }

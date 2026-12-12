@@ -46,6 +46,14 @@ class Settings(BaseSettings):
     smtp_use_tls: bool = False
     email_from: str = "AI Study Assistant <no-reply@ai-study.local>"
 
+    # Authentication (spec §4.1, §10.1; ADR 0007)
+    web_url: str = "http://localhost:3000"  # used to build links in emails
+    session_cookie_name: str = "ai_study_session"
+    session_ttl_days: int = 30
+    session_cookie_secure: bool = False  # must be true in production (HTTPS only)
+    password_reset_ttl_minutes: int = 30
+    rate_limit_backend: Literal["redis", "memory"] = "redis"
+
 
 @lru_cache
 def get_settings() -> Settings:

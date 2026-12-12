@@ -76,5 +76,55 @@
     "tutor": "Ask questions about your course",
     "practice": "Multiple-choice quizzes and revision cards",
     "export": "A formatted summary, ready to print"
+  },
+  "auth": {
+    "brandLine": "Your PDF courses become clear summaries, with every idea linked to its page.",
+    "loginTitle": "Sign in",
+    "loginSubtitle": "Get back to your courses and summaries.",
+    "registerTitle": "Create an account",
+    "registerSubtitle": "Free, no subscription.",
+    "forgotTitle": "Forgot password",
+    "forgotSubtitle": "Enter your email and we'll send you a link to choose a new password.",
+    "resetTitle": "New password",
+    "resetSubtitle": "Choose a password of at least 8 characters.",
+    "email": "Email",
+    "password": "Password",
+    "newPassword": "New password",
+    "displayName": "First name or nickname",
+    "optional": "optional",
+    "passwordHint": "At least 8 characters. An easy-to-remember phrase works well.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "loginAction": "Sign in",
+    "registerAction": "Create my account",
+    "forgotAction": "Send the link",
+    "resetAction": "Save password",
+    "forgotLink": "Forgot password?",
+    "noAccount": "No account yet?",
+    "toRegister": "Create an account",
+    "hasAccount": "Already have an account?",
+    "toLogin": "Sign in",
+    "backToLogin": "Back to sign in",
+    "forgotSent": "If an account exists for {email}, a link has just been sent there. It works once, for 30 minutes.",
+    "resetDone": "Password changed. You were signed out on all your devices: sign in with the new password.",
+    "resetMissingToken": "This link is incomplete. Ask for a new reset link.",
+    "requestNewLink": "Ask for a new link",
+    "errors": {
+      "invalid_credentials": "Wrong email or password.",
+      "email_taken": "An account already uses this email. Sign in or reset your password.",
+      "too_many_attempts": "Too many attempts. Try again in {minutes} min.",
+      "invalid_or_expired_token": "This link has expired or was already used. Ask for a new one.",
+      "validation": "Check the email and password (at least 8 characters).",
+      "network": "The server isn't responding. Check your connection and try again.",
+      "unknown": "Something went wrong. Try again."
+    }
+  },
+  "account": {
+    "menu": "Account menu",
+    "logout": "Sign out"
+  },
+  "home": {
+    "previewLink": "See a sample summary",
+    "loading": "Loading your space…"
   }
 }

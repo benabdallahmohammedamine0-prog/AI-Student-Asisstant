@@ -9,17 +9,19 @@ import { Logo } from "@/components/brand/logo";
 interface SidebarNavProps {
   dict: Dictionary;
   locale: LanguageCode;
-  quota: { used: number; limit: number };
+  /** Omitted until real quotas exist (computed from ai_usage_logs, phase 4). */
+  quota?: { used: number; limit: number };
   activeKey?: string;
 }
 
 /** Ink navigation rail. Used as the desktop sidebar and inside the mobile drawer. */
 export function SidebarNav({ dict, locale, quota, activeKey = "dashboard" }: SidebarNavProps) {
-  const percent = Math.round((quota.used / quota.limit) * 100);
-
   return (
     <div className="flex h-full flex-col gap-8 bg-sidebar px-4 py-6 text-sidebar-foreground">
-      <Link href={`/${locale}`} className="rounded-lg px-2 focus-visible:ring-3 focus-visible:ring-sidebar-ring focus-visible:outline-none">
+      <Link
+        href={`/${locale}`}
+        className="rounded-lg px-2 focus-visible:ring-3 focus-visible:ring-sidebar-ring focus-visible:outline-none"
+      >
         <Logo />
       </Link>
 
@@ -53,7 +55,10 @@ export function SidebarNav({ dict, locale, quota, activeKey = "dashboard" }: Sid
                     {content}
                   </Link>
                 ) : (
-                  <span aria-disabled="true" className={cn(base, "cursor-default text-sidebar-foreground/55")}>
+                  <span
+                    aria-disabled="true"
+                    className={cn(base, "cursor-default text-sidebar-foreground/55")}
+                  >
                     {content}
                   </span>
                 )}
@@ -63,25 +68,35 @@ export function SidebarNav({ dict, locale, quota, activeKey = "dashboard" }: Sid
         </ul>
       </nav>
 
-      <section aria-labelledby="quota-title" className="rounded-xl border border-sidebar-border p-3.5">
-        <h2 id="quota-title" className="text-xs font-medium text-white">
-          {dict.quota.title}
-        </h2>
-        <p className="mt-1 text-sm tabular-nums">
-          {format(dict.quota.value, { used: quota.used, limit: quota.limit })}
-        </p>
-        <div
-          role="progressbar"
+      {quota && (
+        <section
           aria-labelledby="quota-title"
-          aria-valuemin={0}
-          aria-valuemax={quota.limit}
-          aria-valuenow={quota.used}
-          className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-sidebar-accent"
+          className="rounded-xl border border-sidebar-border p-3.5"
         >
-          <div className="h-full rounded-full bg-sidebar-primary" style={{ width: `${percent}%` }} />
-        </div>
-        <p className="mt-2.5 text-xs leading-relaxed text-sidebar-foreground/70">{dict.quota.hint}</p>
-      </section>
+          <h2 id="quota-title" className="text-xs font-medium text-white">
+            {dict.quota.title}
+          </h2>
+          <p className="mt-1 text-sm tabular-nums">
+            {format(dict.quota.value, { used: quota.used, limit: quota.limit })}
+          </p>
+          <div
+            role="progressbar"
+            aria-labelledby="quota-title"
+            aria-valuemin={0}
+            aria-valuemax={quota.limit}
+            aria-valuenow={quota.used}
+            className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-sidebar-accent"
+          >
+            <div
+              className="h-full rounded-full bg-sidebar-primary"
+              style={{ width: `${Math.round((quota.used / quota.limit) * 100)}%` }}
+            />
+          </div>
+          <p className="mt-2.5 text-xs leading-relaxed text-sidebar-foreground/70">
+            {dict.quota.hint}
+          </p>
+        </section>
+      )}
     </div>
   );
 }

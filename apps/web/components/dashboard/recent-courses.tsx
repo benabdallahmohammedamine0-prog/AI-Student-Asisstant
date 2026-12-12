@@ -22,7 +22,11 @@ export function RecentCourses({
   locale: LanguageCode;
   courses: PreviewCourse[];
 }) {
-  const dateFmt = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: "UTC" });
+  const dateFmt = new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  });
   const languageNames = new Intl.DisplayNames([locale], { type: "language" });
 
   return (
@@ -39,13 +43,18 @@ export function RecentCourses({
           const status = STATUS_STYLE[course.status];
           const StatusIcon = status.icon;
           return (
-            <li key={course.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4 sm:px-5">
+            <li
+              key={course.id}
+              className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4 sm:px-5"
+            >
               <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-secondary text-secondary-foreground">
                 <FileText className="size-5" aria-hidden="true" />
               </span>
 
               <div className="min-w-0 flex-1">
-                <p dir="auto" className="truncate font-medium">{course.title}</p>
+                <p dir="auto" className="truncate font-medium">
+                  {course.title}
+                </p>
                 <p className="mt-0.5 text-sm text-muted-foreground">
                   {course.subject}
                   <span aria-hidden="true">, </span>
@@ -59,7 +68,12 @@ export function RecentCourses({
 
               <div className="flex w-full items-center justify-between gap-4 ps-14 sm:w-auto sm:ps-0">
                 <div className="flex min-w-36 flex-col items-start gap-1.5 sm:items-end">
-                  <span className={cn("inline-flex items-center gap-1.5 text-sm font-medium", status.className)}>
+                  <span
+                    className={cn(
+                      "inline-flex items-center gap-1.5 text-sm font-medium",
+                      status.className,
+                    )}
+                  >
                     <StatusIcon className="size-4" aria-hidden="true" />
                     {dict.recent.status[course.status]}
                     {course.status === "processing" && course.progress !== undefined && (
@@ -67,12 +81,20 @@ export function RecentCourses({
                     )}
                   </span>
                   {course.status === "processing" && course.progress !== undefined ? (
-                    <span className="h-1 w-32 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-                      <span className="block h-full rounded-full bg-primary" style={{ width: `${course.progress}%` }} />
+                    <span
+                      className="h-1 w-32 overflow-hidden rounded-full bg-muted"
+                      aria-hidden="true"
+                    >
+                      <span
+                        className="block h-full rounded-full bg-primary"
+                        style={{ width: `${course.progress}%` }}
+                      />
                     </span>
                   ) : (
                     <span className="text-xs text-muted-foreground">
-                      {format(dict.recent.updated, { date: dateFmt.format(new Date(course.updatedAt)) })}
+                      {format(dict.recent.updated, {
+                        date: dateFmt.format(new Date(course.updatedAt)),
+                      })}
                     </span>
                   )}
                 </div>

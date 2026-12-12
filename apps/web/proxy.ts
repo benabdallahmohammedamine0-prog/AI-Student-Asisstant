@@ -1,5 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { defaultLocale, isLocale, locales, LOCALE_COOKIE } from "./i18n/config";
+import { SESSION_COOKIE } from "./lib/session-cookie";
+
+/** Pages reachable without an account. Everything else under /{lang} needs one. */
+const PUBLIC_SECTIONS = new Set([
+  "login",
+  "register",
+  "forgot-password",
+  "reset-password",
+  "preview",
+]);
 
 /**
  * Redirect locale-less URLs ("/", "/courses") to a localised one ("/fr", "/fr/courses").
@@ -22,11 +32,20 @@ function pickLocale(request: NextRequest): string {
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const hasLocale = locales.some((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`));
-  if (hasLocale) return;
+  const [, first, section = ""] = pathname.split("/");
 
-  request.nextUrl.pathname = `/${pickLocale(request)}${pathname === "/" ? "" : pathname}`;
-  return NextResponse.redirect(request.nextUrl);
+  if (!(locales as readonly string[]).includes(first)) {
+    request.nextUrl.pathname = `/${pickLocale(request)}${pathname === "/" ? "" : pathname}`;
+    return NextResponse.redirect(request.nextUrl);
+  }
+
+  // Optimistic check only: is there a session cookie at all? The page itself asks
+  // the API whether the session is valid (lib/auth.ts) before showing anything.
+  if (!PUBLIC_SECTIONS.has(section) && !request.cookies.has(SESSION_COOKIE)) {
+    const login = new URL(`/${first}/login`, request.url);
+    login.searchParams.set("next", pathname);
+    return NextResponse.redirect(login);
+  }
 }
 
 export const config = {

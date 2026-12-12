@@ -1,16 +1,17 @@
 import type { Dictionary } from "@/i18n/dictionaries";
+import { cn } from "@/lib/utils";
 import { navItems } from "@/lib/navigation";
 
 const TOOL_KEYS = ["studio", "visual", "mindmaps", "tutor", "practice", "export"] as const;
 
 /** Quick access to the learning tools. None is built yet, and the list says so. */
-export function ToolList({ dict }: { dict: Dictionary }) {
+export function ToolList({ dict, className }: { dict: Dictionary; className?: string }) {
   return (
     <section aria-labelledby="tools-title">
       <h2 id="tools-title" className="text-lg font-semibold tracking-tight">
         {dict.tools.title}
       </h2>
-      <ul className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
+      <ul className={cn("mt-4 grid gap-2 sm:grid-cols-2", className ?? "xl:grid-cols-1")}>
         {TOOL_KEYS.map((key) => {
           const Icon = navItems.find((n) => n.key === key)!.icon;
           return (
