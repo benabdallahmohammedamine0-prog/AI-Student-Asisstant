@@ -25,12 +25,14 @@ import { cn } from "@/lib/utils";
 import { DocStatus, errorLabel, stageLabel } from "./doc-status";
 import { MetaLine } from "./meta-line";
 import { usePoll } from "./use-poll";
+import { DocumentSearch } from "@/components/summary/document-search";
+import { SummaryLauncher } from "@/components/summary/summary-launcher";
 
 const PAGE_BATCH = 50;
 
 /**
- * What the extraction read in one PDF, page by page, with live progress while the
- * worker is still analysing it. No AI here: this is the raw material of phase 4.
+ * One PDF: live progress while the worker analyses it, then the AI summary panel,
+ * search by meaning, and what the extraction read, page by page.
  */
 export function DocumentView({
   dict,
@@ -162,7 +164,15 @@ export function DocumentView({
 
       {doc.status === "ready" && (
         <>
+          <SummaryLauncher
+            dict={dict}
+            locale={locale}
+            documentId={doc.id}
+            documentLanguage={doc.language}
+          />
+          <DocumentSearch dict={dict} documentId={doc.id} />
           <div className="flex flex-col gap-3">
+            <h2 className="text-lg font-semibold">{t.title}</h2>
             <p className="max-w-[65ch] text-muted-foreground">{t.intro}</p>
             {doc.ocr_pages > 0 && (
               <p className="text-sm text-muted-foreground">{format(t.ocr, { n: doc.ocr_pages })}</p>

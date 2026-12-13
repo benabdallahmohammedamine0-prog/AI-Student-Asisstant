@@ -1092,13 +1092,13 @@ puis accompagne-moi dans la prochaine étape.
 | # | Sujet | Pourquoi c'est important | Options | Échéance |
 |---|---|---|---|---|
 | 1 | Accueil des élèves mineurs | Loi 2004-63, art. 28 : consentement du tuteur **et** autorisation du juge de la famille ; sanctions pénales (art. 87) | A) Comptes 18 ans et plus au lancement ; B) parcours de consentement parental + avis juridique ; C) passer par les établissements scolaires | Avant le lancement public (ne bloque pas le développement) |
-| 2 | Fournisseur AI initial | Coût, qualité en arabe, conditions de transfert de données | À comparer sur le jeu d'évaluation | Avant la phase 4 |
-| 3 | Modèle d'embeddings | Fixe la dimension de la colonne vecteur | BGE-M3 (open source, multilingue, arabe) ou modèle d'API | Phase 4 |
+| 2 | Fournisseur AI initial | Coût, qualité en arabe, conditions de transfert de données | ✅ **Décidé (13/12/2026)** : Google Gemini pour les tests, avec consentement explicite tant que l'offre gratuite permet à Google de réutiliser les données (ADR 0009) | Avant la phase 4 |
+| 3 | Modèle d'embeddings | Fixe la dimension de la colonne vecteur | ✅ **Décidé** : BGE-M3 en local, 1024 dimensions (ADR 0010) | Phase 4 |
 | 4 | Hébergement et stockage S3 de production | Impact direct sur la gratuité | Fournisseur S3 compatible ou auto-hébergement (SeaweedFS, Garage) | Phase 8 |
 | 5 | Licence de MinerU | Licence propre, non standard | Vérifier, ou se limiter à Docling | Avant tout usage de MinerU |
-| 6 | Cache partagé entre utilisateurs | Canal auxiliaire faible (§8.7) | Accepter et le mentionner, ou cache par utilisateur | Phase 4 |
-| 7 | Ressources de Docling | CPU, mémoire et modèles à télécharger : coût serveur | Mesurer en phase 3 sur le jeu d'évaluation | Phase 3 |
-| 8 | Coordonnées des zones Docling | Origine en bas à gauche possible selon les cas | Normaliser en haut à gauche à l'ingestion | Phase 3 |
+| 6 | Cache partagé entre utilisateurs | Canal auxiliaire faible (§8.7) | ✅ **Décidé** : cache partagé, mentionné dans la politique de confidentialité (ADR 0011) | Phase 4 |
+| 7 | Ressources de Docling | CPU, mémoire et modèles à télécharger : coût serveur | ✅ Mesuré : 3 à 5 s par page sur CPU (ADR 0008) | Phase 3 |
+| 8 | Coordonnées des zones Docling | Origine en bas à gauche possible selon les cas | ✅ Normalisées en haut à gauche, vérifié dans la visionneuse (ADR 0008) | Phase 3 |
 | 9 | Fournisseur d'emails de production | Délivrabilité des emails de réinitialisation | SMTP d'un fournisseur avec offre gratuite | Phase 8 |
 
 ## Annexe A — 🆕 Projets de référence (vérifiés le 12/12/2026)

@@ -25,6 +25,13 @@ class DocumentStatus(StrEnum):
     FAILED = "failed"
 
 
+class SummaryStatus(StrEnum):
+    PENDING = "pending"
+    RUNNING = "running"
+    DONE = "done"
+    FAILED = "failed"
+
+
 class ExtractionStatus(StrEnum):
     """State of the shared, content-addressed extraction of one stored file."""
 

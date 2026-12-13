@@ -12,7 +12,7 @@ PostgreSQL 17 + pgvector (image `pgvector/pgvector:pg17`). Schéma géré par Al
   PostgreSQL : ajouter une valeur ne demande qu'une migration simple).
 - `JSONB` pour les blocs de résumé, citations et zones (bbox).
 
-## Tables (18, colonnes ajoutées en phase 3)
+## Tables (18, colonnes ajoutées en phases 3 et 4)
 
 | Domaine | Tables |
 |---|---|
@@ -54,9 +54,18 @@ summaries 1─N content_reports       users 1─N content_reports
   sa date d'utilisation (usage unique).
 - `ai_usage_logs.user_id` passe à `NULL` si le compte est supprimé : les statistiques de
   coût restent, sans donnée personnelle.
-- **Colonne vecteur reportée en phase 4.** Sa dimension dépend du modèle d'embeddings,
-  qui est un point ouvert (§16 n° 3). La migration initiale active déjà l'extension
-  `vector`.
+- **Embeddings (migration `0004`).** `document_chunks.embedding vector(1024)` (BGE-M3,
+  [ADR 0010](decisions/0010-embeddings-bge-m3-local.md)), index HNSW `vector_cosine_ops` ;
+  état par fichier dans `stored_files.embedding_status` / `embedding_error`.
+  Changer de modèle = nouvelle migration et recalcul.
+- **Résumés (migration `0004`).** `summaries` gagne `status` (pending, running, done,
+  failed), `error_code`, `cache_key`, `from_cache`, `started_at`, `finished_at` et
+  `data_use_accepted_at` (heure de l'accord de l'élève quand le fournisseur peut
+  réutiliser les données, [ADR 0009](decisions/0009-ai-provider-gemini-test-mode.md)).
+  `content` garde la sortie validée ; une modification d'élève marque le bloc `edited` et
+  `is_edited`, sans toucher `ai_generation_cache`.
+- **Cache partagé.** `ai_generation_cache.cache_key` est unique ; la sortie y est copiée
+  vers chaque résumé qui la demande ([ADR 0011](decisions/0011-shared-generation-cache.md)).
 
 ## Commandes
 

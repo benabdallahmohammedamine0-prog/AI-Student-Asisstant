@@ -14,12 +14,14 @@ from app.api.deps import (
     AppSettings,
     CurrentUserDep,
     DbSession,
+    EnqueueEmbedding,
     EnqueueExtraction,
     Limiter,
     Storage,
     enforce_limits,
 )
 from app.models.course import Course, Document
+from app.models.enums import ExtractionStatus
 from app.models.operations import ProcessingJob
 from app.pdf.validation import PdfRejected, inspect_pdf
 from app.schemas.documents import (
@@ -82,6 +84,7 @@ def _document(db: DbSession, document: Document) -> DocumentOut:
         language=document.detected_language,
         unreadable_pages=unreadable,
         ocr_pages=ocr_pages,
+        search_ready=document.stored_file.embedding_status == ExtractionStatus.DONE,
     )
 
 
@@ -134,6 +137,7 @@ def upload_document(
     settings: AppSettings,
     limiter: Limiter,
     enqueue: EnqueueExtraction,
+    enqueue_embedding: EnqueueEmbedding,
     user: CurrentUserDep,
     course_id: Annotated[uuid.UUID | None, Form()] = None,
 ) -> DocumentOut:
@@ -163,6 +167,8 @@ def upload_document(
         raise NOT_FOUND from None
     if outcome.needs_extraction:
         enqueue(outcome.document.stored_file_id)
+    elif outcome.document.stored_file.embedding_status == ExtractionStatus.FAILED:
+        enqueue_embedding(outcome.document.stored_file_id)
     return _document(db, service.get_document(db, user, outcome.document.id))
 
 

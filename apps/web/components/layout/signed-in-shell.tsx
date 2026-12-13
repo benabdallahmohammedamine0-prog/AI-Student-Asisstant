@@ -2,6 +2,7 @@ import { Suspense, type ReactNode } from "react";
 import type { LanguageCode } from "@ai-study/shared";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { firstName, requireUser } from "@/lib/auth";
+import { cn } from "@/lib/utils";
 import { AppShell } from "./app-shell";
 import { UserMenu } from "./user-menu";
 
@@ -46,9 +47,14 @@ async function Account({ dict, locale }: { dict: Dictionary; locale: LanguageCod
 }
 
 /** Page body width and padding shared by signed-in pages. */
-export function PageBody({ children }: { children: ReactNode }) {
+export function PageBody({ children, wide }: { children: ReactNode; wide?: boolean }) {
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8 sm:px-8 sm:py-10">
+    <div
+      className={cn(
+        "mx-auto flex w-full flex-col gap-8 px-4 py-8 sm:px-8 sm:py-10",
+        wide ? "max-w-7xl" : "max-w-5xl",
+      )}
+    >
       {children}
     </div>
   );

@@ -95,10 +95,8 @@ def test_invalid_files_are_rejected_by_content_not_name(student, enqueued, data,
     assert enqueued == []
 
 
-def test_too_many_pages_is_rejected(student, monkeypatch):
-    from app.core.config import get_settings
-
-    monkeypatch.setattr(get_settings(), "pdf_max_pages", 1)
+def test_too_many_pages_is_rejected(student, settings):
+    settings.pdf_max_pages = 1
     r = upload(student)
     assert (r.status_code, r.json()["detail"]) == (422, "too_many_pages")
 

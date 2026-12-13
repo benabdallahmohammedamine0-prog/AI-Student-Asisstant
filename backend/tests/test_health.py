@@ -31,3 +31,13 @@ def test_readiness_reports_unavailable_services_and_mock_ai(client, monkeypatch)
     assert body["components"]["redis"]["status"] == "unavailable"
     # Never claim a real AI provider is connected while the mock is active.
     assert body["components"]["ai_provider"]["status"] == "mock"
+
+
+def test_gemini_without_a_key_is_reported_as_not_configured(client, monkeypatch):
+    from app.core.config import Settings
+
+    monkeypatch.setattr(
+        health_module, "get_settings", lambda: Settings(ai_provider="gemini", gemini_api_key=None)
+    )
+    body = client.get("/api/v1/health/ready").json()
+    assert body["components"]["ai_provider"] == {"status": "not_configured", "detail": "gemini"}

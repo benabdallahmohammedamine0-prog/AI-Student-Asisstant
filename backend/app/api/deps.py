@@ -7,6 +7,8 @@ from typing import Annotated
 from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
+from app.ai.base import EmbeddingProvider
+from app.ai.factory import get_embedding_provider
 from app.core.config import Settings, get_settings
 from app.core.database import get_db
 from app.email.base import EmailProvider
@@ -67,6 +69,38 @@ def _enqueue_extraction() -> Callable[[uuid.UUID], None]:
 
 
 EnqueueExtraction = Annotated[Callable[[uuid.UUID], None], Depends(_enqueue_extraction)]
+
+
+def _enqueue_summary() -> Callable[[uuid.UUID], None]:
+    def enqueue(summary_id: uuid.UUID) -> None:
+        from app.workers.tasks import generate_summary
+
+        generate_summary.delay(str(summary_id))
+
+    return enqueue
+
+
+EnqueueSummary = Annotated[Callable[[uuid.UUID], None], Depends(_enqueue_summary)]
+
+
+def _enqueue_embedding() -> Callable[[uuid.UUID], None]:
+    def enqueue(stored_file_id: uuid.UUID) -> None:
+        from app.workers.tasks import embed_stored_file
+
+        embed_stored_file.delay(str(stored_file_id))
+
+    return enqueue
+
+
+EnqueueEmbedding = Annotated[Callable[[uuid.UUID], None], Depends(_enqueue_embedding)]
+
+
+def _embedding_provider() -> EmbeddingProvider:
+    # BGE-M3 is loaded on the first search, once per API process (~2.3 GB of memory).
+    return get_embedding_provider()
+
+
+Embedder = Annotated[EmbeddingProvider, Depends(_embedding_provider)]
 
 
 def enforce_limits(limiter: RateLimiter, checks: list[tuple[Limit, str]]) -> None:

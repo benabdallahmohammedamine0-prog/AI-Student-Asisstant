@@ -120,6 +120,9 @@ def save_result(db: Session, stored_file_id: uuid.UUID, result: ExtractionResult
             extraction_error=None,
             extractor_version=EXTRACTOR_VERSION,
             detected_language=result.language,
+            # New passages: their embeddings must be computed again.
+            embedding_status=ExtractionStatus.PENDING,
+            embedding_error=None,
             page_count=len(result.pages),
         )
     )

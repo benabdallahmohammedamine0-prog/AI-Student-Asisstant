@@ -7,7 +7,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -27,10 +27,27 @@ class Settings(BaseSettings):
     # Task queue (Celery + Redis)
     redis_url: str = "redis://localhost:6379/0"
 
-    # AI layer — "mock" until a real provider is configured (spec §8.3)
-    ai_provider: Literal["mock"] = "mock"
-    embedding_provider: Literal["mock"] = "mock"
+    # AI layer (spec §8.3). "mock" works without any key and says so in every output.
+    ai_provider: Literal["mock", "gemini"] = "mock"
+    gemini_api_key: SecretStr | None = None  # never sent to the browser
+    gemini_model: str = "gemini-3.8-flash"
+    ai_timeout_seconds: int = 240
+    # Must be true when the provider's terms let it reuse the content it receives
+    # (e.g. the Gemini free tier). Users then see a warning and must accept it before
+    # anything is sent (spec §10.2: no training on user PDFs without explicit consent).
+    ai_provider_may_use_data: bool = False
+    # Generations that really call the provider, per user and per day (cache hits are free).
+    ai_daily_generations_per_user: int = 10
+    # Rough cost per million tokens, for ai_usage_logs (0 on a free tier).
+    ai_input_usd_per_mtok: float = 0.0
+    ai_output_usd_per_mtok: float = 0.0
+    ai_max_input_chars: int = 600_000  # ~150k tokens: whole course in one call
+
+    # Embeddings (spec §16 n° 3: BGE-M3, local, multilingual, 1024 dimensions)
+    embedding_provider: Literal["mock", "bge-m3"] = "mock"
+    embedding_model_name: str = "BAAI/bge-m3"
     embedding_dimension: int = 1024
+    embedding_batch_size: int = 8
 
     # File storage — "local" in development, "s3" in production (spec §8.4)
     storage_backend: Literal["local"] = "local"

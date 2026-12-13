@@ -88,7 +88,7 @@ page /fr  ──► proxy.ts : cookie présent ? sinon → /fr/login?next=/fr
   le cadre reste pré-rendu (Partial Prerender).
 - Détails et alternatives : [ADR 0007](decisions/0007-auth-server-sessions.md).
 
-## Flux d'un PDF (phase 3 livrée, phase 4 à venir)
+## Flux d'un PDF (phases 3 et 4 livrées)
 
 1. Upload (`POST /api/v1/documents`) → taille limitée avant lecture (middleware) →
    type réel, intégrité, nombre de pages (pypdfium2) → SHA-256.
@@ -100,10 +100,23 @@ page /fr  ──► proxy.ts : cookie présent ? sinon → /fr/login?next=/fr
    `document_pages` (texte + blocs positionnés) et `document_chunks`
    ([ADR 0008](decisions/0008-pdf-engine-pypdfium2-docling-rapidocr.md)).
 4. Le web interroge `GET /api/v1/documents/{id}` toutes les 2,5 s tant que l'analyse dure.
-5. Tâche Celery `ai` (phase 4) : clé de cache → si présente, réutilisation ; sinon appel
-   `AIProvider`, validation du JSON de blocs, vérification que chaque bloc `document`
-   cite un extrait existant, écriture dans `ai_generation_cache` et `ai_usage_logs`.
-6. Tâche Celery `render` : validation Mermaid / markmap, export PDF Playwright.
+5. Tâche `pdf.embed` (file `pdf`), enchaînée après l'extraction : BGE-M3 encode les
+   passages une fois par fichier → `document_chunks.embedding` (1024 dimensions, index
+   HNSW). Sert à « Chercher dans ce cours » ([ADR 0010](decisions/0010-embeddings-bge-m3-local.md)).
+6. Résumé (`POST /documents/{id}/summaries`) : refus clairs d'abord (document pas prêt,
+   IA non configurée, consentement manquant, quota). Clé de cache = SHA-256(empreinte du
+   PDF, tâche, paramètres, version de l'extracteur, `PROMPT_VERSION`, modèle) → si la
+   sortie existe, résumé prêt tout de suite ([ADR 0011](decisions/0011-shared-generation-cache.md)).
+7. Sinon tâche Celery `ai.summary` (file `ai`) : verrou Redis par clé → prompt avec les
+   passages étiquetés `[c12 | page 3]` → `AIProvider` (Gemini, sortie JSON imposée par
+   schéma, [ADR 0009](decisions/0009-ai-provider-gemini-test-mode.md)) → **validation
+   serveur** : sections attendues, chaque citation retrouvée mot pour mot (ou à 80 %)
+   dans le passage cité, page et zone recopiées depuis l'extraction, blocs sans preuve
+   reclassés en « Complément IA » → `ai_generation_cache`, `ai_usage_logs`, `summaries`.
+   Erreurs 429/5xx : 3 essais espacés, puis échec avec un code lisible.
+8. Le web interroge `GET /summaries/{id}` toutes les 3 s ; la visionneuse PDF (react-pdf)
+   reçoit page et zone d'une citation et encadre le passage.
+9. Tâche Celery `render` (phases 5–6) : validation Mermaid / markmap, export PDF Playwright.
 
 ## Décisions
 

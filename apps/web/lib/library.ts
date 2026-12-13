@@ -27,6 +27,8 @@ export interface DocumentDetail extends DocumentSummary {
   language: LanguageCode | null;
   unreadable_pages: number[];
   ocr_pages: number;
+  /** Passage embeddings are ready: search by meaning is available. */
+  search_ready: boolean;
 }
 
 export interface Course {

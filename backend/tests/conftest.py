@@ -17,7 +17,15 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.api.deps import _email_provider, _enqueue_extraction, _storage
+from app.ai.mock import MockEmbeddingProvider
+from app.api.deps import (
+    _email_provider,
+    _embedding_provider,
+    _enqueue_embedding,
+    _enqueue_extraction,
+    _enqueue_summary,
+    _storage,
+)
 from app.core.config import get_settings
 from app.core.database import get_db
 from app.email.providers import InMemoryEmailProvider
@@ -95,6 +103,18 @@ def enqueued() -> list:
 
 
 @pytest.fixture
+def queued() -> dict[str, list]:
+    """Summary and embedding tasks the API asked for (nothing really runs)."""
+    return {"summary": [], "embed": []}
+
+
+@pytest.fixture
+def settings():
+    """A private copy of the settings; tests may change it (e.g. consent, quota)."""
+    return get_settings().model_copy(update={"ai_provider": "mock", "embedding_provider": "mock"})
+
+
+@pytest.fixture
 def auth_client(
     db: Session,
     session_factory: sessionmaker[Session],
@@ -102,6 +122,8 @@ def auth_client(
     limiter: InMemoryRateLimiter,
     storage: LocalStorage,
     enqueued: list,
+    queued: dict[str, list],
+    settings,
 ) -> TestClient:
     app = create_app()
 
@@ -114,4 +136,8 @@ def auth_client(
     app.dependency_overrides[get_rate_limiter] = lambda: limiter
     app.dependency_overrides[_storage] = lambda: storage
     app.dependency_overrides[_enqueue_extraction] = lambda: enqueued.append
+    app.dependency_overrides[_enqueue_summary] = lambda: queued["summary"].append
+    app.dependency_overrides[_enqueue_embedding] = lambda: queued["embed"].append
+    app.dependency_overrides[_embedding_provider] = lambda: MockEmbeddingProvider(1024)
+    app.dependency_overrides[get_settings] = lambda: settings
     return TestClient(app)

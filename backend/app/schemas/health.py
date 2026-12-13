@@ -4,7 +4,7 @@ from pydantic import BaseModel
 
 
 class ComponentStatus(BaseModel):
-    status: Literal["ok", "unavailable", "mock"]
+    status: Literal["ok", "unavailable", "mock", "not_configured"]
     detail: str | None = None
 
 

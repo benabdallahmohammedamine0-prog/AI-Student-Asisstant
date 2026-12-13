@@ -9,6 +9,7 @@ from fastapi import APIRouter
 from sqlalchemy import text
 
 from app import __version__
+from app.ai.factory import ai_is_configured, ai_model_name
 from app.core.config import get_settings
 from app.core.database import engine
 from app.schemas.health import ComponentStatus, HealthResponse
@@ -44,8 +45,19 @@ def readiness() -> HealthResponse:
     except Exception as exc:  # noqa: BLE001
         components["redis"] = ComponentStatus(status="unavailable", detail=type(exc).__name__)
 
-    components["ai_provider"] = ComponentStatus(
-        status="mock" if settings.ai_provider == "mock" else "ok", detail=settings.ai_provider
+    if settings.ai_provider == "mock":
+        components["ai_provider"] = ComponentStatus(status="mock", detail="mock")
+    elif ai_is_configured(settings):
+        components["ai_provider"] = ComponentStatus(
+            status="ok", detail=":".join(ai_model_name(settings))
+        )
+    else:  # chosen but no key: say so, never pretend it is connected
+        components["ai_provider"] = ComponentStatus(
+            status="not_configured", detail=settings.ai_provider
+        )
+    components["embeddings"] = ComponentStatus(
+        status="mock" if settings.embedding_provider == "mock" else "ok",
+        detail=settings.embedding_provider,
     )
 
     degraded = any(c.status == "unavailable" for c in components.values())

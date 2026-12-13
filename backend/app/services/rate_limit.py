@@ -100,4 +100,7 @@ FORGOT_PER_EMAIL = Limit("forgot-email", 3, 60 * 60)
 RESET_PER_IP = Limit("reset-ip", 10, 60 * 60)
 # Phase 3: each upload costs minutes of CPU, so it is limited per account.
 UPLOAD_PER_USER = Limit("upload-user", 30, 60 * 60)
+SUMMARY_PER_USER = Limit("summary-user", 30, 3600)
+REPORT_PER_USER = Limit("report-user", 20, 3600)
+SEARCH_PER_USER = Limit("search-user", 120, 3600)
 DELETE_ACCOUNT_PER_USER = Limit("delete-account", 5, 15 * 60)

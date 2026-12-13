@@ -62,6 +62,23 @@ Ouvre http://localhost:3000 : tu arrives sur la connexion. Crée un compte, puis
 Importe un PDF : le worker Celery doit tourner (étape 4). La première analyse télécharge
 les modèles Docling et OCR (quelques centaines de Mo, une seule fois) et prend environ
 une minute ; ensuite, compter 3 à 5 s par page.
+Une fois le PDF analysé, « Générer le résumé » fonctionne d'abord avec le fournisseur
+`mock` (étiqueté « Mode démonstration », ce n'est pas de l'IA). La recherche dans le
+cours utilise BGE-M3 en local : 2,2 Go téléchargés une fois, environ 60 s de chargement
+au démarrage de l'API et du worker.
+
+### Tester avec Google Gemini
+
+1. Crée une clé sur https://aistudio.google.com/apikey (compte Google du projet).
+2. Dans `backend/.env` (jamais dans `apps/web`, jamais commité) :
+   `AI_PROVIDER=gemini`, `GEMINI_API_KEY=<ta clé>`, `AI_PROVIDER_MAY_USE_DATA=true`.
+3. Redémarre l'API et le worker. `GET /api/v1/ai/status` doit répondre `configured: true`.
+
+Sur l'offre gratuite, Google peut réutiliser les textes envoyés : l'élève doit cocher un
+accord avant chaque résumé ([ADR 0009](docs/decisions/0009-ai-provider-gemini-test-mode.md)).
+Quota de l'offre gratuite : quelques requêtes par minute ; une erreur 429 est réessayée
+trois fois, puis le résumé passe en échec avec un bouton « Réessayer ».
+
 L'aperçu avec données d'exemple reste visible sans compte sur `/fr/preview`.
 Tout lancer dans Docker, API et worker compris : `docker compose --profile full up -d`.
 
@@ -71,13 +88,15 @@ Tout lancer dans Docker, API et worker compris : `docker compose --profile full 
 npm run test:backend          # pytest (PostgreSQL doit tourner)
 cd backend; uv run pytest -m slow; cd ..   # vrais modèles Docling/OCR, ~5 min
 cd backend; uv run ruff check .; cd ..
+cd backend; uv run python tests/eval/run_eval.py --provider mock; cd ..   # jeu d'évaluation
 npm run typecheck             # TypeScript (web + shared)
 npm run lint:web
 npm run build:web
 ```
 
 Disponibilité des services : `GET http://localhost:8000/api/v1/health/ready`. Il indique
-l'état de PostgreSQL (et de pgvector) et de Redis, et rapporte l'IA comme `mock`.
+l'état de PostgreSQL (et de pgvector) et de Redis, et rapporte l'IA comme `mock`,
+`not_configured` (fournisseur choisi sans clé) ou `ok`.
 
 ## Principes
 
@@ -96,4 +115,4 @@ l'état de PostgreSQL (et de pgvector) et de Redis, et rapporte l'IA comme `mock
 - [Exigences](docs/requirements.md) · [Architecture](docs/architecture.md) ·
   [Base de données](docs/database.md) · [Roadmap](docs/development-roadmap.md)
 - [Décisions d'architecture](docs/decisions/)
-- Points ouverts à trancher : §16 du cahier des charges
+- Points ouverts à trancher : §16 du cahier des charges (n° 1, 4, 5 et 9)

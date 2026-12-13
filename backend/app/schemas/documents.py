@@ -32,6 +32,7 @@ class DocumentOut(DocumentSummary):
     language: Language | None
     unreadable_pages: list[int] = []
     ocr_pages: int = 0
+    search_ready: bool = False
 
 
 class CourseOut(BaseModel):

@@ -1,0 +1,343 @@
+{
+ "pdf": "physics_en.pdf",
+ "extractor_version": "docling-2.158/rapidocr-1",
+ "language": "en",
+ "pages": [
+  {
+   "number": 1,
+   "text": "Unit 2 - Kinematics in one dimension\n\nKinematics describes motion without asking what causes it. An object moving along a straight line is described by its position x, its velocity v and its acceleration a, all functions of time t.\n\n2.1 Definitions\n\nVelocity: the rate of change of position, v = dx/dt, measured in metres per second (m/s).\n\nAcceleration: the rate of change of velocity, a = dv/dt, measured in metres per second squared (m/s2).\n\n2.2 Uniformly accelerated motion\n\nWhen the acceleration a is constant, the motion follows three equations:\n\nv = v0 + a·t x = x0 + v0·t + 1⁄2·a·t2 v2 = v02 + 2·a·(x - x0)\n\nHere x0 and v0 are the position and velocity at t = 0.",
+   "blocks": [
+    {
+     "type": "heading",
+     "text": "Unit 2 - Kinematics in one dimension",
+     "level": 1,
+     "bbox": [
+      63.7,
+      66.9,
+      446.3,
+      89.0
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Kinematics describes motion without asking what causes it. An object moving along a straight line is described by its position x, its velocity v and its acceleration a, all functions of time t.",
+     "bbox": [
+      63.7,
+      107.5,
+      537.3,
+      157.1
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "2.1 Definitions",
+     "level": 1,
+     "bbox": [
+      63.7,
+      183.5,
+      176.0,
+      200.5
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Velocity: the rate of change of position, v = dx/dt, measured in metres per second (m/s).",
+     "bbox": [
+      63.7,
+      217.7,
+      529.9,
+      231.4
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Acceleration: the rate of change of velocity, a = dv/dt, measured in metres per second squared (m/s2).",
+     "bbox": [
+      63.7,
+      247.7,
+      514.3,
+      279.4
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "2.2 Uniformly accelerated motion",
+     "level": 1,
+     "bbox": [
+      63.7,
+      305.7,
+      323.4,
+      322.8
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "When the acceleration a is constant, the motion follows three equations:",
+     "bbox": [
+      63.7,
+      340.0,
+      445.1,
+      353.6
+     ]
+    },
+    {
+     "type": "code",
+     "text": "v = v0 + a·t x = x0 + v0·t + 1⁄2·a·t2 v2 = v02 + 2·a·(x - x0)",
+     "bbox": [
+      93.7,
+      370.0,
+      213.5,
+      419.6
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Here x0 and v0 are the position and velocity at t = 0.",
+     "bbox": [
+      63.7,
+      436.0,
+      341.8,
+      449.6
+     ]
+    }
+   ],
+   "is_unreadable": false
+  },
+  {
+   "number": 2,
+   "text": "2.3 Worked example\n\nA car starts from rest and accelerates at 2 m/s2 for 5 s. Its final velocity is v = 0 + 2 × 5 = 10 m/s and it travels x = 1⁄2 × 2 × 52 = 25 m.\n\n2.4 Free fall\n\nNear the Earth's surface, an object in free fall has a constant acceleration g ≈ 9.81 m/s2 directed downwards, if air resistance is neglected.\n\nQuantity | Symbol | Unit\nPosition | x | m\nVelocity | v | m/s\nAcceleration | a | m/s2",
+   "blocks": [
+    {
+     "type": "heading",
+     "text": "2.3 Worked example",
+     "level": 1,
+     "bbox": [
+      63.7,
+      51.5,
+      222.5,
+      68.5
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "A car starts from rest and accelerates at 2 m/s2 for 5 s. Its final velocity is v = 0 + 2 × 5 = 10 m/s and it travels x = 1⁄2 × 2 × 52 = 25 m.",
+     "bbox": [
+      63.7,
+      85.7,
+      545.6,
+      117.4
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "2.4 Free fall",
+     "level": 1,
+     "bbox": [
+      63.7,
+      143.7,
+      155.6,
+      160.8
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Near the Earth's surface, an object in free fall has a constant acceleration g ≈ 9.81 m/s2 directed downwards, if air resistance is neglected.",
+     "bbox": [
+      63.7,
+      177.2,
+      522.7,
+      208.9
+     ]
+    },
+    {
+     "type": "table",
+     "rows": [
+      [
+       "Quantity",
+       "Symbol",
+       "Unit"
+      ],
+      [
+       "Position",
+       "x",
+       "m"
+      ],
+      [
+       "Velocity",
+       "v",
+       "m/s"
+      ],
+      [
+       "Acceleration",
+       "a",
+       "m/s2"
+      ]
+     ],
+     "text": "Quantity | Symbol | Unit\nPosition | x | m\nVelocity | v | m/s\nAcceleration | a | m/s2",
+     "bbox": [
+      63.0,
+      222.7,
+      251.7,
+      323.2
+     ]
+    }
+   ],
+   "is_unreadable": false
+  }
+ ],
+ "chunks": [
+  {
+   "index": 0,
+   "text": "Unit 2 - Kinematics in one dimension\n\nKinematics describes motion without asking what causes it. An object moving along a straight line is described by its position x, its velocity v and its acceleration a, all functions of time t.\n\n2.1 Definitions\n\nVelocity: the rate of change of position, v = dx/dt, measured in metres per second (m/s).\n\nAcceleration: the rate of change of velocity, a = dv/dt, measured in metres per second squared (m/s2).",
+   "page_start": 1,
+   "page_end": 1,
+   "bboxes": [
+    {
+     "page": 1,
+     "bbox": [
+      63.7,
+      66.9,
+      446.3,
+      89.0
+     ]
+    },
+    {
+     "page": 1,
+     "bbox": [
+      63.7,
+      107.5,
+      537.3,
+      157.1
+     ]
+    },
+    {
+     "page": 1,
+     "bbox": [
+      63.7,
+      183.5,
+      176.0,
+      200.5
+     ]
+    },
+    {
+     "page": 1,
+     "bbox": [
+      63.7,
+      217.7,
+      529.9,
+      231.4
+     ]
+    },
+    {
+     "page": 1,
+     "bbox": [
+      63.7,
+      247.7,
+      514.3,
+      279.4
+     ]
+    }
+   ],
+   "content_hash": "e3afd482db091a27964843d33722c6f56ccda790091ae25836426eee8212849f"
+  },
+  {
+   "index": 1,
+   "text": "2.2 Uniformly accelerated motion\n\nWhen the acceleration a is constant, the motion follows three equations:\n\nv = v0 + a·t x = x0 + v0·t + 1⁄2·a·t2 v2 = v02 + 2·a·(x - x0)\n\nHere x0 and v0 are the position and velocity at t = 0.\n\n2.3 Worked example\n\nA car starts from rest and accelerates at 2 m/s2 for 5 s. Its final velocity is v = 0 + 2 × 5 = 10 m/s and it travels x = 1⁄2 × 2 × 52 = 25 m.",
+   "page_start": 1,
+   "page_end": 2,
+   "bboxes": [
+    {
+     "page": 1,
+     "bbox": [
+      63.7,
+      305.7,
+      323.4,
+      322.8
+     ]
+    },
+    {
+     "page": 1,
+     "bbox": [
+      63.7,
+      340.0,
+      445.1,
+      353.6
+     ]
+    },
+    {
+     "page": 1,
+     "bbox": [
+      93.7,
+      370.0,
+      213.5,
+      419.6
+     ]
+    },
+    {
+     "page": 1,
+     "bbox": [
+      63.7,
+      436.0,
+      341.8,
+      449.6
+     ]
+    },
+    {
+     "page": 2,
+     "bbox": [
+      63.7,
+      51.5,
+      222.5,
+      68.5
+     ]
+    },
+    {
+     "page": 2,
+     "bbox": [
+      63.7,
+      85.7,
+      545.6,
+      117.4
+     ]
+    }
+   ],
+   "content_hash": "7809104e2a93b5c09b0b183cceee6cca5ff8d4fa392fd749ecf4eca06bf92715"
+  },
+  {
+   "index": 2,
+   "text": "2.4 Free fall\n\nNear the Earth's surface, an object in free fall has a constant acceleration g ≈ 9.81 m/s2 directed downwards, if air resistance is neglected.\n\nQuantity | Symbol | Unit\nPosition | x | m\nVelocity | v | m/s\nAcceleration | a | m/s2",
+   "page_start": 2,
+   "page_end": 2,
+   "bboxes": [
+    {
+     "page": 2,
+     "bbox": [
+      63.7,
+      143.7,
+      155.6,
+      160.8
+     ]
+    },
+    {
+     "page": 2,
+     "bbox": [
+      63.7,
+      177.2,
+      522.7,
+      208.9
+     ]
+    },
+    {
+     "page": 2,
+     "bbox": [
+      63.0,
+      222.7,
+      251.7,
+      323.2
+     ]
+    }
+   ],
+   "content_hash": "4cbe946405ec29317495d3949fd4aecb2fecb47155ff8908108ce224cdbbad36"
+  }
+ ]
+}

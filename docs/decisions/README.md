@@ -8,8 +8,11 @@ n'est jamais modifiée : on en écrit une nouvelle qui la remplace.
 | [0001](0001-celery-redis-task-queue.md) | Celery + Redis pour les traitements longs | Acceptée |
 | [0002](0002-storage-provider-without-minio.md) | `StorageProvider` : disque local en dev, S3 en prod, pas de MinIO | Acceptée |
 | [0003](0003-pdf-extraction-pymupdf-docling.md) | PyMuPDF + Docling pour l'extraction | Modifiée par 0008 |
-| [0004](0004-pgvector-same-database.md) | pgvector dans le même PostgreSQL | Acceptée (dimension en attente) |
+| [0004](0004-pgvector-same-database.md) | pgvector dans le même PostgreSQL | Acceptée (1024 dimensions, ADR 0010) |
 | [0005](0005-pdf-export-playwright.md) | Export PDF par Playwright | Acceptée |
 | [0006](0006-mobile-outside-workspaces.md) | Application mobile hors des workspaces npm | Acceptée |
 | [0007](0007-auth-server-sessions.md) | Sessions serveur dans un cookie HttpOnly | Acceptée |
 | [0008](0008-pdf-engine-pypdfium2-docling-rapidocr.md) | pypdfium2 + Docling + RapidOCR (remplace PyMuPDF) | Acceptée |
+| [0009](0009-ai-provider-gemini-test-mode.md) | Gemini pour les tests, avec consentement explicite | Acceptée |
+| [0010](0010-embeddings-bge-m3-local.md) | Embeddings BGE-M3 en local (1024 dimensions) | Acceptée |
+| [0011](0011-shared-generation-cache.md) | Cache des générations partagé entre utilisateurs | Acceptée |

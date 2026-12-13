@@ -1,0 +1,21 @@
+{
+  "_note": "Courses written for this project (free of rights). expected_concepts are in the output language. mock: false = real provider only (translation needed).",
+  "cases": [
+    {"id": "transport_fr", "pdf": "transport_fr.pdf", "language": "fr", "level": "normal", "length": "medium", "mock": true,
+     "expected_concepts": ["couche transport", "TCP", "UDP", "poignée de main", "fenêtre", "RTT", "contrôle de congestion"]},
+    {"id": "transport_fr_scan", "pdf": "transport_fr_scan.pdf", "language": "fr", "level": "normal", "length": "short", "mock": true,
+     "expected_concepts": ["TCP", "UDP", "connexion", "débit"]},
+    {"id": "cellule_ar", "pdf": "cellule_ar.pdf", "language": "ar", "level": "normal", "length": "medium", "mock": true,
+     "expected_concepts": ["الخلية", "الانقسام المتساوي", "الانقسام الاختزالي", "الصبغيات", "الأمشاج"]},
+    {"id": "cellule_ar_scan", "pdf": "cellule_ar_scan.pdf", "language": "ar", "level": "very_simple", "length": "short", "mock": true,
+     "expected_concepts": ["الخلية", "الانقسام"]},
+    {"id": "osi_fr", "pdf": "osi_fr.pdf", "language": "fr", "level": "detailed", "length": "complete", "mock": true,
+     "expected_concepts": ["sept couches", "encapsulation", "transport", "réseau", "liaison", "physique", "routeur", "TCP/IP"]},
+    {"id": "physics_en", "pdf": "physics_en.pdf", "language": "en", "level": "normal", "length": "medium", "mock": true,
+     "expected_concepts": ["velocity", "acceleration", "v = v0 + a·t", "free fall", "9.81"]},
+    {"id": "osi_fr_to_ar", "pdf": "osi_fr.pdf", "language": "ar", "level": "very_simple", "length": "short", "mock": false,
+     "expected_concepts": ["طبقة", "التغليف", "النقل"]},
+    {"id": "physics_en_to_fr", "pdf": "physics_en.pdf", "language": "fr", "level": "normal", "length": "short", "mock": false,
+     "expected_concepts": ["vitesse", "accélération", "chute libre"]}
+  ]
+}

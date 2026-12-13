@@ -1,0 +1,333 @@
+{
+ "pdf": "osi_fr.pdf",
+ "extractor_version": "docling-2.158/rapidocr-1",
+ "language": "fr",
+ "pages": [
+  {
+   "number": 1,
+   "text": "Le modèle OSI\n\nLe modèle OSI (Open Systems Interconnection) décrit la communication entre ordinateurs en sept couches. Chaque couche rend un service à la couche supérieure et utilise les services de la couche inférieure.\n\n1. Les sept couches\n\nN° | Couche | Rôle | Unité de données\n7 | Application | Services réseau pour les applications (HTTP, SMTP) | Données\n6 | Présentation | Format, chiffrement et compression des données | Données\n5 | Session | Ouverture, maintien et fermeture des dialogues | Données\n4 | Transport | Communication de bout en bout, segmentation (TCP, UDP) | Segment\n3 | Réseau | Adressage logique et routage (IP) | Paquet\n2 | Liaison de données | Adressage physique (MAC) et détection d'erreurs | Trame\n1 | Physique | Transmission des bits sur le support | Bit\n\n2. Encapsulation\n\nEncapsulation : chaque couche ajoute un en-tête aux données reçues de la couche supérieure avant de les transmettre à la couche inférieure. À la réception, chaque couche retire son en-tête ; c'est la désencapsulation.",
+   "blocks": [
+    {
+     "type": "heading",
+     "text": "Le modèle OSI",
+     "level": 1,
+     "bbox": [
+      63.7,
+      66.9,
+      209.6,
+      89.0
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Le modèle OSI (Open Systems Interconnection) décrit la communication entre ordinateurs en sept couches. Chaque couche rend un service à la couche supérieure et utilise les services de la couche inférieure.",
+     "bbox": [
+      63.7,
+      107.5,
+      547.9,
+      157.1
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "1. Les sept couches",
+     "level": 1,
+     "bbox": [
+      63.7,
+      183.5,
+      208.2,
+      200.5
+     ]
+    },
+    {
+     "type": "table",
+     "rows": [
+      [
+       "N°",
+       "Couche",
+       "Rôle",
+       "Unité de données"
+      ],
+      [
+       "7",
+       "Application",
+       "Services réseau pour les applications (HTTP, SMTP)",
+       "Données"
+      ],
+      [
+       "6",
+       "Présentation",
+       "Format, chiffrement et compression des données",
+       "Données"
+      ],
+      [
+       "5",
+       "Session",
+       "Ouverture, maintien et fermeture des dialogues",
+       "Données"
+      ],
+      [
+       "4",
+       "Transport",
+       "Communication de bout en bout, segmentation (TCP, UDP)",
+       "Segment"
+      ],
+      [
+       "3",
+       "Réseau",
+       "Adressage logique et routage (IP)",
+       "Paquet"
+      ],
+      [
+       "2",
+       "Liaison de données",
+       "Adressage physique (MAC) et détection d'erreurs",
+       "Trame"
+      ],
+      [
+       "1",
+       "Physique",
+       "Transmission des bits sur le support",
+       "Bit"
+      ]
+     ],
+     "text": "N° | Couche | Rôle | Unité de données\n7 | Application | Services réseau pour les applications (HTTP, SMTP) | Données\n6 | Présentation | Format, chiffrement et compression des données | Données\n5 | Session | Ouverture, maintien et fermeture des dialogues | Données\n4 | Transport | Communication de bout en bout, segmentation (TCP, UDP) | Segment\n3 | Réseau | Adressage logique et routage (IP) | Paquet\n2 | Liaison de données | Adressage physique (MAC) et détection d'erreurs | Trame\n1 | Physique | Transmission des bits sur le support | Bit",
+     "bbox": [
+      62.7,
+      215.2,
+      548.2,
+      522.4
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "2. Encapsulation",
+     "level": 1,
+     "bbox": [
+      63.7,
+      546.5,
+      192.9,
+      563.5
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Encapsulation : chaque couche ajoute un en-tête aux données reçues de la couche supérieure avant de les transmettre à la couche inférieure. À la réception, chaque couche retire son en-tête ; c'est la désencapsulation.",
+     "bbox": [
+      63.7,
+      580.7,
+      530.9,
+      630.4
+     ]
+    }
+   ],
+   "is_unreadable": false
+  },
+  {
+   "number": 2,
+   "text": "3. Exemple : ouvrir une page web\n\nQuand un navigateur demande une page, la requête HTTP (couche 7) est découpée en segments TCP (couche 4), placés dans des paquets IP (couche 3), eux-mêmes encapsulés dans des trames Ethernet (couche 2) puis envoyés sous forme de bits (couche 1).\n\n4. À retenir\n\nLe modèle OSI est un modèle de référence : Internet utilise en pratique le modèle TCP/IP en quatre couches.\n\nLes routeurs travaillent à la couche 3, les commutateurs à la couche 2.\n\nUn protocole d'une couche ne communique qu'avec la même couche de la machine distante.",
+   "blocks": [
+    {
+     "type": "heading",
+     "text": "3. Exemple : ouvrir une page web",
+     "level": 1,
+     "bbox": [
+      63.7,
+      51.5,
+      318.9,
+      68.5
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Quand un navigateur demande une page, la requête HTTP (couche 7) est découpée en segments TCP (couche 4), placés dans des paquets IP (couche 3), eux-mêmes encapsulés dans des trames Ethernet (couche 2) puis envoyés sous forme de bits (couche 1).",
+     "bbox": [
+      63.7,
+      85.7,
+      531.2,
+      135.4
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "4. À retenir",
+     "level": 1,
+     "bbox": [
+      63.7,
+      161.7,
+      151.8,
+      178.8
+     ]
+    },
+    {
+     "type": "list_item",
+     "text": "Le modèle OSI est un modèle de référence : Internet utilise en pratique le modèle TCP/IP en quatre couches.",
+     "bbox": [
+      93.7,
+      195.2,
+      522.8,
+      226.9
+     ]
+    },
+    {
+     "type": "list_item",
+     "text": "Les routeurs travaillent à la couche 3, les commutateurs à la couche 2.",
+     "bbox": [
+      93.7,
+      231.2,
+      462.9,
+      244.9
+     ]
+    },
+    {
+     "type": "list_item",
+     "text": "Un protocole d'une couche ne communique qu'avec la même couche de la machine distante.",
+     "bbox": [
+      93.7,
+      249.2,
+      530.2,
+      280.9
+     ]
+    }
+   ],
+   "is_unreadable": false
+  }
+ ],
+ "chunks": [
+  {
+   "index": 0,
+   "text": "Le modèle OSI\n\nLe modèle OSI (Open Systems Interconnection) décrit la communication entre ordinateurs en sept couches. Chaque couche rend un service à la couche supérieure et utilise les services de la couche inférieure.\n\n1. Les sept couches\n\nN° | Couche | Rôle | Unité de données\n7 | Application | Services réseau pour les applications (HTTP, SMTP) | Données\n6 | Présentation | Format, chiffrement et compression des données | Données\n5 | Session | Ouverture, maintien et fermeture des dialogues | Données\n4 | Transport | Communication de bout en bout, segmentation (TCP, UDP) | Segment\n3 | Réseau | Adressage logique et routage (IP) | Paquet\n2 | Liaison de données | Adressage physique (MAC) et détection d'erreurs | Trame\n1 | Physique | Transmission des bits sur le support | Bit",
+   "page_start": 1,
+   "page_end": 1,
+   "bboxes": [
+    {
+     "page": 1,
+     "bbox": [
+      63.7,
+      66.9,
+      209.6,
+      89.0
+     ]
+    },
+    {
+     "page": 1,
+     "bbox": [
+      63.7,
+      107.5,
+      547.9,
+      157.1
+     ]
+    },
+    {
+     "page": 1,
+     "bbox": [
+      63.7,
+      183.5,
+      208.2,
+      200.5
+     ]
+    },
+    {
+     "page": 1,
+     "bbox": [
+      62.7,
+      215.2,
+      548.2,
+      522.4
+     ]
+    }
+   ],
+   "content_hash": "1c7b7d0c32037af444239b556328f91707fd0f98458ca03d9a34e1e2ffca26d7"
+  },
+  {
+   "index": 1,
+   "text": "2. Encapsulation\n\nEncapsulation : chaque couche ajoute un en-tête aux données reçues de la couche supérieure avant de les transmettre à la couche inférieure. À la réception, chaque couche retire son en-tête ; c'est la désencapsulation.\n\n3. Exemple : ouvrir une page web\n\nQuand un navigateur demande une page, la requête HTTP (couche 7) est découpée en segments TCP (couche 4), placés dans des paquets IP (couche 3), eux-mêmes encapsulés dans des trames Ethernet (couche 2) puis envoyés sous forme de bits (couche 1).",
+   "page_start": 1,
+   "page_end": 2,
+   "bboxes": [
+    {
+     "page": 1,
+     "bbox": [
+      63.7,
+      546.5,
+      192.9,
+      563.5
+     ]
+    },
+    {
+     "page": 1,
+     "bbox": [
+      63.7,
+      580.7,
+      530.9,
+      630.4
+     ]
+    },
+    {
+     "page": 2,
+     "bbox": [
+      63.7,
+      51.5,
+      318.9,
+      68.5
+     ]
+    },
+    {
+     "page": 2,
+     "bbox": [
+      63.7,
+      85.7,
+      531.2,
+      135.4
+     ]
+    }
+   ],
+   "content_hash": "8b081050ee9c2e4943e16a80c11bb058f38792d91bbce0c3b2cbea249044b7aa"
+  },
+  {
+   "index": 2,
+   "text": "4. À retenir\n\nLe modèle OSI est un modèle de référence : Internet utilise en pratique le modèle TCP/IP en quatre couches.\n\nLes routeurs travaillent à la couche 3, les commutateurs à la couche 2.\n\nUn protocole d'une couche ne communique qu'avec la même couche de la machine distante.",
+   "page_start": 2,
+   "page_end": 2,
+   "bboxes": [
+    {
+     "page": 2,
+     "bbox": [
+      63.7,
+      161.7,
+      151.8,
+      178.8
+     ]
+    },
+    {
+     "page": 2,
+     "bbox": [
+      93.7,
+      195.2,
+      522.8,
+      226.9
+     ]
+    },
+    {
+     "page": 2,
+     "bbox": [
+      93.7,
+      231.2,
+      462.9,
+      244.9
+     ]
+    },
+    {
+     "page": 2,
+     "bbox": [
+      93.7,
+      249.2,
+      530.2,
+      280.9
+     ]
+    }
+   ],
+   "content_hash": "e2c2fb54fcb64cfc1b2a81794439d72e430304874048a5defd73070db2b5a8f2"
+  }
+ ]
+}

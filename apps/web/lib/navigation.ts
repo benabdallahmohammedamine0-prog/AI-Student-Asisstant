@@ -26,7 +26,7 @@ export interface NavItem {
 export const navItems: NavItem[] = [
   { key: "dashboard", href: "", icon: LayoutDashboard, available: true },
   { key: "courses", href: "/courses", icon: BookOpen, available: true },
-  { key: "studio", href: "/studio", icon: Sparkles, available: false },
+  { key: "studio", href: "/summaries", icon: Sparkles, available: true },
   { key: "visual", href: "/visual", icon: Workflow, available: false },
   { key: "mindmaps", href: "/mind-maps", icon: Network, available: false },
   {

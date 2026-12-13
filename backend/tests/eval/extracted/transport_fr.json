@@ -1,0 +1,276 @@
+{
+ "pdf": "transport_fr.pdf",
+ "extractor_version": "docling-2.158/rapidocr-1",
+ "language": "fr",
+ "pages": [
+  {
+   "number": 1,
+   "text": "Chapitre 3 - La couche transport\n\nLa couche transport (couche 4 du modèle OSI) assure une communication de bout en bout fiable entre deux applications. Elle s'occupe de la segmentation des données, du contrôle de flux et de la reprise des erreurs.\n\n3.1 TCP et UDP\n\nTCP est orienté connexion : il établit une session par une poignée de main en trois temps (SYN, SYN-ACK, ACK). UDP envoie les datagrammes sans connexion préalable, plus vite mais sans garantie de livraison.\n\nTCP : fiabilité, ordre, contrôle de congestion.\n\nUDP : faible latence, pas d'accusé de réception.\n\n3.2 Comparaison\n\nCritère | TCP | UDP\nConnexion | Oui | Non\nFiabilité | Garantie | Aucune\nUsage | Web, e-mail | Vidéo, jeux",
+   "blocks": [
+    {
+     "type": "heading",
+     "text": "Chapitre 3 - La couche transport",
+     "level": 1,
+     "bbox": [
+      63.7,
+      66.9,
+      398.1,
+      89.0
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "La couche transport (couche 4 du modèle OSI) assure une communication de bout en bout fiable entre deux applications. Elle s'occupe de la segmentation des données, du contrôle de flux et de la reprise des erreurs.",
+     "bbox": [
+      63.7,
+      107.5,
+      547.1,
+      157.1
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "3.1 TCP et UDP",
+     "level": 1,
+     "bbox": [
+      63.7,
+      183.5,
+      178.4,
+      200.5
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "TCP est orienté connexion : il établit une session par une poignée de main en trois temps (SYN, SYN-ACK, ACK). UDP envoie les datagrammes sans connexion préalable, plus vite mais sans garantie de livraison.",
+     "bbox": [
+      63.7,
+      217.7,
+      533.0,
+      267.4
+     ]
+    },
+    {
+     "type": "list_item",
+     "text": "TCP : fiabilité, ordre, contrôle de congestion.",
+     "bbox": [
+      93.7,
+      283.7,
+      330.4,
+      297.4
+     ]
+    },
+    {
+     "type": "list_item",
+     "text": "UDP : faible latence, pas d'accusé de réception.",
+     "bbox": [
+      93.7,
+      301.7,
+      341.9,
+      315.4
+     ]
+    },
+    {
+     "type": "heading",
+     "text": "3.2 Comparaison",
+     "level": 1,
+     "bbox": [
+      63.7,
+      341.7,
+      195.2,
+      358.8
+     ]
+    },
+    {
+     "type": "table",
+     "rows": [
+      [
+       "Critère",
+       "TCP",
+       "UDP"
+      ],
+      [
+       "Connexion",
+       "Oui",
+       "Non"
+      ],
+      [
+       "Fiabilité",
+       "Garantie",
+       "Aucune"
+      ],
+      [
+       "Usage",
+       "Web, e-mail",
+       "Vidéo, jeux"
+      ]
+     ],
+     "text": "Critère | TCP | UDP\nConnexion | Oui | Non\nFiabilité | Garantie | Aucune\nUsage | Web, e-mail | Vidéo, jeux",
+     "bbox": [
+      63.1,
+      373.2,
+      292.9,
+      473.6
+     ]
+    }
+   ],
+   "is_unreadable": false
+  },
+  {
+   "number": 2,
+   "text": "3.3 Débit et fenêtre\n\nLe débit maximal d'une connexion TCP est limité par la taille de la fenêtre W et le temps aller-retour RTT : débit ≤ W / RTT. Par exemple, avec W = 64 Ko et RTT = 50 ms, le débit ne dépasse pas 1,28 Mo/s.\n\nLe contrôle de congestion réduit la fenêtre lorsque des pertes sont détectées, puis l'augmente progressivement.",
+   "blocks": [
+    {
+     "type": "heading",
+     "text": "3.3 Débit et fenêtre",
+     "level": 1,
+     "bbox": [
+      63.7,
+      51.5,
+      211.1,
+      68.5
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Le débit maximal d'une connexion TCP est limité par la taille de la fenêtre W et le temps aller-retour RTT : débit ≤ W / RTT. Par exemple, avec W = 64 Ko et RTT = 50 ms, le débit ne dépasse pas 1,28 Mo/s.",
+     "bbox": [
+      63.7,
+      85.7,
+      538.3,
+      135.4
+     ]
+    },
+    {
+     "type": "paragraph",
+     "text": "Le contrôle de congestion réduit la fenêtre lorsque des pertes sont détectées, puis l'augmente progressivement.",
+     "bbox": [
+      63.7,
+      151.7,
+      492.0,
+      183.4
+     ]
+    }
+   ],
+   "is_unreadable": false
+  }
+ ],
+ "chunks": [
+  {
+   "index": 0,
+   "text": "Chapitre 3 - La couche transport\n\nLa couche transport (couche 4 du modèle OSI) assure une communication de bout en bout fiable entre deux applications. Elle s'occupe de la segmentation des données, du contrôle de flux et de la reprise des erreurs.\n\n3.1 TCP et UDP\n\nTCP est orienté connexion : il établit une session par une poignée de main en trois temps (SYN, SYN-ACK, ACK). UDP envoie les datagrammes sans connexion préalable, plus vite mais sans garantie de livraison.\n\nTCP : fiabilité, ordre, contrôle de congestion.\n\nUDP : faible latence, pas d'accusé de réception.",
+   "page_start": 1,
+   "page_end": 1,
+   "bboxes": [
+    {
+     "page": 1,
+     "bbox": [
+      63.7,
+      66.9,
+      398.1,
+      89.0
+     ]
+    },
+    {
+     "page": 1,
+     "bbox": [
+      63.7,
+      107.5,
+      547.1,
+      157.1
+     ]
+    },
+    {
+     "page": 1,
+     "bbox": [
+      63.7,
+      183.5,
+      178.4,
+      200.5
+     ]
+    },
+    {
+     "page": 1,
+     "bbox": [
+      63.7,
+      217.7,
+      533.0,
+      267.4
+     ]
+    },
+    {
+     "page": 1,
+     "bbox": [
+      93.7,
+      283.7,
+      330.4,
+      297.4
+     ]
+    },
+    {
+     "page": 1,
+     "bbox": [
+      93.7,
+      301.7,
+      341.9,
+      315.4
+     ]
+    }
+   ],
+   "content_hash": "1ae1c204f6a063b644f86bb642fb41abb94c93d3feb5773634e9c00ff215609d"
+  },
+  {
+   "index": 1,
+   "text": "3.2 Comparaison\n\nCritère | TCP | UDP\nConnexion | Oui | Non\nFiabilité | Garantie | Aucune\nUsage | Web, e-mail | Vidéo, jeux\n\n3.3 Débit et fenêtre\n\nLe débit maximal d'une connexion TCP est limité par la taille de la fenêtre W et le temps aller-retour RTT : débit ≤ W / RTT. Par exemple, avec W = 64 Ko et RTT = 50 ms, le débit ne dépasse pas 1,28 Mo/s.\n\nLe contrôle de congestion réduit la fenêtre lorsque des pertes sont détectées, puis l'augmente progressivement.",
+   "page_start": 1,
+   "page_end": 2,
+   "bboxes": [
+    {
+     "page": 1,
+     "bbox": [
+      63.7,
+      341.7,
+      195.2,
+      358.8
+     ]
+    },
+    {
+     "page": 1,
+     "bbox": [
+      63.1,
+      373.2,
+      292.9,
+      473.6
+     ]
+    },
+    {
+     "page": 2,
+     "bbox": [
+      63.7,
+      51.5,
+      211.1,
+      68.5
+     ]
+    },
+    {
+     "page": 2,
+     "bbox": [
+      63.7,
+      85.7,
+      538.3,
+      135.4
+     ]
+    },
+    {
+     "page": 2,
+     "bbox": [
+      63.7,
+      151.7,
+      492.0,
+      183.4
+     ]
+    }
+   ],
+   "content_hash": "f0a5953d796d130167d7284799b75d413500a6bf35401f69d5076dfb0828994c"
+  }
+ ]
+}

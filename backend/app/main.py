@@ -1,5 +1,10 @@
 """FastAPI entry point: `uv run uvicorn app.main:app --reload`."""
 
+import logging
+import threading
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -11,11 +16,29 @@ from app.core.csrf import OriginCheckMiddleware
 from app.core.logging import configure_logging
 
 
+def _warm_up_embeddings() -> None:
+    """Load the local embedding model once, in the background, so the first search
+    does not wait ~60 s for it (and does not run past the web proxy's timeout)."""
+    try:
+        from app.ai.factory import get_embedding_provider
+
+        get_embedding_provider().embed_query("warm-up")
+    except Exception:  # search will report its own error; the API keeps running
+        logging.getLogger(__name__).exception("embedding model warm-up failed")
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    if get_settings().embedding_provider != "mock":
+        threading.Thread(target=_warm_up_embeddings, daemon=True, name="embed-warmup").start()
+    yield
+
+
 def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging(settings.log_level)
 
-    app = FastAPI(title=settings.app_name, version=__version__)
+    app = FastAPI(title=settings.app_name, version=__version__, lifespan=lifespan)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,

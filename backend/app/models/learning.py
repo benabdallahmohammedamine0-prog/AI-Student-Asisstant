@@ -1,10 +1,11 @@
 """Generated learning materials: summaries, chapters, visuals, quizzes, flashcards."""
 
 import uuid
+from datetime import datetime
 
-from sqlalchemy import Boolean, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, Timestamps, UUIDPrimaryKey, enum_column
 from app.models.enums import (
@@ -12,13 +13,17 @@ from app.models.enums import (
     SummaryLength,
     SummaryLevel,
     SummaryMode,
+    SummaryStatus,
     VisualFormat,
     VisualKind,
 )
 
 
 class Summary(UUIDPrimaryKey, Timestamps, Base):
-    """`content` holds the structured blocks of spec §6.4 (origin + citations)."""
+    """`content` holds the structured blocks of spec §6.4 (origin + citations).
+
+    Generated asynchronously (Celery "ai" queue): `status` is polled by the clients.
+    """
 
     __tablename__ = "summaries"
 
@@ -38,6 +43,19 @@ class Summary(UUIDPrimaryKey, Timestamps, Base):
     prompt_version: Mapped[str] = mapped_column(String(40))
     provider: Mapped[str] = mapped_column(String(60))
     model: Mapped[str] = mapped_column(String(120))
+    status: Mapped[SummaryStatus] = mapped_column(
+        enum_column(SummaryStatus), default=SummaryStatus.PENDING
+    )
+    error_code: Mapped[str | None] = mapped_column(String(60))
+    # Shared cache (spec §8.7, §16 n° 6): same file + settings + prompt + model.
+    cache_key: Mapped[str | None] = mapped_column(String(64), index=True)
+    from_cache: Mapped[bool] = mapped_column(Boolean, default=False)
+    # When the user accepted that the course is sent to a provider that may reuse it.
+    data_use_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    document: Mapped["Document"] = relationship()  # noqa: F821 (string: avoids an import cycle)
 
 
 class Chapter(UUIDPrimaryKey, Timestamps, Base):

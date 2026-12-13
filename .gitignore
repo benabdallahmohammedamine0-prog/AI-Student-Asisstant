@@ -30,3 +30,6 @@ htmlcov/
 Thumbs.db
 .vscode/
 .idea/
+
+# AI evaluation reports (spec §6.5)
+backend/tests/eval/reports/

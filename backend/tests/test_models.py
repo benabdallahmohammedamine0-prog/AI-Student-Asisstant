@@ -48,5 +48,5 @@ def test_enum_columns_get_uniquely_named_check_constraints():
     for table in Base.metadata.sorted_tables:
         ddl = str(CreateTable(table).compile(dialect=postgresql.dialect()))
         names += [part.split()[0] for part in ddl.split("CONSTRAINT ck_")[1:]]
-    assert len(names) == 16  # +2 in phase 3 (stored_files)
+    assert len(names) == 18  # +2 in phase 3 (stored_files), +2 in phase 4
     assert len(names) == len(set(names))

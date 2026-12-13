@@ -8,12 +8,14 @@ always go through a `documents` row owned by the current user.
 import uuid
 from datetime import datetime
 
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     BigInteger,
     Boolean,
     DateTime,
     Float,
     ForeignKey,
+    Index,
     Integer,
     String,
     Text,
@@ -24,6 +26,9 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, CreatedAt, Timestamps, UUIDPrimaryKey, enum_column
 from app.models.enums import DocumentStatus, ExtractionStatus, Language
+
+# Fixed by migration 0004; changing the model means a new migration and re-embedding.
+EMBEDDING_DIMENSION = 1024
 
 
 class Course(UUIDPrimaryKey, Timestamps, Base):
@@ -64,6 +69,11 @@ class StoredFile(UUIDPrimaryKey, CreatedAt, Base):
     detected_language: Mapped[Language | None] = mapped_column(
         enum_column(Language, name="detected_language")
     )
+    # Embeddings run after extraction (phase 4); search waits for "done".
+    embedding_status: Mapped[ExtractionStatus] = mapped_column(
+        enum_column(ExtractionStatus, name="embedding_status"), default=ExtractionStatus.PENDING
+    )
+    embedding_error: Mapped[str | None] = mapped_column(String(60))
 
 
 class Document(UUIDPrimaryKey, Timestamps, Base):
@@ -113,12 +123,20 @@ class DocumentPage(UUIDPrimaryKey, CreatedAt, Base):
 class DocumentChunk(UUIDPrimaryKey, CreatedAt, Base):
     """A passage of the course linked to its pages and positions.
 
-    The `embedding` vector column is added in Phase 4, once the embedding model
-    (and therefore the vector dimension) is chosen — see spec §16, point 3.
+    `embedding` is BGE-M3 (1024 dimensions, unit length; spec §16 n° 3), searched with
+    cosine distance through an HNSW index.
     """
 
     __tablename__ = "document_chunks"
-    __table_args__ = (UniqueConstraint("stored_file_id", "chunk_index"),)
+    __table_args__ = (
+        UniqueConstraint("stored_file_id", "chunk_index"),
+        Index(
+            "ix_document_chunks_embedding",
+            "embedding",
+            postgresql_using="hnsw",
+            postgresql_ops={"embedding": "vector_cosine_ops"},
+        ),
+    )
 
     stored_file_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("stored_files.id", ondelete="CASCADE"), index=True
@@ -132,3 +150,4 @@ class DocumentChunk(UUIDPrimaryKey, CreatedAt, Base):
     content_hash: Mapped[str] = mapped_column(String(64), index=True)
     token_count: Mapped[int | None] = mapped_column(Integer)
     embedding_model: Mapped[str | None] = mapped_column(String(120))
+    embedding: Mapped[list[float] | None] = mapped_column(Vector(EMBEDDING_DIMENSION))

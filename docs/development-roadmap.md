@@ -89,8 +89,39 @@ Reprise du §12 du cahier des charges, avec l'état réel du dépôt.
 - Formules gardées en texte (pas encore de LaTeX) ; qualité OCR arabe à mesurer sur de
   vrais cours scannés ; environ 3 à 5 s par page sur CPU.
 
-## Prochaine étape : phase 4
+## Phase 4 — livrée (13/12/2026)
 
-Résumé IA en blocs avec origine et citations, cache, `ai_usage_logs`, visionneuse PDF,
-embeddings. Demande les décisions §16 n° 2 (fournisseur IA), 3 (modèle d'embeddings)
-et 6 (cache partagé).
+- Décisions §16 : Gemini pour les tests avec consentement ([ADR 0009](decisions/0009-ai-provider-gemini-test-mode.md)),
+  BGE-M3 en local ([ADR 0010](decisions/0010-embeddings-bge-m3-local.md)),
+  cache partagé ([ADR 0011](decisions/0011-shared-generation-cache.md)).
+- Résumé structuré : 6 langues, 3 niveaux, 3 longueurs ; sections dans un ordre fixe ;
+  blocs paragraphe, définition, point clé, exemple, liste, tableau, formule.
+- Citations vérifiées par le serveur : l'IA cite une étiquette de passage et une courte
+  citation ; page, zone et passage viennent de l'extraction. Un bloc « Du cours » sans
+  citation valide devient « Complément IA ». Pages sans texte lisible signalées.
+- Visionneuse PDF (react-pdf) à côté du résumé : un clic sur une page citée ouvre la page
+  et encadre le passage ; plein écran sur mobile.
+- Modifier un bloc (la version d'origine reste en cache), signaler une erreur,
+  supprimer, réessayer. Liste « Résumé IA ».
+- Cache partagé + verrou Redis par clé, `ai_usage_logs` (jetons, latence, coût, hit),
+  quota de 10 générations par jour et par élève.
+- Recherche par le sens dans un cours (BGE-M3, pgvector HNSW).
+- Jeu d'évaluation : 6 cours (fr, ar, en ; texte et scannés ; tableau ; formules),
+  `tests/eval/run_eval.py`.
+- Tests : 123 tests rapides (dont fournisseur Gemini simulé, cache, verrou, quota,
+  consentement) + 4 lents.
+- Vérifié de bout en bout avec le fournisseur `mock` et le vrai BGE-M3 : résumé fr et ar,
+  surlignage du passage et du tableau cités, modification, signalement, recherche,
+  mobile en arabe.
+
+## Phase 4 — limites connues
+
+- **Pas encore testé avec une vraie clé Gemini** : il faut la clé du porteur du projet
+  dans `backend/.env` (voir README), puis `uv run python tests/eval/run_eval.py --provider gemini`.
+- Offre gratuite de Gemini : quota faible et données réutilisables par Google → mode test
+  uniquement, avec consentement.
+- BGE-M3 sur CPU : ≈ 2,3 Go de mémoire, premier chargement ≈ 60 s.
+
+## Prochaine étape : phase 5
+
+Schémas Mermaid validés côté serveur et mind maps (markmap, React Flow).

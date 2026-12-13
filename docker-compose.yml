@@ -46,10 +46,13 @@ services:
       SMTP_HOST: mailpit
       SMTP_PORT: "1025"
       STORAGE_LOCAL_ROOT: /data/storage
+      # BGE-M3 encodes search questions here too (ADR 0010); shared model cache.
+      HF_HOME: /data/models
     ports:
       - "8000:8000"
     volumes:
       - storage-data:/data/storage
+      - model-cache:/data/models
     depends_on:
       postgres:
         condition: service_healthy
