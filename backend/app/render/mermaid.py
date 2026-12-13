@@ -7,9 +7,10 @@ web app, checked by a test) and blocks every network request: nothing leaves the
 from __future__ import annotations
 
 import json
-import threading
 from pathlib import Path
 from typing import Protocol
+
+from app.render.browser import RENDER_LOCK, offline_page
 
 VENDOR = Path(__file__).parent / "vendor"
 MERMAID_JS = VENDOR / "mermaid.min.js"
@@ -39,27 +40,16 @@ class MermaidValidator(Protocol):
 
 
 class PlaywrightMermaidValidator:
-    """One headless Chromium per worker process, reused between diagrams."""
+    """Keeps one page with Mermaid loaded in the shared browser, reused between diagrams."""
 
     def __init__(self) -> None:
-        self._lock = threading.Lock()
-        self._playwright = None
-        self._browser = None
         self._page = None
 
     def _ready_page(self):
-        """A page with Mermaid loaded, kept between diagrams (loading it costs ~1 s)."""
-        from playwright.sync_api import sync_playwright
-
+        """Loading Mermaid costs ~1 s, so the page is kept between diagrams."""
         if self._page is not None and not self._page.is_closed():
             return self._page
-        if self._browser is None or not self._browser.is_connected():
-            self._playwright = self._playwright or sync_playwright().start()
-            self._browser = self._playwright.chromium.launch(headless=True)
-        context = self._browser.new_context(offline=True)
-        page = context.new_page()
-        page.route("**/*", lambda route: route.abort())  # belt and braces with offline
-        page.set_default_timeout(RENDER_TIMEOUT_MS)
+        page = offline_page(RENDER_TIMEOUT_MS)
         page.set_content(_PAGE)
         page.add_script_tag(path=str(MERMAID_JS))
         page.evaluate(_INIT)
@@ -67,20 +57,23 @@ class PlaywrightMermaidValidator:
         return page
 
     def validate(self, code: str) -> str | None:
-        with self._lock:
+        with RENDER_LOCK:
             try:
                 return self._ready_page().evaluate(_RENDER, code)
             except Exception as exc:  # timeout or crash: start from a fresh page next time
                 if self._page is not None:
-                    self._page.context.close()
+                    try:
+                        self._page.context.close()
+                    except Exception:  # noqa: S110 (the browser may be gone already)
+                        pass
                 self._page = None
                 return f"render_failed: {type(exc).__name__}"
 
     def close(self) -> None:
-        if self._browser is not None:
-            self._browser.close()
-        if self._playwright is not None:
-            self._playwright.stop()
+        with RENDER_LOCK:
+            if self._page is not None and not self._page.is_closed():
+                self._page.context.close()
+            self._page = None
 
 
 _validator: PlaywrightMermaidValidator | None = None

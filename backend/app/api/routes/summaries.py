@@ -16,6 +16,7 @@ from app.api.deps import (
     EnqueueEmbedding,
     EnqueueSummary,
     Limiter,
+    Storage,
     enforce_limits,
 )
 from app.models.learning import Summary
@@ -43,6 +44,8 @@ REFUSAL_STATUS = {
     "ai_not_configured": status.HTTP_503_SERVICE_UNAVAILABLE,
     "consent_required": status.HTTP_422_UNPROCESSABLE_CONTENT,
     "ai_quota_reached": status.HTTP_429_TOO_MANY_REQUESTS,
+    "export_not_ready": status.HTTP_409_CONFLICT,
+    "answers_mismatch": status.HTTP_422_UNPROCESSABLE_CONTENT,
 }
 
 
@@ -194,9 +197,11 @@ def report_error(
 
 
 @router.delete("/summaries/{summary_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_summary(summary_id: uuid.UUID, db: DbSession, user: CurrentUserDep) -> Response:
+def delete_summary(
+    summary_id: uuid.UUID, db: DbSession, user: CurrentUserDep, storage: Storage
+) -> Response:
     try:
-        service.delete_summary(db, user, summary_id)
+        service.delete_summary(db, storage, user, summary_id)
     except NotFound:
         raise NOT_FOUND from None
     return Response(status_code=status.HTTP_204_NO_CONTENT)

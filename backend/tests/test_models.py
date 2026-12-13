@@ -17,6 +17,7 @@ EXPECTED_TABLES = {
     "visual_content",
     "quizzes",
     "flashcards",
+    "summary_exports",  # phase 6
     "processing_jobs",
     "ai_generation_cache",
     "ai_usage_logs",
@@ -48,5 +49,5 @@ def test_enum_columns_get_uniquely_named_check_constraints():
     for table in Base.metadata.sorted_tables:
         ddl = str(CreateTable(table).compile(dialect=postgresql.dialect()))
         names += [part.split()[0] for part in ddl.split("CONSTRAINT ck_")[1:]]
-    assert len(names) == 19  # +2 in phase 3 (stored_files), +2 in phase 4, +1 in phase 5
+    assert len(names) == 21  # +2 in phase 3, +2 in phase 4, +1 in phase 5, +2 in phase 6
     assert len(names) == len(set(names))

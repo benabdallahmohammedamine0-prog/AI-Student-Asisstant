@@ -75,6 +75,8 @@ def _catch_up(sender=None, **_kwargs) -> None:
         embed_backlog.delay()
     if not queues or "ai" in queues:
         ai_backlog.delay()
+    if not queues or "render" in queues:
+        export_backlog.delay()
 
 
 @celery_app.task(name="ai.backlog")
@@ -97,11 +99,16 @@ def ai_backlog() -> int:
         visuals = db.execute(
             select(Summary.id, Summary.visuals_status).where(Summary.visuals_status.in_(delays))
         ).all()
+        revision = db.execute(
+            select(Summary.id, Summary.revision_status).where(Summary.revision_status.in_(delays))
+        ).all()
     for sid, state in summaries:
         generate_summary.apply_async(args=[str(sid)], countdown=delays[state])
     for sid, state in visuals:
         generate_visuals.apply_async(args=[str(sid)], countdown=delays[state])
-    return len(summaries) + len(visuals)
+    for sid, state in revision:
+        generate_revision.apply_async(args=[str(sid)], countdown=delays[state])
+    return len(summaries) + len(visuals) + len(revision)
 
 
 @celery_app.task(name="ai.summary", bind=True, max_retries=400)
@@ -173,3 +180,63 @@ def generate_visuals(self, summary_id: str, provider_attempt: int = 1) -> str:
             countdown=WAIT_SECONDS,
         )
     return outcome
+
+
+@celery_app.task(name="ai.revision", bind=True, max_retries=400)
+def generate_revision(self, summary_id: str, provider_attempt: int = 1) -> str:
+    """Quiz + flashcards from a validated summary."""
+    from app.services.revision import fail_revision, run_revision
+
+    settings = get_settings()
+    sid = uuid.UUID(summary_id)
+    try:
+        provider = get_ai_provider(settings)
+    except AINotConfigured:
+        with SessionLocal() as db:
+            fail_revision(db, sid, "ai_not_configured")
+        return "failed:ai_not_configured"
+    try:
+        outcome = run_revision(
+            SessionLocal,
+            provider,
+            get_locks(),
+            sid,
+            settings=settings,
+            final_attempt=provider_attempt >= PROVIDER_ATTEMPTS,
+        )
+    except AIProviderError as exc:
+        raise self.retry(
+            kwargs={"summary_id": summary_id, "provider_attempt": provider_attempt + 1},
+            countdown=30 * 2 ** (provider_attempt - 1),
+            exc=exc,
+        ) from exc
+    if outcome == "wait":
+        raise self.retry(
+            kwargs={"summary_id": summary_id, "provider_attempt": provider_attempt},
+            countdown=WAIT_SECONDS,
+        )
+    return outcome
+
+
+@celery_app.task(name="render.export_pdf")
+def export_pdf(export_id: str) -> str:
+    """Print a summary to PDF in Chromium (worker with Playwright installed)."""
+    from app.render.export_pdf import render_pdf
+    from app.services.exports import run_export
+
+    return run_export(SessionLocal, get_storage(get_settings()), render_pdf, uuid.UUID(export_id))
+
+
+@celery_app.task(name="render.export_backlog")
+def export_backlog() -> int:
+    """Re-queue exports left queued by a worker that stopped (running ones fail on reload)."""
+    from app.models.enums import JobStatus
+    from app.models.learning import SummaryExport
+
+    with SessionLocal() as db:
+        ids = db.scalars(
+            select(SummaryExport.id).where(SummaryExport.status == JobStatus.QUEUED)
+        ).all()
+    for export_id in ids:
+        export_pdf.delay(str(export_id))
+    return len(ids)

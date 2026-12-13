@@ -320,7 +320,9 @@
       "not_found": "Introuvable.",
       "network": "Connexion impossible. Vérifie ta connexion et réessaie.",
       "unknown": "Une erreur est survenue. Réessaie.",
-      "ai_provider_quota": "Le service d'IA a atteint sa limite gratuite du jour. Réessaie demain."
+      "ai_provider_quota": "Le service d'IA a atteint sa limite gratuite du jour. Réessaie demain.",
+      "revision_invalid": "L'IA n'a pas produit assez de questions vérifiables. Réessaie.",
+      "answers_mismatch": "Réponds à toutes les questions avant de voir le score."
     },
     "checkingAi": "Vérification du service d'IA…"
   },
@@ -366,5 +368,70 @@
       "saving": "Enregistrement…",
       "limits": "100 idées et 5 niveaux au plus."
     }
+  },
+  "revision": {
+    "title": "Quiz et flashcards",
+    "intro": "Teste-toi sur ce résumé : chaque question et chaque carte renvoie à la page du cours où se trouve la réponse.",
+    "generate": "Créer le quiz et les flashcards",
+    "generating": "L'IA écrit les questions et les cartes, puis le serveur vérifie chacune…",
+    "consentBody": "Le résumé (pas le PDF entier) est envoyé à Google Gemini pour créer le quiz. Sur l'offre gratuite, Google peut utiliser ce texte pour améliorer ses produits.",
+    "quizTab": "Quiz ({n})",
+    "cardsTab": "Flashcards ({n})",
+    "howTo": "Choisis une réponse : la correction s'affiche tout de suite, avec la page du cours.",
+    "best": "Meilleur score : {score}/{total} ({n} essai(s)).",
+    "correct": "Bonne réponse",
+    "incorrect": "Mauvaise réponse",
+    "fromPages": "Réponse dans le cours",
+    "finish": "Voir mon score",
+    "progress": "{n}/{total} répondues",
+    "score": "Score : {score}/{total}",
+    "again": "Recommencer",
+    "knownCount": "{n}/{total} cartes sues",
+    "onlyToReview": "Seulement les cartes à revoir",
+    "front": "Question",
+    "back": "Réponse",
+    "tapToFlip": "Clique pour voir la réponse",
+    "showBack": "Voir la réponse",
+    "showFront": "Revoir la question",
+    "previous": "Carte précédente",
+    "next": "Carte suivante",
+    "position": "Carte {n} sur {total}",
+    "toReview": "À revoir",
+    "iKnew": "Je savais",
+    "allKnown": "Bravo : tu connais toutes les cartes. Décoche le filtre pour les revoir.",
+    "listTitle": "Quiz et flashcards",
+    "listIntro": "Tes quiz et paquets de cartes, avec ton meilleur score.",
+    "emptyTitle": "Pas encore de quiz",
+    "emptyBody": "Ouvre un résumé et choisis « Créer le quiz et les flashcards ».",
+    "emptyAction": "Voir mes résumés",
+    "listQuestions": "{n} questions",
+    "listBest": "meilleur score {score}/{total}",
+    "listCards": "{known}/{n} cartes sues"
+  },
+  "exports": {
+    "export": "Exporter en PDF",
+    "working": "Préparation du PDF…",
+    "again": "Exporter à nouveau",
+    "download": "Télécharger le PDF",
+    "downloadPages": "Télécharger le PDF ({n} p.)",
+    "listTitle": "Export PDF",
+    "listIntro": "Le dernier PDF exporté de chaque résumé. Un nouvel export remplace l'ancien.",
+    "emptyTitle": "Aucun export",
+    "emptyBody": "Ouvre un résumé et choisis « Exporter en PDF ».",
+    "emptyAction": "Voir mes résumés",
+    "status": {
+      "queued": "En attente",
+      "running": "En cours",
+      "succeeded": "Prêt",
+      "failed": "Échec"
+    },
+    "errors": {
+      "export_failed": "Le PDF n'a pas pu être créé. Réessaie.",
+      "summary_not_ready": "Le résumé n'est pas encore terminé.",
+      "too_many_requests": "Trop d'exports pour le moment. Réessaie plus tard.",
+      "network": "Le serveur ne répond pas. Vérifie ta connexion et réessaie.",
+      "unknown": "Une erreur est survenue. Réessaie."
+    },
+    "pageCount": "{n} p."
   }
 }

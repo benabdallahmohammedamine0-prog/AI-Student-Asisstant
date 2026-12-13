@@ -7,8 +7,9 @@ from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.models.base import Base, Timestamps, UUIDPrimaryKey, enum_column
+from app.models.base import Base, CreatedAt, Timestamps, UUIDPrimaryKey, enum_column
 from app.models.enums import (
+    JobStatus,
     Language,
     SummaryLength,
     SummaryLevel,
@@ -65,6 +66,16 @@ class Summary(UUIDPrimaryKey, Timestamps, Base):
     visuals_started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     visuals_finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
+    # Quiz + flashcards (Phase 6): one generation per summary, cached like the visuals.
+    revision_status: Mapped[SummaryStatus | None] = mapped_column(
+        enum_column(SummaryStatus, name="revision_status")
+    )
+    revision_error_code: Mapped[str | None] = mapped_column(String(60))
+    revision_cache_key: Mapped[str | None] = mapped_column(String(64), index=True)
+    revision_data_use_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revision_started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revision_finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
     document: Mapped["Document"] = relationship()  # noqa: F821 (string: avoids an import cycle)
 
 
@@ -111,7 +122,12 @@ class Quiz(UUIDPrimaryKey, Timestamps, Base):
         ForeignKey("summaries.id", ondelete="CASCADE"), index=True
     )
     title: Mapped[str] = mapped_column(String(300))
+    # [{id, question, options[4], answer, explanation, citations}], checked by the server.
     questions: Mapped[list[dict]] = mapped_column(JSONB, default=list)
+    # Correct answers out of len(questions); None until the student finishes once.
+    last_score: Mapped[int | None] = mapped_column(Integer)
+    best_score: Mapped[int | None] = mapped_column(Integer)
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
 
 
 class Flashcard(UUIDPrimaryKey, Timestamps, Base):
@@ -123,3 +139,26 @@ class Flashcard(UUIDPrimaryKey, Timestamps, Base):
     front: Mapped[str] = mapped_column(Text)
     back: Mapped[str] = mapped_column(Text)
     citations: Mapped[list[dict]] = mapped_column(JSONB, default=list)
+    position: Mapped[int] = mapped_column(Integer, default=0)
+    # The student's own mark: "I knew it". Spaced repetition (FSRS) is in the backlog.
+    known: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class SummaryExport(UUIDPrimaryKey, CreatedAt, Base):
+    """A PDF export (spec §4.9). Only the latest one per summary is kept."""
+
+    __tablename__ = "summary_exports"
+
+    summary_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("summaries.id", ondelete="CASCADE"), index=True
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    status: Mapped[JobStatus] = mapped_column(enum_column(JobStatus), default=JobStatus.QUEUED)
+    error_code: Mapped[str | None] = mapped_column(String(60))
+    storage_key: Mapped[str | None] = mapped_column(String(300))
+    size_bytes: Mapped[int | None] = mapped_column(Integer)
+    page_count: Mapped[int | None] = mapped_column(Integer)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

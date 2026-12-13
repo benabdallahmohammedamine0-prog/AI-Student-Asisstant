@@ -17,3 +17,5 @@ n'est jamais modifiée : on en écrit une nouvelle qui la remplace.
 | [0010](0010-embeddings-bge-m3-local.md) | Embeddings BGE-M3 en local (1024 dimensions) | Acceptée |
 | [0011](0011-shared-generation-cache.md) | Cache des générations partagé entre utilisateurs | Acceptée |
 | [0012](0012-visuals-mermaid-chromium-markmap.md) | Schémas compilés dans Chromium, cartes mentales en arbre vérifié | Acceptée |
+| [0013](0013-open-points-minors-r2-brevo.md) | Mineurs sans condition d'âge, Cloudflare R2, Brevo | Acceptée |
+| [0014](0014-quiz-flashcards-server-checked.md) | Quiz et flashcards vérifiés et corrigés par le serveur | Acceptée |

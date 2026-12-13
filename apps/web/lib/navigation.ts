@@ -35,7 +35,7 @@ export const navItems: NavItem[] = [
     icon: MessageCircleQuestion,
     available: false,
   },
-  { key: "practice", href: "/practice", icon: Layers, available: false },
-  { key: "export", href: "/export", icon: FileDown, available: false },
+  { key: "practice", href: "/practice", icon: Layers, available: true },
+  { key: "export", href: "/export", icon: FileDown, available: true },
   { key: "settings", href: "/settings", icon: Settings, available: true },
 ];

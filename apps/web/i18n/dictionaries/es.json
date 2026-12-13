@@ -320,7 +320,9 @@
       "not_found": "No encontrado.",
       "network": "No se puede conectar. Revisa tu conexión e inténtalo de nuevo.",
       "unknown": "Se produjo un error. Inténtalo de nuevo.",
-      "ai_provider_quota": "El servicio de IA ha alcanzado su límite gratuito de hoy. Vuelve a intentarlo mañana."
+      "ai_provider_quota": "El servicio de IA ha alcanzado su límite gratuito de hoy. Vuelve a intentarlo mañana.",
+      "revision_invalid": "La IA no produjo suficientes preguntas verificables. Inténtalo de nuevo.",
+      "answers_mismatch": "Responde todas las preguntas antes de ver la puntuación."
     },
     "checkingAi": "Comprobando el servicio de IA…"
   },
@@ -366,5 +368,70 @@
       "saving": "Guardando…",
       "limits": "100 ideas y 5 niveles como máximo."
     }
+  },
+  "revision": {
+    "title": "Test y tarjetas",
+    "intro": "Ponte a prueba con este resumen: cada pregunta y cada tarjeta remite a la página del curso con la respuesta.",
+    "generate": "Crear el test y las tarjetas",
+    "generating": "La IA escribe las preguntas y las tarjetas, y el servidor revisa cada una…",
+    "consentBody": "El resumen (no el PDF completo) se envía a Google Gemini para crear el test. En el plan gratuito, Google puede usar este texto para mejorar sus productos.",
+    "quizTab": "Test ({n})",
+    "cardsTab": "Tarjetas ({n})",
+    "howTo": "Elige una respuesta: la corrección aparece al momento, con la página del curso.",
+    "best": "Mejor puntuación: {score}/{total} ({n} intento(s)).",
+    "correct": "Respuesta correcta",
+    "incorrect": "Respuesta incorrecta",
+    "fromPages": "Respuesta en el curso",
+    "finish": "Ver mi puntuación",
+    "progress": "{n}/{total} respondidas",
+    "score": "Puntuación: {score}/{total}",
+    "again": "Empezar de nuevo",
+    "knownCount": "{n}/{total} tarjetas sabidas",
+    "onlyToReview": "Solo las tarjetas por repasar",
+    "front": "Pregunta",
+    "back": "Respuesta",
+    "tapToFlip": "Haz clic para ver la respuesta",
+    "showBack": "Ver la respuesta",
+    "showFront": "Ver la pregunta",
+    "previous": "Tarjeta anterior",
+    "next": "Tarjeta siguiente",
+    "position": "Tarjeta {n} de {total}",
+    "toReview": "Repasar",
+    "iKnew": "Lo sabía",
+    "allKnown": "¡Bien! Sabes todas las tarjetas. Desmarca el filtro para verlas otra vez.",
+    "listTitle": "Test y tarjetas",
+    "listIntro": "Tus tests y mazos de tarjetas, con tu mejor puntuación.",
+    "emptyTitle": "Aún no hay test",
+    "emptyBody": "Abre un resumen y elige «Crear el test y las tarjetas».",
+    "emptyAction": "Ver mis resúmenes",
+    "listQuestions": "{n} preguntas",
+    "listBest": "mejor puntuación {score}/{total}",
+    "listCards": "{known}/{n} tarjetas sabidas"
+  },
+  "exports": {
+    "export": "Exportar en PDF",
+    "working": "Preparando el PDF…",
+    "again": "Exportar de nuevo",
+    "download": "Descargar el PDF",
+    "downloadPages": "Descargar el PDF ({n} p.)",
+    "listTitle": "Exportar PDF",
+    "listIntro": "El último PDF exportado de cada resumen. Una nueva exportación reemplaza la anterior.",
+    "emptyTitle": "Ninguna exportación",
+    "emptyBody": "Abre un resumen y elige «Exportar en PDF».",
+    "emptyAction": "Ver mis resúmenes",
+    "status": {
+      "queued": "En espera",
+      "running": "En curso",
+      "succeeded": "Listo",
+      "failed": "Error"
+    },
+    "errors": {
+      "export_failed": "No se pudo crear el PDF. Inténtalo de nuevo.",
+      "summary_not_ready": "El resumen aún no ha terminado.",
+      "too_many_requests": "Demasiadas exportaciones por ahora. Inténtalo más tarde.",
+      "network": "El servidor no responde. Revisa tu conexión e inténtalo de nuevo.",
+      "unknown": "Se produjo un error. Inténtalo de nuevo."
+    },
+    "pageCount": "{n} p."
   }
 }

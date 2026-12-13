@@ -28,6 +28,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.core.security import verify_password
 from app.models.course import Course, Document, DocumentPage, StoredFile
 from app.models.enums import DocumentStatus, ExtractionStatus, JobStatus, JobType
+from app.models.learning import Summary, SummaryExport
 from app.models.operations import ProcessingJob
 from app.models.user import User
 from app.pdf.extraction import EXTRACTOR_VERSION
@@ -112,6 +113,11 @@ def delete_course(db: Session, storage: StorageProvider, user: User, course_id: 
     course = _owned_course(db, user, course_id)
     file_ids = set(
         db.scalars(select(Document.stored_file_id).where(Document.course_id == course.id))
+    )
+    delete_export_files(
+        db,
+        storage,
+        Summary.document_id.in_(select(Document.id).where(Document.course_id == course.id)),
     )
     db.delete(course)  # documents and their jobs go with it (FK ON DELETE CASCADE)
     db.flush()
@@ -305,6 +311,7 @@ def delete_document(
 ) -> None:
     document = get_document(db, user, document_id)
     file_id = document.stored_file_id
+    delete_export_files(db, storage, Summary.document_id == document.id)
     db.delete(document)
     db.flush()
     collect_orphan_files(db, storage, {file_id})
@@ -349,6 +356,17 @@ def retry_document(
 # --- cleanup ------------------------------------------------------------------------
 
 
+def delete_export_files(db: Session, storage: StorageProvider, *where) -> None:
+    """Delete the exported PDFs of the matching summaries (their rows go by cascade)."""
+    keys = db.scalars(
+        select(SummaryExport.storage_key)
+        .join(Summary, Summary.id == SummaryExport.summary_id)
+        .where(SummaryExport.storage_key.is_not(None), *where)
+    ).all()
+    for key in keys:
+        storage.delete(key)
+
+
 def collect_orphan_files(db: Session, storage: StorageProvider, file_ids: set[uuid.UUID]) -> None:
     """Delete stored files no document points to any more (bytes, pages, chunks).
 
@@ -373,6 +391,7 @@ def delete_account(db: Session, storage: StorageProvider, user: User, *, passwor
     if not verify_password(password, user.password_hash):
         raise WrongPassword
     file_ids = set(db.scalars(select(Document.stored_file_id).where(Document.user_id == user.id)))
+    delete_export_files(db, storage, Summary.user_id == user.id)
     db.delete(user)  # sessions, preferences, courses, documents… cascade in the database
     db.flush()
     collect_orphan_files(db, storage, file_ids)

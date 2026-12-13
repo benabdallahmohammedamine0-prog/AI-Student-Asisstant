@@ -1,8 +1,14 @@
 # Render service — Phases 5 and 6
 
-Not implemented yet. One Chromium (Playwright) for two jobs (spec §8.4):
+One headless Chromium per worker process (`browser.py`, Playwright), shared by:
 
-- Compile Mermaid diagrams to validate them before saving (Phase 5).
-- Render HTML summaries to PDF with embedded Arabic fonts, RTL and SVG (Phase 6).
+- `mermaid.py` — compiles Mermaid diagrams before they are saved (Phase 5, ADR 0012).
+- `export_pdf.py` — prints a summary to A4 PDF: escaped HTML template, embedded Noto
+  fonts (Latin + Arabic, RTL), diagrams drawn by the same Mermaid (Phase 6, ADR 0005).
 
-Mermaid and fonts are bundled locally at pinned versions — no CDN at runtime.
+Every page runs in an offline context with all requests blocked. Mermaid
+(`vendor/`, same version as the web app — checked by a test) and the fonts (`fonts/`,
+SIL OFL 1.1) are bundled at pinned versions: no CDN at runtime.
+
+The worker that consumes the `ai` (diagram validation) and `render` (PDF export) queues
+needs Chromium: `uv run playwright install chromium` locally, or the Docker image.

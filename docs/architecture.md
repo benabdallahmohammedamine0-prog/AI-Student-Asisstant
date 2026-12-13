@@ -122,7 +122,14 @@ page /fr  ──► proxy.ts : cookie présent ? sinon → /fr/login?next=/fr
    Mermaid figé dans `app/render/vendor`) → jusqu'à 2 demandes de réparation → carte
    mentale Markdown transformée en arbre et vérifiée → `visual_content`
    ([ADR 0012](decisions/0012-visuals-mermaid-chromium-markmap.md)).
-10. Tâche Celery `render` (phase 6) : export PDF Playwright.
+10. Quiz et flashcards (`POST /summaries/{id}/revision`) : mêmes refus et même cache.
+    Tâche `ai.revision` : un appel IA → chaque question et carte doit citer des blocs du
+    résumé, sinon elle est retirée ; le serveur mélange les réponses et calcule le score
+    (`POST /quizzes/{id}/attempts`) ([ADR 0014](decisions/0014-quiz-flashcards-server-checked.md)).
+11. Export PDF (`POST /summaries/{id}/exports`) : tâche `render.export_pdf` → gabarit
+    HTML échappé, polices Noto intégrées, page hors ligne, schémas dessinés par le même
+    Mermaid, PDF A4 par Chromium → stockage → `GET /exports/{id}/file`
+    ([ADR 0005](decisions/0005-pdf-export-playwright.md)).
 
 ## Décisions
 

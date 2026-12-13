@@ -20,6 +20,8 @@ import {
 import { OriginBadge } from "@/components/learning/origin-badge";
 import { CitationChip } from "@/components/learning/citation-chip";
 import { VisualsPanel } from "@/components/visuals/visuals-panel";
+import { RevisionPanel } from "@/components/revision/revision-panel";
+import { ExportButton } from "@/components/exports/export-button";
 import { Button } from "@/components/ui/button";
 import { usePoll } from "@/components/library/use-poll";
 import { MetaLine } from "@/components/library/meta-line";
@@ -71,6 +73,12 @@ export function SummaryView({
     setMobileViewer(true);
   }
 
+  /** A page chip below the viewer: show the page, then scroll back up to the viewer. */
+  function openPage(key: string, page: number) {
+    openCitation(key, { page, bbox: null });
+    document.getElementById("pdf-viewer")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   function replaceBlock(updated: SummaryBlock) {
     setSummary((s) => ({
       ...s,
@@ -118,6 +126,7 @@ export function SummaryView({
             parts={[languageName, t.levels[summary.level], t.lengths[summary.length]]}
           />
         </p>
+        {summary.status === "done" && <ExportButton dict={dict} summaryId={summary.id} />}
       </header>
 
       {summary.is_mock && (
@@ -251,17 +260,19 @@ export function SummaryView({
       {/* Full width, below the sticky viewer: diagrams and mind maps need room.
           A page chip scrolls back up to the viewer, which shows the cited page. */}
       {summary.status === "done" && (
-        <div dir={directionOf(locale)}>
+        <div dir={directionOf(locale)} className="flex flex-col gap-8">
           <VisualsPanel
             dict={dict}
             summaryId={summary.id}
             language={summary.language}
-            onPage={(key, page) => {
-              openCitation(key, { page, bbox: null });
-              document
-                .getElementById("pdf-viewer")
-                ?.scrollIntoView({ behavior: "smooth", block: "start" });
-            }}
+            onPage={openPage}
+            describeError={(code) => summaryError(t, code)}
+          />
+          <RevisionPanel
+            dict={dict}
+            summaryId={summary.id}
+            language={summary.language}
+            onPage={openPage}
             describeError={(code) => summaryError(t, code)}
           />
         </div>

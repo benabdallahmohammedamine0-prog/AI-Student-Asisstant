@@ -95,6 +95,30 @@ def _enqueue_visuals() -> Callable[[uuid.UUID], None]:
 EnqueueVisuals = Annotated[Callable[[uuid.UUID], None], Depends(_enqueue_visuals)]
 
 
+def _enqueue_revision() -> Callable[[uuid.UUID], None]:
+    def enqueue(summary_id: uuid.UUID) -> None:
+        from app.workers.tasks import generate_revision
+
+        generate_revision.delay(str(summary_id))
+
+    return enqueue
+
+
+EnqueueRevision = Annotated[Callable[[uuid.UUID], None], Depends(_enqueue_revision)]
+
+
+def _enqueue_export() -> Callable[[uuid.UUID], None]:
+    def enqueue(export_id: uuid.UUID) -> None:
+        from app.workers.tasks import export_pdf
+
+        export_pdf.delay(str(export_id))
+
+    return enqueue
+
+
+EnqueueExport = Annotated[Callable[[uuid.UUID], None], Depends(_enqueue_export)]
+
+
 def _enqueue_embedding() -> Callable[[uuid.UUID], None]:
     def enqueue(stored_file_id: uuid.UUID) -> None:
         from app.workers.tasks import embed_stored_file

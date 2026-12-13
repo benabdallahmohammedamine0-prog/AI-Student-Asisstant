@@ -35,6 +35,7 @@ from app.models.operations import AIGenerationCache, AIUsageLog, ContentReport
 from app.models.user import User
 from app.services.documents import NotFound
 from app.services.locks import Locks
+from app.storage.base import StorageProvider
 
 LOCK_TTL_SECONDS = 15 * 60
 STALE_AFTER = timedelta(minutes=20)
@@ -91,7 +92,17 @@ def generations_used_today(db: Session, user_id: uuid.UUID) -> int:
         .select_from(Summary)
         .where(Summary.user_id == user_id, Summary.visuals_status.in_(running))
     )
-    return int(logged or 0) + int(in_flight or 0) + int(visuals_in_flight or 0)
+    revision_in_flight = db.scalar(
+        select(func.count())
+        .select_from(Summary)
+        .where(Summary.user_id == user_id, Summary.revision_status.in_(running))
+    )
+    return (
+        int(logged or 0)
+        + int(in_flight or 0)
+        + int(visuals_in_flight or 0)
+        + int(revision_in_flight or 0)
+    )
 
 
 def ai_status(db: Session, user: User, settings: Settings) -> dict:
@@ -310,8 +321,14 @@ def get_document_stored_file(db: Session, user: User, document_id: uuid.UUID) ->
     )
 
 
-def delete_summary(db: Session, user: User, summary_id: uuid.UUID) -> None:
-    db.delete(get_summary(db, user, summary_id))
+def delete_summary(
+    db: Session, storage: StorageProvider, user: User, summary_id: uuid.UUID
+) -> None:
+    from app.services.documents import delete_export_files
+
+    summary = get_summary(db, user, summary_id)
+    delete_export_files(db, storage, Summary.id == summary.id)
+    db.delete(summary)
     db.commit()
 
 

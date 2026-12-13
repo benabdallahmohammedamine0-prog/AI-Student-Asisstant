@@ -40,6 +40,8 @@ class MockAIProvider(AIProvider):
             text = json.dumps(self._summary(request.prompt), ensure_ascii=False)
         elif request.task == "visuals":
             text = json.dumps(self._visuals(request.prompt), ensure_ascii=False)
+        elif request.task == "revision":
+            text = json.dumps(self._revision(request.prompt), ensure_ascii=False)
         elif request.task == "visuals_repair":
             text = json.dumps({"mermaid": 'flowchart TD\n  A["[Mock]"] --> B["OK"]'})
         else:
@@ -98,6 +100,44 @@ class MockAIProvider(AIProvider):
                 "source_blocks": used,
             },
         }
+
+    @staticmethod
+    def _revision(prompt: str) -> dict:
+        """Questions and cards copied from the summary's own blocks: not AI."""
+        blocks = []  # (block_id, text)
+        for line in prompt.splitlines():
+            if line.startswith("[b"):
+                block_id, _, rest = line.partition("]")
+                blocks.append((block_id[1:], rest.split(")", 1)[-1].strip()))
+
+        def short(text: str, words: int = 12) -> str:
+            return " ".join(text.split()[:words])
+
+        questions, cards = [], []
+        # At least 3 of each (the minimum a real generation must reach): cycle if needed.
+        picked = [blocks[i % len(blocks)] for i in range(max(3, min(8, len(blocks))))]
+        for i, (block_id, text) in enumerate(picked if blocks else []):
+            # Block ids keep the options distinct even when mock texts start alike.
+            others = [f"{short(t, 8)} ({b})" for b, t in blocks if b != block_id][:3]
+            while len(others) < 3:
+                others.append(f"[Mock] Option {len(others) + 1}")
+            questions.append(
+                {
+                    "question": f"[Mock] {i + 1}. Quelle phrase vient du bloc {block_id} ?",
+                    "options": [f"{short(text, 8)} ({block_id})", *others],
+                    "answer": 0,
+                    "explanation": f"[Mock] Copié du bloc {block_id}, sans IA.",
+                    "source_blocks": [block_id],
+                }
+            )
+            cards.append(
+                {
+                    "front": f"[Mock] Bloc {i + 1}",
+                    "back": short(text, 30),
+                    "source_blocks": [block_id],
+                }
+            )
+        return {"quiz_title": "[Mock] Quiz", "questions": questions, "flashcards": cards}
 
     @staticmethod
     def _summary(prompt: str) -> dict:

@@ -12,13 +12,13 @@ PostgreSQL 17 + pgvector (image `pgvector/pgvector:pg17`). Schéma géré par Al
   PostgreSQL : ajouter une valeur ne demande qu'une migration simple).
 - `JSONB` pour les blocs de résumé, citations et zones (bbox).
 
-## Tables (18, colonnes ajoutées en phases 3, 4 et 5)
+## Tables (19, colonnes ajoutées en phases 3 à 6)
 
 | Domaine | Tables |
 |---|---|
 | Comptes | `users`, `user_preferences`, `password_reset_tokens`, `user_sessions` (phase 2) |
 | Cours et fichiers | `courses`, `documents`, `stored_files`, `document_pages`, `document_chunks` |
-| Apprentissage | `summaries`, `chapters`, `visual_content`, `quizzes`, `flashcards` |
+| Apprentissage | `summaries`, `chapters`, `visual_content`, `quizzes`, `flashcards`, `summary_exports` (phase 6) |
 | Exploitation | `processing_jobs`, `ai_generation_cache`, `ai_usage_logs`, `content_reports` |
 
 ## Relations
@@ -70,6 +70,14 @@ summaries 1─N content_reports       users 1─N content_reports
   `caption`, `attempts` (compilations essayées) et `edited_source` (arbre modifié par
   l'élève ; `source` garde la version générée). `is_valid = false` : gardé pour le
   diagnostic, jamais renvoyé au web.
+- **Quiz, flashcards et export PDF (migration `0006`).** `summaries.revision_status`,
+  `revision_error_code`, `revision_cache_key`, `revision_data_use_accepted_at`,
+  `revision_started_at`, `revision_finished_at` (même modèle que les schémas).
+  `quizzes` gagne `last_score`, `best_score`, `attempts` ; `flashcards` gagne `position`
+  et `known` (« je savais »). Ces valeurs sont personnelles : elles ne vont jamais dans le
+  cache partagé. Nouvelle table `summary_exports` (statut, clé de stockage, taille, nombre
+  de pages) : seul le dernier export d'un résumé est gardé ; son fichier est supprimé avec
+  le résumé, le document, le cours ou le compte.
 - **Cache partagé.** `ai_generation_cache.cache_key` est unique ; la sortie y est copiée
   vers chaque résumé qui la demande ([ADR 0011](decisions/0011-shared-generation-cache.md)).
 

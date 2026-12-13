@@ -320,7 +320,9 @@
       "not_found": "Not found.",
       "network": "Cannot connect. Check your connection and try again.",
       "unknown": "Something went wrong. Try again.",
-      "ai_provider_quota": "The AI service has reached its free limit for today. Try again tomorrow."
+      "ai_provider_quota": "The AI service has reached its free limit for today. Try again tomorrow.",
+      "revision_invalid": "The AI did not produce enough checkable questions. Try again.",
+      "answers_mismatch": "Answer every question before seeing your score."
     },
     "checkingAi": "Checking the AI service…"
   },
@@ -366,5 +368,70 @@
       "saving": "Saving…",
       "limits": "100 ideas and 5 levels at most."
     }
+  },
+  "revision": {
+    "title": "Quiz and flashcards",
+    "intro": "Test yourself on this summary: every question and card points to the course page that holds the answer.",
+    "generate": "Create the quiz and flashcards",
+    "generating": "The AI writes the questions and cards, then the server checks each one…",
+    "consentBody": "The summary (not the whole PDF) is sent to Google Gemini to create the quiz. On the free tier, Google may use this text to improve its products.",
+    "quizTab": "Quiz ({n})",
+    "cardsTab": "Flashcards ({n})",
+    "howTo": "Pick an answer: the correction shows at once, with the course page.",
+    "best": "Best score: {score}/{total} ({n} attempt(s)).",
+    "correct": "Correct",
+    "incorrect": "Incorrect",
+    "fromPages": "Answer in the course",
+    "finish": "See my score",
+    "progress": "{n}/{total} answered",
+    "score": "Score: {score}/{total}",
+    "again": "Start again",
+    "knownCount": "{n}/{total} cards known",
+    "onlyToReview": "Only cards to review",
+    "front": "Question",
+    "back": "Answer",
+    "tapToFlip": "Click to see the answer",
+    "showBack": "Show the answer",
+    "showFront": "Show the question",
+    "previous": "Previous card",
+    "next": "Next card",
+    "position": "Card {n} of {total}",
+    "toReview": "Review again",
+    "iKnew": "I knew it",
+    "allKnown": "Well done: you know every card. Untick the filter to see them again.",
+    "listTitle": "Quiz and flashcards",
+    "listIntro": "Your quizzes and card decks, with your best score.",
+    "emptyTitle": "No quiz yet",
+    "emptyBody": "Open a summary and choose “Create the quiz and flashcards”.",
+    "emptyAction": "See my summaries",
+    "listQuestions": "{n} questions",
+    "listBest": "best score {score}/{total}",
+    "listCards": "{known}/{n} cards known"
+  },
+  "exports": {
+    "export": "Export as PDF",
+    "working": "Preparing the PDF…",
+    "again": "Export again",
+    "download": "Download the PDF",
+    "downloadPages": "Download the PDF ({n} p.)",
+    "listTitle": "PDF export",
+    "listIntro": "The latest PDF exported from each summary. A new export replaces the old one.",
+    "emptyTitle": "No export yet",
+    "emptyBody": "Open a summary and choose “Export as PDF”.",
+    "emptyAction": "See my summaries",
+    "status": {
+      "queued": "Waiting",
+      "running": "In progress",
+      "succeeded": "Ready",
+      "failed": "Failed"
+    },
+    "errors": {
+      "export_failed": "The PDF could not be created. Try again.",
+      "summary_not_ready": "The summary is not finished yet.",
+      "too_many_requests": "Too many exports for now. Try again later.",
+      "network": "The server is not responding. Check your connection and try again.",
+      "unknown": "Something went wrong. Try again."
+    },
+    "pageCount": "{n} p."
   }
 }

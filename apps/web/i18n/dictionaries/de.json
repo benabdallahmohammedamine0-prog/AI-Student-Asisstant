@@ -320,7 +320,9 @@
       "not_found": "Nicht gefunden.",
       "network": "Keine Verbindung. Prüfe deine Verbindung und versuche es erneut.",
       "unknown": "Ein Fehler ist aufgetreten. Versuche es erneut.",
-      "ai_provider_quota": "Der KI-Dienst hat sein kostenloses Tageslimit erreicht. Versuche es morgen erneut."
+      "ai_provider_quota": "Der KI-Dienst hat sein kostenloses Tageslimit erreicht. Versuche es morgen erneut.",
+      "revision_invalid": "Die KI hat nicht genug überprüfbare Fragen erstellt. Versuche es erneut.",
+      "answers_mismatch": "Beantworte alle Fragen, bevor du dein Ergebnis siehst."
     },
     "checkingAi": "KI-Dienst wird geprüft…"
   },
@@ -366,5 +368,70 @@
       "saving": "Wird gespeichert…",
       "limits": "Höchstens 100 Ideen und 5 Ebenen."
     }
+  },
+  "revision": {
+    "title": "Quiz und Lernkarten",
+    "intro": "Teste dich zu dieser Zusammenfassung: Jede Frage und jede Karte verweist auf die Kursseite mit der Antwort.",
+    "generate": "Quiz und Lernkarten erstellen",
+    "generating": "Die KI schreibt Fragen und Karten, dann prüft der Server jede einzelne…",
+    "consentBody": "Die Zusammenfassung (nicht das ganze PDF) wird an Google Gemini gesendet, um das Quiz zu erstellen. Im kostenlosen Tarif darf Google diesen Text zur Verbesserung seiner Produkte nutzen.",
+    "quizTab": "Quiz ({n})",
+    "cardsTab": "Lernkarten ({n})",
+    "howTo": "Wähle eine Antwort: Die Korrektur erscheint sofort, mit der Kursseite.",
+    "best": "Bestes Ergebnis: {score}/{total} ({n} Versuch(e)).",
+    "correct": "Richtig",
+    "incorrect": "Falsch",
+    "fromPages": "Antwort im Kurs",
+    "finish": "Ergebnis anzeigen",
+    "progress": "{n}/{total} beantwortet",
+    "score": "Ergebnis: {score}/{total}",
+    "again": "Neu beginnen",
+    "knownCount": "{n}/{total} Karten gewusst",
+    "onlyToReview": "Nur Karten zum Wiederholen",
+    "front": "Frage",
+    "back": "Antwort",
+    "tapToFlip": "Klicken, um die Antwort zu sehen",
+    "showBack": "Antwort zeigen",
+    "showFront": "Frage zeigen",
+    "previous": "Vorherige Karte",
+    "next": "Nächste Karte",
+    "position": "Karte {n} von {total}",
+    "toReview": "Wiederholen",
+    "iKnew": "Gewusst",
+    "allKnown": "Super: Du kennst alle Karten. Entferne den Filter, um sie erneut zu sehen.",
+    "listTitle": "Quiz und Lernkarten",
+    "listIntro": "Deine Quiz und Kartenstapel mit deinem besten Ergebnis.",
+    "emptyTitle": "Noch kein Quiz",
+    "emptyBody": "Öffne eine Zusammenfassung und wähle „Quiz und Lernkarten erstellen“.",
+    "emptyAction": "Meine Zusammenfassungen",
+    "listQuestions": "{n} Fragen",
+    "listBest": "bestes Ergebnis {score}/{total}",
+    "listCards": "{known}/{n} Karten gewusst"
+  },
+  "exports": {
+    "export": "Als PDF exportieren",
+    "working": "PDF wird erstellt…",
+    "again": "Erneut exportieren",
+    "download": "PDF herunterladen",
+    "downloadPages": "PDF herunterladen ({n} S.)",
+    "listTitle": "PDF-Export",
+    "listIntro": "Das zuletzt exportierte PDF jeder Zusammenfassung. Ein neuer Export ersetzt den alten.",
+    "emptyTitle": "Noch kein Export",
+    "emptyBody": "Öffne eine Zusammenfassung und wähle „Als PDF exportieren“.",
+    "emptyAction": "Meine Zusammenfassungen",
+    "status": {
+      "queued": "Wartet",
+      "running": "Läuft",
+      "succeeded": "Fertig",
+      "failed": "Fehlgeschlagen"
+    },
+    "errors": {
+      "export_failed": "Das PDF konnte nicht erstellt werden. Versuche es erneut.",
+      "summary_not_ready": "Die Zusammenfassung ist noch nicht fertig.",
+      "too_many_requests": "Zu viele Exporte im Moment. Versuche es später erneut.",
+      "network": "Der Server antwortet nicht. Prüfe deine Verbindung und versuche es erneut.",
+      "unknown": "Ein Fehler ist aufgetreten. Versuche es erneut."
+    },
+    "pageCount": "{n} S."
   }
 }

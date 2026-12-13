@@ -7,11 +7,11 @@ Reprise du §12 du cahier des charges, avec l'état réel du dépôt.
 | 1 | Fondations : monorepo, Docker Compose, abstractions mock/local, Celery, design system, dashboard | **Terminée** (voir ci-dessous) |
 | 2 | Authentification (email + mot de passe), réinitialisation via Mailpit, tables appliquées | **Terminée** |
 | 3 | Upload, SHA-256 et déduplication, pypdfium2 + Docling + OCR, `document_pages`, workers et progression | **Terminée** |
-| 4 | Résumé IA en blocs avec origine et citations, cache, `ai_usage_logs`, visionneuse PDF, embeddings, jeu d'évaluation v0 | À faire — demande les décisions §16 n° 2, 3 et 6 |
-| 5 | Schémas Mermaid validés, mind maps markmap + React Flow | À faire |
-| 6 | Export PDF Playwright (RTL, polices arabes, SVG), outils de révision | À faire |
+| 4 | Résumé IA en blocs avec origine et citations, cache, `ai_usage_logs`, visionneuse PDF, embeddings, jeu d'évaluation v0 | **Terminée** |
+| 5 | Schémas Mermaid validés, mind maps markmap + React Flow | **Terminée** |
+| 6 | Export PDF Playwright (RTL, polices arabes, SVG), outils de révision | **Terminée** |
 | 7 | Application mobile Expo | Squelette seulement |
-| 8 | Tests, sécurité, conformité légale, S3 et email de production, déploiement | À faire — demande les décisions §16 n° 1, 4 et 9 |
+| 8 | Tests, sécurité, conformité légale, S3 et email de production, déploiement | À faire — décisions §16 prises (ADR 0013) |
 
 ## Phase 1 — ce qui est livré
 
@@ -149,6 +149,21 @@ Reprise du §12 du cahier des charges, avec l'état réel du dépôt.
 - Page « Schémas et cartes mentales » ; menus Schémas et Cartes mentales actifs.
 - Tests : 150 rapides + vrai Chromium en test lent. Vérifié de bout en bout avec Gemini.
 
-## Prochaine étape : phase 6
+## Phase 6 — livrée (13/12/2026)
 
-Export PDF du résumé (Playwright, polices arabes, RTL, schémas en SVG).
+- **Export PDF** : bouton « Exporter en PDF » sur chaque résumé, page « Export PDF ».
+  Le résumé tel qu'il est (modifications comprises), badges « Du cours » / « Complément
+  IA » avec les pages, tableaux, formules, schémas dessinés, carte mentale en plan,
+  pied de page numéroté. Arabe en RTL avec Noto Naskh Arabic ; aucune ressource
+  chargée depuis internet. Seul le dernier export est gardé.
+- **Quiz et flashcards** : un appel IA à partir du résumé ; chaque question ou carte
+  doit citer des blocs du résumé, sinon elle est retirée ; réponses mélangées et score
+  calculé par le serveur ; « Je savais / À revoir » sur les cartes ; page « Quiz et
+  flashcards » avec le meilleur score ([ADR 0014](decisions/0014-quiz-flashcards-server-checked.md)).
+- Décisions §16 n° 1, 4 et 9 enregistrées ([ADR 0013](decisions/0013-open-points-minors-r2-brevo.md)).
+- Vérifié de bout en bout avec Gemini : 8 questions et 15 cartes valides, export de
+  6 pages téléchargé.
+
+## Prochaine étape : phase 7
+
+Application mobile Expo : connexion, cours, résumés, quiz et flashcards.
