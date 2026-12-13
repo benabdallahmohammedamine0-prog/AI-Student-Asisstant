@@ -28,6 +28,7 @@ from app.schemas.auth import (
     MessageResponse,
     RegisterRequest,
     ResetPasswordRequest,
+    TokenOut,
 )
 from app.schemas.documents import DeleteAccountRequest
 from app.services import auth as auth_service
@@ -121,6 +122,56 @@ def login(
     )
     _set_session_cookie(response, settings, session.token, session.expires_at)
     return _current_user_view(user)
+
+
+@router.post("/token", response_model=TokenOut)
+def login_for_token(
+    body: LoginRequest,
+    request: Request,
+    db: DbSession,
+    settings: AppSettings,
+    limiter: Limiter,
+) -> TokenOut:
+    """Mobile sign-in: same checks and limits as /login, the token comes in the body."""
+    email = auth_service.normalize_email(body.email)
+    enforce_limits(limiter, [(LOGIN_PER_IP, client_ip(request)), (LOGIN_PER_EMAIL, email)])
+    user = auth_service.authenticate(db, email=email, password=body.password)
+    if user is None:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="invalid_credentials")
+    session = auth_service.create_session(
+        db, user=user, settings=settings, user_agent=request.headers.get("user-agent")
+    )
+    return TokenOut(
+        token=session.token, expires_at=session.expires_at, user=_current_user_view(user)
+    )
+
+
+@router.post("/token/register", response_model=TokenOut, status_code=status.HTTP_201_CREATED)
+def register_for_token(
+    body: RegisterRequest,
+    request: Request,
+    db: DbSession,
+    settings: AppSettings,
+    limiter: Limiter,
+) -> TokenOut:
+    """Mobile sign-up: same checks and limits as /register, the token comes in the body."""
+    enforce_limits(limiter, [(REGISTER_PER_IP, client_ip(request))])
+    try:
+        user = auth_service.register_user(
+            db,
+            email=body.email,
+            password=body.password,
+            display_name=body.display_name,
+            language=body.language,
+        )
+    except auth_service.EmailAlreadyRegistered as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail="email_taken") from exc
+    session = auth_service.create_session(
+        db, user=user, settings=settings, user_agent=request.headers.get("user-agent")
+    )
+    return TokenOut(
+        token=session.token, expires_at=session.expires_at, user=_current_user_view(user)
+    )
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)

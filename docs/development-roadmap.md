@@ -10,7 +10,7 @@ Reprise du §12 du cahier des charges, avec l'état réel du dépôt.
 | 4 | Résumé IA en blocs avec origine et citations, cache, `ai_usage_logs`, visionneuse PDF, embeddings, jeu d'évaluation v0 | **Terminée** |
 | 5 | Schémas Mermaid validés, mind maps markmap + React Flow | **Terminée** |
 | 6 | Export PDF Playwright (RTL, polices arabes, SVG), outils de révision | **Terminée** |
-| 7 | Application mobile Expo | Squelette seulement |
+| 7 | Application mobile Expo | **Terminée** |
 | 8 | Tests, sécurité, conformité légale, S3 et email de production, déploiement | À faire — décisions §16 prises (ADR 0013) |
 
 ## Phase 1 — ce qui est livré
@@ -164,6 +164,28 @@ Reprise du §12 du cahier des charges, avec l'état réel du dépôt.
 - Vérifié de bout en bout avec Gemini : 8 questions et 15 cartes valides, export de
   6 pages téléchargé.
 
-## Prochaine étape : phase 7
+## Phase 7 — livrée (13/12/2026)
 
-Application mobile Expo : connexion, cours, résumés, quiz et flashcards.
+- **Application Expo** (iOS, Android ; aperçu web pour le développement) :
+  connexion et création de compte (email + mot de passe), liste des cours, import d'un
+  PDF (50 Mo max), progression de l'analyse, création d'un résumé (langue, niveau,
+  longueur, accord Gemini), lecture du résumé avec badges « Du cours » / « Complément
+  IA » et pages, quiz corrigé par le serveur, flashcards « Je savais / À revoir ».
+- Interface en 6 langues, arabe en RTL ; texte du résumé dans son propre sens d'écriture.
+- **Sessions mobiles** : mêmes sessions serveur que le web, envoyées en
+  `Authorization: Bearer`, jeton dans le Keychain / Keystore
+  ([ADR 0015](decisions/0015-mobile-bearer-sessions.md)).
+- Vérifié sur Expo web contre l'API réelle : connexion, import, résumé Gemini,
+  6 questions et 13 cartes, correction avec page, interface arabe.
+
+## Phase 7 — limites connues
+
+- Pas de visionneuse PDF ni d'export dans l'app : lien « Ouvrir avec le PDF sur le
+  site ». Réinitialisation du mot de passe sur le site.
+- Pas encore testée sur un vrai téléphone (Expo Go) ni publiée sur les stores.
+- Le choix de langue de l'app est gardé sur l'appareil (pas encore synchronisé avec le
+  compte).
+
+## Prochaine étape : phase 8
+
+Stockage Cloudflare R2, emails Brevo, durcissement sécurité, textes légaux, déploiement.

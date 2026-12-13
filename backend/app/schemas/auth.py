@@ -1,4 +1,5 @@
 import uuid
+from datetime import datetime
 
 from pydantic import BaseModel, EmailStr, Field
 
@@ -40,3 +41,11 @@ class CurrentUser(BaseModel):
 
 class MessageResponse(BaseModel):
     detail: str
+
+
+class TokenOut(BaseModel):
+    """Mobile sign-in (ADR 0015): the same server session as the web cookie, as a token."""
+
+    token: str
+    expires_at: datetime
+    user: CurrentUser

@@ -38,7 +38,18 @@ def client_ip(request: Request) -> str:
 
 
 def session_token(request: Request, settings: AppSettings) -> str | None:
-    return request.cookies.get(settings.session_cookie_name)
+    """The web sends the HttpOnly cookie; the mobile app sends `Authorization: Bearer`.
+
+    Both carry the same kind of server session (ADR 0007, ADR 0015). A bearer token is
+    never attached by a browser on its own, so it needs no CSRF check.
+    """
+    cookie = request.cookies.get(settings.session_cookie_name)
+    if cookie:
+        return cookie
+    scheme, _, value = request.headers.get("authorization", "").partition(" ")
+    if scheme.lower() == "bearer" and 20 <= len(value.strip()) <= 200:
+        return value.strip()
+    return None
 
 
 def get_current_user(db: DbSession, token: Annotated[str | None, Depends(session_token)]) -> User:

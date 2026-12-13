@@ -31,7 +31,7 @@ Android et iOS (Expo).
 | F-15 | Interface en 6 langues, arabe en RTL, langue de l'interface ≠ langue du résumé | 1 |
 
 Après le MVP (§11.2) : tuteur IA, quiz et flashcards avancés (répétition espacée FSRS, autres types de questions), recherche multi-PDF,
-résumé multi-PDF, éditeur avancé, application mobile complète.
+résumé multi-PDF, éditeur avancé, visionneuse PDF et export dans l'app mobile.
 
 ## 3. Exigences non fonctionnelles
 

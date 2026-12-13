@@ -1,0 +1,147 @@
+import * as WebBrowser from "expo-web-browser";
+import { Stack, router, useLocalSearchParams } from "expo-router";
+import { useCallback, useState } from "react";
+import { StyleSheet, View } from "react-native";
+import { colors } from "@/constants/theme";
+import { Button, Card, ErrorText, Loading, Muted, Pill, Screen, T, Title } from "@/components/ui";
+import { errorText, fill } from "@/i18n/strings";
+import { apiGet, apiPost } from "@/lib/api";
+import { WEB_URL } from "@/lib/config";
+import { useSession } from "@/lib/session";
+import { pagesOf, type SummaryBlock, type SummaryDetail } from "@/lib/types";
+import { useLoad, usePoll } from "@/lib/use-poll";
+
+/**
+ * A summary in reading mode: every "from the course" block shows its pages. The PDF
+ * viewer with highlighted passages stays on the website for now (link at the bottom).
+ */
+export default function SummaryScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { t, lang } = useSession();
+  const [summary, setSummary] = useState<SummaryDetail | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    const r = await apiGet<SummaryDetail>(`/summaries/${id}`);
+    if (r.ok) setSummary(r.data);
+    else setError(errorText(t, r.code));
+  }, [id, t]);
+  useLoad(load);
+  const generating = summary?.status === "pending" || summary?.status === "running";
+  usePoll(generating, load);
+
+  async function retry() {
+    const r = await apiPost<SummaryDetail>(`/summaries/${id}/retry`);
+    if (r.ok) setSummary(r.data);
+    else setError(errorText(t, r.code));
+  }
+
+  const content = summary?.content;
+  return (
+    <Screen>
+      <Stack.Screen options={{ title: "" }} />
+      {!summary && !error && <Loading label={t.loading} />}
+      {error && <ErrorText>{error}</ErrorText>}
+      {summary && (
+        <>
+          <Title>{content?.title || t.generating}</Title>
+          {summary.is_mock && (
+            <T style={styles.mock}>{t.mock}</T>
+          )}
+          {generating && <Loading label={t.generating} />}
+          {summary.status === "failed" && (
+            <Card>
+              <ErrorText>{errorText(t, summary.error_code)}</ErrorText>
+              <Button variant="outline" label={t.retry} onPress={retry} />
+            </Card>
+          )}
+          {summary.status === "done" && (
+            <Button
+              label={t.revise}
+              onPress={() => router.push({ pathname: "/revise/[id]", params: { id: summary.id } })}
+            />
+          )}
+          {content?.sections?.map((section) => (
+            <View key={section.key} style={{ gap: 10, marginTop: 8 }}>
+              <T style={styles.section}>{section.title}</T>
+              {section.blocks.map((block) => (
+                <BlockView key={block.id} block={block} />
+              ))}
+            </View>
+          ))}
+          {!!content?.gaps?.length && (
+            <View style={{ gap: 6, marginTop: 8 }}>
+              <T style={styles.section}>{t.gaps}</T>
+              {content.gaps.map((g, i) => (
+                <Muted key={i}>
+                  {g.page ? `${fill(t.page, { n: g.page })} — ` : ""}
+                  {g.note}
+                </Muted>
+              ))}
+            </View>
+          )}
+          {summary.status === "done" && (
+            <Button
+              variant="ghost"
+              label={t.openOnWeb}
+              onPress={() => void WebBrowser.openBrowserAsync(`${WEB_URL}/${lang}/summaries/${summary.id}`)}
+            />
+          )}
+        </>
+      )}
+    </Screen>
+  );
+}
+
+function BlockView({ block }: { block: SummaryBlock }) {
+  const { t } = useSession();
+  const fromCourse = block.origin === "document";
+  const pages = fromCourse ? pagesOf(block.citations) : [];
+  return (
+    <View style={[styles.block, !fromCourse && styles.ai]}>
+      <View style={{ flexDirection: "row", gap: 6, flexWrap: "wrap" }}>
+        <Pill label={fromCourse ? t.fromCourse : t.aiSupplement} tone={fromCourse ? "course" : "ai"} />
+        {pages.map((p) => (
+          <Pill key={p} label={fill(t.page, { n: p })} tone="neutral" />
+        ))}
+      </View>
+      {block.type === "formula" ? (
+        <T style={styles.formula}>{block.text}</T>
+      ) : block.text ? (
+        <T>
+          {block.term ? <T style={{ fontWeight: "700" }}>{block.term} : </T> : null}
+          {block.text}
+        </T>
+      ) : null}
+      {block.items?.map((item, i) => (
+        <T key={i}>• {item}</T>
+      ))}
+      {block.rows?.map((row, i) => (
+        <T key={i} style={i === 0 ? { fontWeight: "700" } : undefined}>
+          {row.join("  |  ")}
+        </T>
+      ))}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  section: { fontSize: 19, fontWeight: "600", color: colors.course },
+  block: {
+    borderStartWidth: 3,
+    borderStartColor: colors.course,
+    paddingStart: 12,
+    paddingVertical: 4,
+    gap: 6,
+  },
+  ai: { borderStartColor: colors.ai, backgroundColor: colors.aiBg, borderRadius: 4 },
+  formula: {
+    textAlign: "center",
+    fontSize: 17,
+    backgroundColor: colors.white,
+    padding: 8,
+    borderRadius: 8,
+    writingDirection: "ltr",
+  },
+  mock: { backgroundColor: colors.warningBg, padding: 12, borderRadius: 12, fontSize: 14 },
+});

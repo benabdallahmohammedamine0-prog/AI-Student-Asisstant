@@ -34,7 +34,6 @@ même API.
 - **IP derrière les proxys.** Uvicorn ne croit `X-Forwarded-For` que des proxys listés
   dans `--forwarded-allow-ips`. En production, le proxy HTTPS devant Next.js doit
   transmettre l'IP réelle ; sinon les limites par IP deviennent communes à tous.
-- Le mobile pourra utiliser le même mécanisme (cookie) ou recevoir un jeton porteur ;
-  à décider en phase 7.
+- Le mobile utilise les mêmes sessions, envoyées en jeton porteur (ADR 0015).
 - Alternatives écartées : JWT sans état (impossible à révoquer avant expiration),
   jeton dans `localStorage` (lisible par toute faille XSS).

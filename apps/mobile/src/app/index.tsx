@@ -1,56 +1,92 @@
-import { StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { colors } from "@/constants/theme";
+import * as DocumentPicker from "expo-document-picker";
+import { Link, Stack, router } from "expo-router";
+import { useCallback, useState } from "react";
+import { Platform, Pressable, View } from "react-native";
+import { Button, Card, ErrorText, Loading, Muted, Screen, T } from "@/components/ui";
+import { errorText, fill } from "@/i18n/strings";
+import { api, apiGet } from "@/lib/api";
+import { useSession } from "@/lib/session";
+import type { Course, DocumentSummary } from "@/lib/types";
+import { useLoad, usePoll } from "@/lib/use-poll";
 
-/**
- * Phase 1 skeleton screen. The mobile app comes after the web MVP (spec §14);
- * this screen only proves the Expo Router setup and brand tokens work.
- */
-export default function HomeScreen() {
+const MAX_MB = 50;
+
+/** Courses, newest first, and "Import a PDF" (same checks as the web: PDF, 50 MB). */
+export default function CoursesScreen() {
+  const { t } = useSession();
+  const [courses, setCourses] = useState<Course[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    const r = await apiGet<Course[]>("/courses");
+    if (r.ok) setCourses(r.data);
+    else setError(errorText(t, r.code));
+  }, [t]);
+
+  useLoad(load);
+  const processing = !!courses?.some((c) =>
+    c.documents.some((d) => d.status === "processing" || d.status === "uploaded"),
+  );
+  usePoll(processing, load);
+
+  async function upload() {
+    setError(null);
+    const picked = await DocumentPicker.getDocumentAsync({
+      type: "application/pdf",
+      copyToCacheDirectory: true,
+    });
+    if (picked.canceled) return;
+    const file = picked.assets[0];
+    if (file.size && file.size > MAX_MB * 1024 * 1024) {
+      setError(t.errors.file_too_large);
+      return;
+    }
+    const form = new FormData();
+    if (Platform.OS === "web" && file.file) form.append("file", file.file, file.name);
+    // React Native's FormData takes a {uri, name, type} object for a local file.
+    else form.append("file", { uri: file.uri, name: file.name, type: "application/pdf" } as unknown as Blob);
+    setBusy(true);
+    const r = await api<DocumentSummary & { course_id: string }>("POST", "/documents", form);
+    setBusy(false);
+    if (r.ok) router.push({ pathname: "/document/[id]", params: { id: r.data.id } });
+    else setError(errorText(t, r.code));
+  }
+
   return (
-    <SafeAreaView style={styles.safe}>
-      <View style={styles.container}>
-        <View style={styles.mark} accessibilityElementsHidden>
-          <View style={styles.fold} />
-        </View>
-        <Text style={styles.title} accessibilityRole="header">
-          AI Study Assistant
-        </Text>
-        <Text style={styles.body}>
-          Transforme tes cours PDF en résumés clairs, schémas et cartes mentales, avec chaque
-          idée reliée à sa page.
-        </Text>
-        <Text style={styles.note}>
-          L&apos;application mobile arrive après la version web. Cet écran vérifie seulement la
-          configuration.
-        </Text>
-      </View>
-    </SafeAreaView>
+    <Screen>
+      <Stack.Screen
+        options={{
+          headerRight: () => (
+            <Link href="/settings" accessibilityLabel={t.settings}>
+              <T style={{ color: "#6654D9", fontWeight: "600" }}>{t.settings}</T>
+            </Link>
+          ),
+        }}
+      />
+      <Button label={busy ? t.uploading : t.upload} onPress={upload} busy={busy} />
+      {error && <ErrorText>{error}</ErrorText>}
+      {courses === null && !error && <Loading label={t.loading} />}
+      {courses?.length === 0 && <Muted>{t.noCourses}</Muted>}
+      {courses?.map((course) => (
+        <Pressable
+          key={course.id}
+          accessibilityRole="link"
+          onPress={() => router.push({ pathname: "/course/[id]", params: { id: course.id } })}
+        >
+          <Card>
+            <T style={{ fontWeight: "600" }}>{course.title}</T>
+            <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
+              <Muted>{fill(t.pdfCount, { n: course.documents.length })}</Muted>
+              {course.documents.some((d) => d.status !== "ready") && (
+                <Muted>
+                  · {t.status[course.documents.find((d) => d.status !== "ready")!.status]}
+                </Muted>
+              )}
+            </View>
+          </Card>
+        </Pressable>
+      ))}
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.paper },
-  container: { flex: 1, justifyContent: "center", padding: 28, gap: 14 },
-  mark: {
-    width: 48,
-    height: 58,
-    borderRadius: 8,
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.border,
-    overflow: "hidden",
-  },
-  fold: {
-    position: "absolute",
-    top: 0,
-    right: 0,
-    width: 18,
-    height: 18,
-    borderBottomLeftRadius: 4,
-    backgroundColor: colors.violet,
-  },
-  title: { fontSize: 30, fontWeight: "600", color: colors.ink, letterSpacing: -0.5 },
-  body: { fontSize: 16, lineHeight: 24, color: colors.ink, maxWidth: 520 },
-  note: { fontSize: 14, lineHeight: 20, color: colors.muted, maxWidth: 520 },
-});
