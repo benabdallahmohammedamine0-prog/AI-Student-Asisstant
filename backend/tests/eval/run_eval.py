@@ -11,6 +11,7 @@ A report is written to tests/eval/reports/ (git-ignored).
 import argparse
 import json
 import sys
+import time
 from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
@@ -18,6 +19,7 @@ from pathlib import Path
 EVAL_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(EVAL_DIR.parents[1]))  # backend/
 
+from app.ai.base import AIProviderError  # noqa: E402
 from app.ai.evaluation import EvalResult, evaluate  # noqa: E402
 from app.ai.summary import PageInfo, SummaryError, build_request, passages_from_rows, validate  # noqa: E402
 
@@ -77,8 +79,16 @@ def run_case(case: dict, provider) -> tuple[EvalResult | None, str]:
         length=case["length"],
         max_input_chars=600_000,
     )
+    output = None
+    for attempt in range(3):  # same policy as the Celery task: 3 tries, 30 s then 60 s
+        try:
+            output = provider.generate(request)
+            break
+        except AIProviderError as exc:
+            if not exc.retryable or attempt == 2:
+                return None, exc.code
+            time.sleep(30 * 2**attempt)
     try:
-        output = provider.generate(request)
         summary = validate(output.text, passages, pages, language=case["language"])
     except SummaryError as exc:
         return None, exc.code
@@ -99,7 +109,14 @@ def run(provider_name: str) -> list[tuple[dict, EvalResult | None, str]]:
     settings = get_settings().model_copy(update={"ai_provider": provider_name})
     provider = get_ai_provider(settings)
     cases = [c for c in CASES if provider_name != "mock" or c["mock"]]
-    return [(case, *run_case(case, provider)) for case in cases]
+    rows = []
+    for case in cases:
+        result, note = run_case(case, provider)
+        print(
+            f"{case['id']}: {'ok' if result and result.passed else 'FAILED'} ({note})", flush=True
+        )
+        rows.append((case, result, note))
+    return rows
 
 
 def report(provider_name: str, rows) -> str:

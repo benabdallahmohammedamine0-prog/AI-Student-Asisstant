@@ -23,7 +23,7 @@ async function toResult<T>(response: Response): Promise<ApiResult<T>> {
 }
 
 export async function apiRequest<T = unknown>(
-  method: "GET" | "POST" | "PATCH" | "DELETE",
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
   path: string,
   body?: unknown,
 ): Promise<ApiResult<T>> {
@@ -45,7 +45,8 @@ export const apiGet = <T>(path: string) => apiRequest<T>("GET", path);
 export const apiPost = <T = unknown>(path: string, body?: unknown) =>
   apiRequest<T>("POST", path, body);
 export const apiPatch = <T>(path: string, body: unknown) => apiRequest<T>("PATCH", path, body);
-export const apiDelete = (path: string) => apiRequest<void>("DELETE", path);
+export const apiPut = <T>(path: string, body: unknown) => apiRequest<T>("PUT", path, body);
+export const apiDelete = <T = void>(path: string) => apiRequest<T>("DELETE", path);
 
 /**
  * Upload a PDF with progress. fetch() cannot report upload progress, so this uses

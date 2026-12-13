@@ -55,6 +55,16 @@ class Summary(UUIDPrimaryKey, Timestamps, Base):
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
+    # Diagrams and mind map (Phase 5): one generation per summary, cached like the summary.
+    visuals_status: Mapped[SummaryStatus | None] = mapped_column(
+        enum_column(SummaryStatus, name="visuals_status")
+    )
+    visuals_error_code: Mapped[str | None] = mapped_column(String(60))
+    visuals_cache_key: Mapped[str | None] = mapped_column(String(64), index=True)
+    visuals_data_use_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    visuals_started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    visuals_finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
     document: Mapped["Document"] = relationship()  # noqa: F821 (string: avoids an import cycle)
 
 
@@ -86,6 +96,12 @@ class VisualContent(UUIDPrimaryKey, Timestamps, Base):
     is_valid: Mapped[bool] = mapped_column(Boolean, default=False)
     validation_error: Mapped[str | None] = mapped_column(Text)
     citations: Mapped[list[dict]] = mapped_column(JSONB, default=list)
+    position: Mapped[int] = mapped_column(Integer, default=0)
+    caption: Mapped[str | None] = mapped_column(Text)
+    # Mind map edited by the student (tree JSON); `source` keeps the generated one.
+    edited_source: Mapped[str | None] = mapped_column(Text)
+    # Compilations tried (1 = valid at once; up to 1 + 2 repairs for Mermaid).
+    attempts: Mapped[int] = mapped_column(Integer, default=1)
 
 
 class Quiz(UUIDPrimaryKey, Timestamps, Base):

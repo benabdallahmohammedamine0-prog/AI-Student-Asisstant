@@ -19,6 +19,7 @@ import {
 } from "@/lib/summaries";
 import { OriginBadge } from "@/components/learning/origin-badge";
 import { CitationChip } from "@/components/learning/citation-chip";
+import { VisualsPanel } from "@/components/visuals/visuals-panel";
 import { Button } from "@/components/ui/button";
 import { usePoll } from "@/components/library/use-poll";
 import { MetaLine } from "@/components/library/meta-line";
@@ -214,6 +215,7 @@ export function SummaryView({
           </article>
 
           <aside
+            id="pdf-viewer"
             aria-label={t.viewer.title}
             className={cn(
               "fixed inset-0 z-50 flex-col bg-background lg:sticky lg:top-20 lg:z-auto lg:flex lg:h-[calc(100dvh-6rem)] lg:overflow-hidden lg:rounded-2xl lg:border",
@@ -244,6 +246,24 @@ export function SummaryView({
               />
             </div>
           </aside>
+        </div>
+      )}
+      {/* Full width, below the sticky viewer: diagrams and mind maps need room.
+          A page chip scrolls back up to the viewer, which shows the cited page. */}
+      {summary.status === "done" && (
+        <div dir={directionOf(locale)}>
+          <VisualsPanel
+            dict={dict}
+            summaryId={summary.id}
+            language={summary.language}
+            onPage={(key, page) => {
+              openCitation(key, { page, bbox: null });
+              document
+                .getElementById("pdf-viewer")
+                ?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
+            describeError={(code) => summaryError(t, code)}
+          />
         </div>
       )}
     </div>

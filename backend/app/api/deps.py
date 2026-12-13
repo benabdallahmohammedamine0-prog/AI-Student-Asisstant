@@ -83,6 +83,18 @@ def _enqueue_summary() -> Callable[[uuid.UUID], None]:
 EnqueueSummary = Annotated[Callable[[uuid.UUID], None], Depends(_enqueue_summary)]
 
 
+def _enqueue_visuals() -> Callable[[uuid.UUID], None]:
+    def enqueue(summary_id: uuid.UUID) -> None:
+        from app.workers.tasks import generate_visuals
+
+        generate_visuals.delay(str(summary_id))
+
+    return enqueue
+
+
+EnqueueVisuals = Annotated[Callable[[uuid.UUID], None], Depends(_enqueue_visuals)]
+
+
 def _enqueue_embedding() -> Callable[[uuid.UUID], None]:
     def enqueue(stored_file_id: uuid.UUID) -> None:
         from app.workers.tasks import embed_stored_file

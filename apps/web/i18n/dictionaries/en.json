@@ -319,8 +319,10 @@
       "summary_not_ready": "The summary is not ready yet.",
       "not_found": "Not found.",
       "network": "Cannot connect. Check your connection and try again.",
-      "unknown": "Something went wrong. Try again."
-    }
+      "unknown": "Something went wrong. Try again.",
+      "ai_provider_quota": "The AI service has reached its free limit for today. Try again tomorrow."
+    },
+    "checkingAi": "Checking the AI service…"
   },
   "search": {
     "title": "Search this course",
@@ -331,5 +333,38 @@
     "results": "Closest passages",
     "goToPage": "Go to page {n}",
     "searching": "Looking for close passages…"
+  },
+  "visuals": {
+    "title": "Diagrams and mind map",
+    "intro": "A diagram shows the links the text alone hides; the mind map organises the summary's ideas. Every diagram is checked before it is shown.",
+    "generate": "Create diagrams and mind map",
+    "generating": "The AI is drawing the diagrams, then the server checks them one by one…",
+    "consentBody": "The summary (not the whole PDF) is sent to Google Gemini to create the diagrams. On the free tier, Google may use this text to improve its products.",
+    "diagramN": "Diagram {n}",
+    "renderFailed": "This diagram cannot be displayed in this browser.",
+    "hidden": "{n} diagram(s) failed the check and are not shown.",
+    "nothing": "No useful diagram could be drawn from this summary.",
+    "basedOn": "Based on pages",
+    "mindmap": "Mind map",
+    "edit": "Edit",
+    "reset": "Back to the generated version",
+    "saved": "Map saved.",
+    "invalidTree": "This map cannot be saved: every idea needs text (100 ideas and 5 levels at most).",
+    "listTitle": "Diagrams and mind maps",
+    "listIntro": "All the checked diagrams and mind maps from your summaries.",
+    "emptyTitle": "No diagram yet",
+    "emptyBody": "Open a summary and choose “Create diagrams and mind map”.",
+    "emptyAction": "See my summaries",
+    "diagram": "Diagram",
+    "editor": {
+      "editHint": "Click an idea to select it, then edit its text or add an idea under it.",
+      "nodeText": "Text of the selected idea",
+      "addChild": "Add an idea under it",
+      "removeNode": "Delete this idea",
+      "save": "Save the map",
+      "cancel": "Cancel",
+      "saving": "Saving…",
+      "limits": "100 ideas and 5 levels at most."
+    }
   }
 }

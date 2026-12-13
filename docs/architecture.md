@@ -116,7 +116,13 @@ page /fr  ──► proxy.ts : cookie présent ? sinon → /fr/login?next=/fr
    Erreurs 429/5xx : 3 essais espacés, puis échec avec un code lisible.
 8. Le web interroge `GET /summaries/{id}` toutes les 3 s ; la visionneuse PDF (react-pdf)
    reçoit page et zone d'une citation et encadre le passage.
-9. Tâche Celery `render` (phases 5–6) : validation Mermaid / markmap, export PDF Playwright.
+9. Schémas et carte mentale (`POST /summaries/{id}/visuals`) : mêmes refus et même cache
+   que le résumé. Tâche `ai.visuals` : un appel IA à partir du résumé validé → contrôles
+   statiques du code Mermaid → compilation dans Chromium (Playwright, page hors ligne,
+   Mermaid figé dans `app/render/vendor`) → jusqu'à 2 demandes de réparation → carte
+   mentale Markdown transformée en arbre et vérifiée → `visual_content`
+   ([ADR 0012](decisions/0012-visuals-mermaid-chromium-markmap.md)).
+10. Tâche Celery `render` (phase 6) : export PDF Playwright.
 
 ## Décisions
 

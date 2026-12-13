@@ -12,7 +12,7 @@ from app.ai.factory import get_ai_provider, get_embedding_provider
 from app.core.config import get_settings
 from app.core.database import SessionLocal
 from app.models.course import StoredFile
-from app.models.enums import ExtractionStatus
+from app.models.enums import ExtractionStatus, SummaryStatus
 from app.services.embeddings import run_embeddings
 from app.services.extraction import run_extraction
 from app.services.locks import get_locks
@@ -73,6 +73,35 @@ def _catch_up(sender=None, **_kwargs) -> None:
     queues = {q.name for q in getattr(sender.app.amqp, "queues", {}).values()} if sender else set()
     if not queues or "pdf" in queues:
         embed_backlog.delay()
+    if not queues or "ai" in queues:
+        ai_backlog.delay()
+
+
+@celery_app.task(name="ai.backlog")
+def ai_backlog() -> int:
+    """Re-queue generations left pending or running by a worker that stopped.
+
+    A retry scheduled with a countdown lives in the stopped worker until Redis
+    re-delivers it (hours later). Running twice is harmless: each task claims its row
+    and holds a lock per cache key, so the second one returns "skipped" or "wait".
+    """
+    from app.models.learning import Summary
+
+    # "running" may still be running on another worker: it is taken over only once
+    # stale (20 min without finishing), so that check is scheduled 21 min from now.
+    delays = {SummaryStatus.PENDING: 0, SummaryStatus.RUNNING: 21 * 60}
+    with SessionLocal() as db:
+        summaries = db.execute(
+            select(Summary.id, Summary.status).where(Summary.status.in_(delays))
+        ).all()
+        visuals = db.execute(
+            select(Summary.id, Summary.visuals_status).where(Summary.visuals_status.in_(delays))
+        ).all()
+    for sid, state in summaries:
+        generate_summary.apply_async(args=[str(sid)], countdown=delays[state])
+    for sid, state in visuals:
+        generate_visuals.apply_async(args=[str(sid)], countdown=delays[state])
+    return len(summaries) + len(visuals)
 
 
 @celery_app.task(name="ai.summary", bind=True, max_retries=400)
@@ -98,6 +127,44 @@ def generate_summary(self, summary_id: str, provider_attempt: int = 1) -> str:
         raise self.retry(
             kwargs={"summary_id": summary_id, "provider_attempt": provider_attempt + 1},
             countdown=30 * 2 ** (provider_attempt - 1),  # 30 s, then 60 s
+            exc=exc,
+        ) from exc
+    if outcome == "wait":
+        raise self.retry(
+            kwargs={"summary_id": summary_id, "provider_attempt": provider_attempt},
+            countdown=WAIT_SECONDS,
+        )
+    return outcome
+
+
+@celery_app.task(name="ai.visuals", bind=True, max_retries=400)
+def generate_visuals(self, summary_id: str, provider_attempt: int = 1) -> str:
+    """Diagrams + mind map. Runs where Chromium is installed (Mermaid compilation)."""
+    from app.render.mermaid import get_mermaid_validator
+    from app.services.visuals import fail_visuals, run_visuals
+
+    settings = get_settings()
+    sid = uuid.UUID(summary_id)
+    try:
+        provider = get_ai_provider(settings)
+    except AINotConfigured:
+        with SessionLocal() as db:
+            fail_visuals(db, sid, "ai_not_configured")
+        return "failed:ai_not_configured"
+    try:
+        outcome = run_visuals(
+            SessionLocal,
+            provider,
+            get_mermaid_validator(),
+            get_locks(),
+            sid,
+            settings=settings,
+            final_attempt=provider_attempt >= PROVIDER_ATTEMPTS,
+        )
+    except AIProviderError as exc:
+        raise self.retry(
+            kwargs={"summary_id": summary_id, "provider_attempt": provider_attempt + 1},
+            countdown=30 * 2 ** (provider_attempt - 1),
             exc=exc,
         ) from exc
     if outcome == "wait":

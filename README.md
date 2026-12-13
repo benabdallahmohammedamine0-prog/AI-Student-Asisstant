@@ -45,6 +45,7 @@ docker compose up -d postgres redis mailpit
 # 3. Backend
 cd backend
 uv sync
+uv run playwright install chromium            # compile les schémas Mermaid (une fois)
 uv run alembic upgrade head
 uv run uvicorn app.main:app --reload            # http://localhost:8000/docs
 

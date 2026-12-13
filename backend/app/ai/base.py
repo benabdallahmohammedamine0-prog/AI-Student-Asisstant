@@ -65,6 +65,7 @@ class AIProviderError(RuntimeError):
         super().__init__(f"{code}: {detail}" if detail else code)
         self.code = code
         self.retryable = retryable
+        self.detail = detail
 
 
 class AINotConfigured(RuntimeError):

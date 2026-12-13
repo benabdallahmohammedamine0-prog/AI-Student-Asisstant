@@ -38,6 +38,10 @@ class MockAIProvider(AIProvider):
     def generate(self, request: GenerationRequest) -> GenerationResult:
         if request.task == "summary":
             text = json.dumps(self._summary(request.prompt), ensure_ascii=False)
+        elif request.task == "visuals":
+            text = json.dumps(self._visuals(request.prompt), ensure_ascii=False)
+        elif request.task == "visuals_repair":
+            text = json.dumps({"mermaid": 'flowchart TD\n  A["[Mock]"] --> B["OK"]'})
         else:
             payload = {
                 "mock": True,
@@ -53,6 +57,47 @@ class MockAIProvider(AIProvider):
             input_tokens=len(request.prompt.split()),
             output_tokens=len(text.split()),
         )
+
+    @staticmethod
+    def _visuals(prompt: str) -> dict:
+        """Diagram and mind map assembled from the summary's own headings: not AI."""
+        title, sections = "", []  # [(title, [(block_id, text)])]
+        for line in prompt.splitlines():
+            if line.startswith("Title: "):
+                title = line[7:].strip()
+            elif line.startswith("## "):
+                sections.append((line[3:].strip(), []))
+            elif line.startswith("[b") and sections:
+                block_id, _, rest = line.partition("]")
+                body = rest.split(")", 1)[-1].strip()
+                sections[-1][1].append((block_id[1:], body))
+
+        def short(text: str, words: int = 6) -> str:
+            return " ".join(text.replace('"', "'").split()[:words])
+
+        lines = ["flowchart TD", f'  T["[Mock] {short(title)}"]']
+        for i, (section_title, _) in enumerate(sections[:6]):
+            lines.append(f'  T --> S{i}["{short(section_title)}"]')
+        markdown = [f"# [Mock] {title}"]
+        for section_title, blocks in sections[:6]:
+            markdown.append(f"## {section_title}")
+            markdown.extend(f"- {short(body)}" for _, body in blocks[:3])
+        used = [b for _, blocks in sections for b, _ in blocks[:3]]
+        return {
+            "diagrams": [
+                {
+                    "title": "[Mock] Plan du résumé",
+                    "caption": "[Mock] Assemblé à partir des titres, sans IA.",
+                    "mermaid": "\n".join(lines),
+                    "source_blocks": used[:2],
+                }
+            ],
+            "mindmap": {
+                "title": f"[Mock] {title}",
+                "markdown": "\n".join(markdown),
+                "source_blocks": used,
+            },
+        }
 
     @staticmethod
     def _summary(prompt: str) -> dict:

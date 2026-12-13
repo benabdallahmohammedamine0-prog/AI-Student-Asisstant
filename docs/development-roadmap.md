@@ -122,6 +122,33 @@ Reprise du §12 du cahier des charges, avec l'état réel du dépôt.
   uniquement, avec consentement.
 - BGE-M3 sur CPU : 4,3 Go sur disque, ≈ 1,3 à 1,8 Go de mémoire par processus (API et worker), chargement ≈ 60 s.
 
-## Prochaine étape : phase 5
+## Test réel avec Gemini (13/12/2026)
 
-Schémas Mermaid validés côté serveur et mind maps (markmap, React Flow).
+- Jeu d'évaluation, `gemini-3.8-flash` : 7 cas sur 8 réussissent tous les contrôles
+  (couverture des notions 100 %, 0 citation rejetée, 0 bloc reclassé, y compris
+  français → arabe et anglais → français). Le 8ᵉ a échoué sur `ai_unavailable` :
+  Google surchargé trois fois de suite, pas un problème de qualité.
+- Corrigé grâce à ce test : le SDK réessayait seul (jusqu'à 20 min par appel) ; une
+  connexion coupée n'était pas réessayée ; un 429 de quota **journalier** est maintenant
+  un échec immédiat et clair (`ai_provider_quota`) au lieu de trois essais inutiles ;
+  les tests ne lisent plus le `.env` du développeur ; une génération laissée « en
+  attente » par un worker arrêté est reprise au démarrage (`ai.backlog`).
+- Quota gratuit observé : 20 requêtes par jour et par modèle.
+
+## Phase 5 — livrée (13/12/2026)
+
+- Schémas Mermaid et carte mentale générés **à partir du résumé validé** (un appel IA),
+  chaque élément rattaché aux blocs du résumé, donc aux pages du PDF.
+- Contrôles avant tout affichage ([ADR 0012](decisions/0012-visuals-mermaid-chromium-markmap.md)) :
+  types de schéma autorisés, directives `%%{init}`, front matter, `click`, liens et HTML
+  refusés ; compilation dans Chromium (Playwright, hors ligne) avec la même version de
+  Mermaid que le web ; 2 réparations au plus, sinon le schéma n'est jamais montré.
+- Carte mentale : Markdown → arbre vérifié par le serveur (profondeur, taille, texte),
+  affichée avec markmap-view, modifiable avec React Flow ; « Revenir à la version générée ».
+- Cache partagé et quota comme le résumé ; les réparations ne comptent pas dans le quota.
+- Page « Schémas et cartes mentales » ; menus Schémas et Cartes mentales actifs.
+- Tests : 150 rapides + vrai Chromium en test lent. Vérifié de bout en bout avec Gemini.
+
+## Prochaine étape : phase 6
+
+Export PDF du résumé (Playwright, polices arabes, RTL, schémas en SVG).

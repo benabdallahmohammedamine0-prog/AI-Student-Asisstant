@@ -5,8 +5,18 @@ PostgreSQL database (`<name>_test`) built with the real Alembic migrations, so t
 migrations themselves are tested too. They are skipped if PostgreSQL is not running.
 """
 
+import os
 from collections.abc import Iterator
 from pathlib import Path
+
+# Tests never depend on the developer's backend/.env (a real AI key, consent mode, BGE-M3):
+# environment variables win over the .env file in pydantic-settings.
+os.environ.update(
+    AI_PROVIDER="mock",
+    EMBEDDING_PROVIDER="mock",
+    AI_PROVIDER_MAY_USE_DATA="false",
+    AI_DAILY_GENERATIONS_PER_USER="10",
+)
 
 import psycopg
 import pytest
@@ -24,6 +34,7 @@ from app.api.deps import (
     _enqueue_embedding,
     _enqueue_extraction,
     _enqueue_summary,
+    _enqueue_visuals,
     _storage,
 )
 from app.core.config import get_settings
@@ -105,13 +116,15 @@ def enqueued() -> list:
 @pytest.fixture
 def queued() -> dict[str, list]:
     """Summary and embedding tasks the API asked for (nothing really runs)."""
-    return {"summary": [], "embed": []}
+    return {"summary": [], "embed": [], "visuals": []}
 
 
 @pytest.fixture
 def settings():
     """A private copy of the settings; tests may change it (e.g. consent, quota)."""
-    return get_settings().model_copy(update={"ai_provider": "mock", "embedding_provider": "mock"})
+    return get_settings().model_copy(
+        update={"ai_provider": "mock", "embedding_provider": "mock", "gemini_api_key": None}
+    )
 
 
 @pytest.fixture
@@ -138,6 +151,7 @@ def auth_client(
     app.dependency_overrides[_enqueue_extraction] = lambda: enqueued.append
     app.dependency_overrides[_enqueue_summary] = lambda: queued["summary"].append
     app.dependency_overrides[_enqueue_embedding] = lambda: queued["embed"].append
+    app.dependency_overrides[_enqueue_visuals] = lambda: queued["visuals"].append
     app.dependency_overrides[_embedding_provider] = lambda: MockEmbeddingProvider(1024)
     app.dependency_overrides[get_settings] = lambda: settings
     return TestClient(app)

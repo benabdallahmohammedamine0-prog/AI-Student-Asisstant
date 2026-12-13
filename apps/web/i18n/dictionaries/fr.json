@@ -319,8 +319,10 @@
       "summary_not_ready": "Le résumé n'est pas encore prêt.",
       "not_found": "Introuvable.",
       "network": "Connexion impossible. Vérifie ta connexion et réessaie.",
-      "unknown": "Une erreur est survenue. Réessaie."
-    }
+      "unknown": "Une erreur est survenue. Réessaie.",
+      "ai_provider_quota": "Le service d'IA a atteint sa limite gratuite du jour. Réessaie demain."
+    },
+    "checkingAi": "Vérification du service d'IA…"
   },
   "search": {
     "title": "Chercher dans ce cours",
@@ -331,5 +333,38 @@
     "results": "Passages les plus proches",
     "goToPage": "Aller à la page {n}",
     "searching": "Recherche des passages proches…"
+  },
+  "visuals": {
+    "title": "Schémas et carte mentale",
+    "intro": "Un schéma montre les liens que le texte seul cache ; la carte mentale range les idées du résumé. Chaque schéma est vérifié avant d'être affiché.",
+    "generate": "Créer les schémas et la carte mentale",
+    "generating": "L'IA dessine les schémas, puis le serveur les vérifie un par un…",
+    "consentBody": "Le résumé (pas le PDF entier) est envoyé à Google Gemini pour créer les schémas. Sur l'offre gratuite, Google peut utiliser ce texte pour améliorer ses produits.",
+    "diagramN": "Schéma {n}",
+    "renderFailed": "Ce schéma ne peut pas s'afficher dans ce navigateur.",
+    "hidden": "{n} schéma(s) n'ont pas passé la vérification et ne sont pas affichés.",
+    "nothing": "Aucun schéma utile n'a pu être tiré de ce résumé.",
+    "basedOn": "D'après les pages",
+    "mindmap": "Carte mentale",
+    "edit": "Modifier",
+    "reset": "Revenir à la version générée",
+    "saved": "Carte enregistrée.",
+    "invalidTree": "Cette carte ne peut pas être enregistrée : chaque idée doit avoir un texte (100 idées et 5 niveaux au plus).",
+    "listTitle": "Schémas et cartes mentales",
+    "listIntro": "Tous les schémas et cartes mentales vérifiés de tes résumés.",
+    "emptyTitle": "Pas encore de schéma",
+    "emptyBody": "Ouvre un résumé et choisis « Créer les schémas et la carte mentale ».",
+    "emptyAction": "Voir mes résumés",
+    "diagram": "Schéma",
+    "editor": {
+      "editHint": "Clique sur une idée pour la sélectionner, puis modifie son texte ou ajoute une idée en dessous.",
+      "nodeText": "Texte de l'idée sélectionnée",
+      "addChild": "Ajouter une idée dessous",
+      "removeNode": "Supprimer cette idée",
+      "save": "Enregistrer la carte",
+      "cancel": "Annuler",
+      "saving": "Enregistrement…",
+      "limits": "100 idées et 5 niveaux au plus."
+    }
   }
 }

@@ -23,6 +23,7 @@ dependencies = [
     "python-bidi>=0.6.12",
     "google-genai>=3.9.0",
     "sentence-transformers>=5",
+    "playwright>=1.66,<2",
 ]
 
 [dependency-groups]
@@ -43,6 +44,10 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# Fixtures imported from another test module are re-declared as test parameters.
+"tests/test_visuals.py" = ["F811"]
 
 [tool.ruff.lint.isort]
 # The local alembic/ migrations folder must not make the alembic package look first-party.

@@ -22,8 +22,8 @@ Android et iOS (Expo).
 | F-07 | Paramètres : langue, longueur, niveau de simplification, mode | 4 ✔ (sans « mode ») |
 | F-08 | Blocs avec origine `document` / `ai_supplement` et citations `{page, chunk_id, bbox}` | 4 ✔ |
 | F-09 | Citations cliquables : PDF ouvert à la bonne page, passage surligné (Web) | 4 ✔ |
-| F-10 | Schémas Mermaid validés côté serveur, régénérés s'ils ne compilent pas | 5 |
-| F-11 | Mind maps : génération markmap, édition React Flow | 5 |
+| F-10 | Schémas Mermaid validés côté serveur, régénérés s'ils ne compilent pas | 5 ✔ |
+| F-11 | Mind maps : génération markmap, édition React Flow | 5 ✔ |
 | F-12 | Export PDF (Playwright), RTL et polices arabes inclus | 6 |
 | F-13 | Historique des cours et résumés | 3–4 |
 | F-14 | Signalement d'une erreur sur un bloc (`content_reports`) | 4 ✔ |

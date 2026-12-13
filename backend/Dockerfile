@@ -12,6 +12,11 @@ WORKDIR /app
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
+# Chromium for the render jobs (Mermaid compilation now, PDF export in Phase 6),
+# installed where every user of the image can read it.
+ENV PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright
+RUN playwright install --with-deps chromium
+
 COPY . .
 
 RUN useradd --create-home appuser && mkdir -p /data/storage && chown appuser /data/storage

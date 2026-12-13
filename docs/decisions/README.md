@@ -16,3 +16,4 @@ n'est jamais modifiée : on en écrit une nouvelle qui la remplace.
 | [0009](0009-ai-provider-gemini-test-mode.md) | Gemini pour les tests, avec consentement explicite | Acceptée |
 | [0010](0010-embeddings-bge-m3-local.md) | Embeddings BGE-M3 en local (1024 dimensions) | Acceptée |
 | [0011](0011-shared-generation-cache.md) | Cache des générations partagé entre utilisateurs | Acceptée |
+| [0012](0012-visuals-mermaid-chromium-markmap.md) | Schémas compilés dans Chromium, cartes mentales en arbre vérifié | Acceptée |

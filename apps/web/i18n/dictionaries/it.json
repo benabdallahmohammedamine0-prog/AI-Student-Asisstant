@@ -319,8 +319,10 @@
       "summary_not_ready": "Il riassunto non è ancora pronto.",
       "not_found": "Non trovato.",
       "network": "Connessione impossibile. Controlla la connessione e riprova.",
-      "unknown": "Si è verificato un errore. Riprova."
-    }
+      "unknown": "Si è verificato un errore. Riprova.",
+      "ai_provider_quota": "Il servizio di IA ha raggiunto il limite gratuito di oggi. Riprova domani."
+    },
+    "checkingAi": "Verifica del servizio di IA…"
   },
   "search": {
     "title": "Cerca in questo corso",
@@ -331,5 +333,38 @@
     "results": "Passaggi più vicini",
     "goToPage": "Vai a pagina {n}",
     "searching": "Ricerca dei passaggi vicini…"
+  },
+  "visuals": {
+    "title": "Schemi e mappa mentale",
+    "intro": "Uno schema mostra i legami che il solo testo nasconde; la mappa mentale ordina le idee del riassunto. Ogni schema viene verificato prima di essere mostrato.",
+    "generate": "Crea schemi e mappa mentale",
+    "generating": "L'IA disegna gli schemi, poi il server li verifica uno per uno…",
+    "consentBody": "Il riassunto (non l'intero PDF) viene inviato a Google Gemini. Nel piano gratuito, Google può usare questo testo per migliorare i suoi prodotti.",
+    "diagramN": "Schema {n}",
+    "renderFailed": "Questo schema non può essere mostrato in questo browser.",
+    "hidden": "{n} schema/i non hanno superato la verifica e non sono mostrati.",
+    "nothing": "Non è stato possibile ricavare uno schema utile da questo riassunto.",
+    "basedOn": "In base alle pagine",
+    "mindmap": "Mappa mentale",
+    "edit": "Modifica",
+    "reset": "Torna alla versione generata",
+    "saved": "Mappa salvata.",
+    "invalidTree": "Questa mappa non può essere salvata: ogni idea deve avere un testo (al massimo 100 idee e 5 livelli).",
+    "listTitle": "Schemi e mappe mentali",
+    "listIntro": "Tutti gli schemi e le mappe mentali verificati dei tuoi riassunti.",
+    "emptyTitle": "Ancora nessuno schema",
+    "emptyBody": "Apri un riassunto e scegli «Crea schemi e mappa mentale».",
+    "emptyAction": "Vedi i miei riassunti",
+    "diagram": "Schema",
+    "editor": {
+      "editHint": "Clicca su un'idea per selezionarla, poi modificane il testo o aggiungi un'idea sotto.",
+      "nodeText": "Testo dell'idea selezionata",
+      "addChild": "Aggiungi un'idea sotto",
+      "removeNode": "Elimina questa idea",
+      "save": "Salva la mappa",
+      "cancel": "Annulla",
+      "saving": "Salvataggio…",
+      "limits": "Al massimo 100 idee e 5 livelli."
+    }
   }
 }

@@ -319,8 +319,10 @@
       "summary_not_ready": "Die Zusammenfassung ist noch nicht fertig.",
       "not_found": "Nicht gefunden.",
       "network": "Keine Verbindung. Prüfe deine Verbindung und versuche es erneut.",
-      "unknown": "Ein Fehler ist aufgetreten. Versuche es erneut."
-    }
+      "unknown": "Ein Fehler ist aufgetreten. Versuche es erneut.",
+      "ai_provider_quota": "Der KI-Dienst hat sein kostenloses Tageslimit erreicht. Versuche es morgen erneut."
+    },
+    "checkingAi": "KI-Dienst wird geprüft…"
   },
   "search": {
     "title": "In diesem Kurs suchen",
@@ -331,5 +333,38 @@
     "results": "Passendste Abschnitte",
     "goToPage": "Zu Seite {n}",
     "searching": "Suche nach passenden Abschnitten…"
+  },
+  "visuals": {
+    "title": "Diagramme und Mindmap",
+    "intro": "Ein Diagramm zeigt Zusammenhänge, die der Text allein verbirgt; die Mindmap ordnet die Ideen der Zusammenfassung. Jedes Diagramm wird vor der Anzeige geprüft.",
+    "generate": "Diagramme und Mindmap erstellen",
+    "generating": "Die KI zeichnet die Diagramme, dann prüft der Server sie einzeln…",
+    "consentBody": "Die Zusammenfassung (nicht das ganze PDF) wird an Google Gemini gesendet. Im kostenlosen Tarif darf Google diesen Text zur Verbesserung seiner Produkte nutzen.",
+    "diagramN": "Diagramm {n}",
+    "renderFailed": "Dieses Diagramm kann in diesem Browser nicht angezeigt werden.",
+    "hidden": "{n} Diagramm(e) haben die Prüfung nicht bestanden und werden nicht angezeigt.",
+    "nothing": "Aus dieser Zusammenfassung ließ sich kein sinnvolles Diagramm erstellen.",
+    "basedOn": "Nach den Seiten",
+    "mindmap": "Mindmap",
+    "edit": "Bearbeiten",
+    "reset": "Zur erzeugten Version zurück",
+    "saved": "Mindmap gespeichert.",
+    "invalidTree": "Diese Mindmap kann nicht gespeichert werden: Jede Idee braucht einen Text (höchstens 100 Ideen und 5 Ebenen).",
+    "listTitle": "Diagramme und Mindmaps",
+    "listIntro": "Alle geprüften Diagramme und Mindmaps deiner Zusammenfassungen.",
+    "emptyTitle": "Noch kein Diagramm",
+    "emptyBody": "Öffne eine Zusammenfassung und wähle „Diagramme und Mindmap erstellen“.",
+    "emptyAction": "Meine Zusammenfassungen",
+    "diagram": "Diagramm",
+    "editor": {
+      "editHint": "Klicke auf eine Idee, um sie auszuwählen, und ändere dann ihren Text oder füge darunter eine Idee hinzu.",
+      "nodeText": "Text der ausgewählten Idee",
+      "addChild": "Idee darunter hinzufügen",
+      "removeNode": "Diese Idee löschen",
+      "save": "Mindmap speichern",
+      "cancel": "Abbrechen",
+      "saving": "Wird gespeichert…",
+      "limits": "Höchstens 100 Ideen und 5 Ebenen."
+    }
   }
 }

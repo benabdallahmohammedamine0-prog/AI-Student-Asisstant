@@ -12,7 +12,7 @@ PostgreSQL 17 + pgvector (image `pgvector/pgvector:pg17`). Schéma géré par Al
   PostgreSQL : ajouter une valeur ne demande qu'une migration simple).
 - `JSONB` pour les blocs de résumé, citations et zones (bbox).
 
-## Tables (18, colonnes ajoutées en phases 3 et 4)
+## Tables (18, colonnes ajoutées en phases 3, 4 et 5)
 
 | Domaine | Tables |
 |---|---|
@@ -64,6 +64,12 @@ summaries 1─N content_reports       users 1─N content_reports
   réutiliser les données, [ADR 0009](decisions/0009-ai-provider-gemini-test-mode.md)).
   `content` garde la sortie validée ; une modification d'élève marque le bloc `edited` et
   `is_edited`, sans toucher `ai_generation_cache`.
+- **Schémas et cartes mentales (migration `0005`).** `summaries.visuals_status`,
+  `visuals_error_code`, `visuals_cache_key`, `visuals_data_use_accepted_at`,
+  `visuals_started_at`, `visuals_finished_at`. `visual_content` gagne `position`,
+  `caption`, `attempts` (compilations essayées) et `edited_source` (arbre modifié par
+  l'élève ; `source` garde la version générée). `is_valid = false` : gardé pour le
+  diagnostic, jamais renvoyé au web.
 - **Cache partagé.** `ai_generation_cache.cache_key` est unique ; la sortie y est copiée
   vers chaque résumé qui la demande ([ADR 0011](decisions/0011-shared-generation-cache.md)).
 

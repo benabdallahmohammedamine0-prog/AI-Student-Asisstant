@@ -197,6 +197,11 @@ export function SummaryLauncher({
               <Sparkles aria-hidden="true" />
               {busy ? t.sending : t.generate}
             </Button>
+            {!status && (
+              <p aria-live="polite" className="text-xs text-muted-foreground">
+                {t.checkingAi}
+              </p>
+            )}
             {status && (
               <p
                 className={cn(

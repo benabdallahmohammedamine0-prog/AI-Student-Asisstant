@@ -94,3 +94,41 @@ def test_no_key_means_not_configured_never_a_fake_success():
     with pytest.raises(AINotConfigured):
         get_ai_provider(settings)
     assert ai_is_configured(Settings(ai_provider="gemini", gemini_api_key="k")) is True
+
+
+def test_dropped_connection_is_retryable():
+    import httpx2
+
+    provider, _ = provider_answering(
+        httpx2.RemoteProtocolError("Server disconnected without sending a response.")
+    )
+    with pytest.raises(AIProviderError) as exc:
+        provider.generate(REQUEST)
+    assert (exc.value.code, exc.value.retryable) == ("ai_unavailable", True)
+
+
+def test_sdk_does_not_retry_on_its_own():
+    provider = GeminiProvider(api_key="test-key-not-real", model="gemini-test")
+    assert provider._client._api_client._http_options.retry_options.attempts == 1
+
+
+def _quota_error(delay: str) -> errors.APIError:
+    body = {
+        "error": {
+            "code": 429,
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [{"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": delay}],
+        }
+    }
+    return errors.APIError(429, body)
+
+
+def test_daily_quota_fails_at_once_but_a_burst_is_retried():
+    provider, _ = provider_answering(_quota_error("66781s"))
+    with pytest.raises(AIProviderError) as exc:
+        provider.generate(REQUEST)
+    assert (exc.value.code, exc.value.retryable) == ("ai_provider_quota", False)
+    provider, _ = provider_answering(_quota_error("12s"))
+    with pytest.raises(AIProviderError) as exc:
+        provider.generate(REQUEST)
+    assert (exc.value.code, exc.value.retryable) == ("ai_rate_limited", True)

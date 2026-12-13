@@ -319,8 +319,10 @@
       "summary_not_ready": "El resumen aún no está listo.",
       "not_found": "No encontrado.",
       "network": "No se puede conectar. Revisa tu conexión e inténtalo de nuevo.",
-      "unknown": "Se produjo un error. Inténtalo de nuevo."
-    }
+      "unknown": "Se produjo un error. Inténtalo de nuevo.",
+      "ai_provider_quota": "El servicio de IA ha alcanzado su límite gratuito de hoy. Vuelve a intentarlo mañana."
+    },
+    "checkingAi": "Comprobando el servicio de IA…"
   },
   "search": {
     "title": "Buscar en este curso",
@@ -331,5 +333,38 @@
     "results": "Pasajes más cercanos",
     "goToPage": "Ir a la página {n}",
     "searching": "Buscando pasajes cercanos…"
+  },
+  "visuals": {
+    "title": "Esquemas y mapa mental",
+    "intro": "Un esquema muestra los vínculos que el texto solo oculta; el mapa mental ordena las ideas del resumen. Cada esquema se verifica antes de mostrarse.",
+    "generate": "Crear esquemas y mapa mental",
+    "generating": "La IA dibuja los esquemas y luego el servidor los verifica uno a uno…",
+    "consentBody": "El resumen (no el PDF completo) se envía a Google Gemini. En el plan gratuito, Google puede usar este texto para mejorar sus productos.",
+    "diagramN": "Esquema {n}",
+    "renderFailed": "Este esquema no se puede mostrar en este navegador.",
+    "hidden": "{n} esquema(s) no superaron la verificación y no se muestran.",
+    "nothing": "No se pudo sacar un esquema útil de este resumen.",
+    "basedOn": "Según las páginas",
+    "mindmap": "Mapa mental",
+    "edit": "Editar",
+    "reset": "Volver a la versión generada",
+    "saved": "Mapa guardado.",
+    "invalidTree": "Este mapa no se puede guardar: cada idea necesita un texto (100 ideas y 5 niveles como máximo).",
+    "listTitle": "Esquemas y mapas mentales",
+    "listIntro": "Todos los esquemas y mapas mentales verificados de tus resúmenes.",
+    "emptyTitle": "Aún no hay esquemas",
+    "emptyBody": "Abre un resumen y elige «Crear esquemas y mapa mental».",
+    "emptyAction": "Ver mis resúmenes",
+    "diagram": "Esquema",
+    "editor": {
+      "editHint": "Haz clic en una idea para seleccionarla y luego edita su texto o añade una idea debajo.",
+      "nodeText": "Texto de la idea seleccionada",
+      "addChild": "Añadir una idea debajo",
+      "removeNode": "Eliminar esta idea",
+      "save": "Guardar el mapa",
+      "cancel": "Cancelar",
+      "saving": "Guardando…",
+      "limits": "100 ideas y 5 niveles como máximo."
+    }
   }
 }

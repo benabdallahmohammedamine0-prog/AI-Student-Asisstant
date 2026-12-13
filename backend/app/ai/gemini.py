@@ -11,16 +11,34 @@ from google.genai import errors, types
 from app.ai.base import AIProvider, AIProviderError, GenerationRequest, GenerationResult
 
 RETRYABLE_STATUS = {408, 429, 500, 502, 503, 504}
+LONG_WAIT_SECONDS = 600  # beyond this, a 429 is a daily quota, not a burst
+
+
+def _retry_delay_seconds(exc: Exception) -> float:
+    """Google's RetryInfo ("retryDelay": "66781s") from a 429 body; 0 when absent."""
+    import json
+    import re
+
+    body = json.dumps(getattr(exc, "details", None) or getattr(exc, "response_json", None) or {})
+    match = re.search(r'"retryDelay":\s*"(\d+(?:\.\d+)?)s"', body)
+    return float(match.group(1)) if match else 0.0
 
 
 def _is_network_error(exc: Exception) -> bool:
-    """The SDK talks through httpx or its fork httpx2, whose classes are unrelated."""
+    """Timeouts, refused or dropped connections. The SDK talks through httpx or its fork
+    httpx2 (and httpcore underneath), whose classes are unrelated: match by name."""
     if isinstance(exc, (TimeoutError, ConnectionError)):
         return True
-    root = type(exc).__module__.split(".")[0]
-    return root in {"httpx", "httpx2"} and any(
-        part in type(exc).__name__ for part in ("Timeout", "Connect", "Network", "Transport")
-    )
+    for cls in type(exc).__mro__:
+        root = cls.__module__.split(".")[0]
+        if root in {"httpx", "httpx2", "httpcore", "httpcore2"} and cls.__name__ in {
+            "TransportError",
+            "TimeoutException",
+            "NetworkError",
+            "ProtocolError",
+        }:
+            return True
+    return False
 
 
 class GeminiProvider(AIProvider):
@@ -30,7 +48,12 @@ class GeminiProvider(AIProvider):
         self.model = model
         self._client = genai.Client(
             api_key=api_key,
-            http_options=types.HttpOptions(timeout=timeout_seconds * 1000),
+            # One retry policy only: the Celery task's (3 tries, visible to the student).
+            # The SDK would otherwise retry 5 times on its own, up to 20 min per call.
+            http_options=types.HttpOptions(
+                timeout=timeout_seconds * 1000,
+                retry_options=types.HttpRetryOptions(attempts=1),
+            ),
         )
 
     def generate(self, request: GenerationRequest) -> GenerationResult:
@@ -48,6 +71,11 @@ class GeminiProvider(AIProvider):
             )
         except errors.APIError as exc:
             status = getattr(exc, "code", None) or 0
+            if status == 429 and _retry_delay_seconds(exc) > LONG_WAIT_SECONDS:
+                # The daily quota: trying again in 30 s cannot work, say so at once.
+                raise AIProviderError(
+                    "ai_provider_quota", retryable=False, detail="HTTP 429 (daily quota)"
+                ) from exc
             code = "ai_rate_limited" if status == 429 else "ai_unavailable"
             raise AIProviderError(
                 code, retryable=status in RETRYABLE_STATUS, detail=f"HTTP {status}"

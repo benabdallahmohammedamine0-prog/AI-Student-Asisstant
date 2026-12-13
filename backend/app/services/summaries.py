@@ -76,17 +76,22 @@ def generations_used_today(db: Session, user_id: uuid.UUID) -> int:
             AIUsageLog.user_id == user_id,
             AIUsageLog.cache_hit.is_(False),
             AIUsageLog.created_at >= _start_of_day(),
+            # Repairing a diagram that does not compile is our problem, not the student's.
+            AIUsageLog.task != "visuals_repair",
         )
     )
+    running = [SummaryStatus.PENDING, SummaryStatus.RUNNING]
     in_flight = db.scalar(
         select(func.count())
         .select_from(Summary)
-        .where(
-            Summary.user_id == user_id,
-            Summary.status.in_([SummaryStatus.PENDING, SummaryStatus.RUNNING]),
-        )
+        .where(Summary.user_id == user_id, Summary.status.in_(running))
     )
-    return int(logged or 0) + int(in_flight or 0)
+    visuals_in_flight = db.scalar(
+        select(func.count())
+        .select_from(Summary)
+        .where(Summary.user_id == user_id, Summary.visuals_status.in_(running))
+    )
+    return int(logged or 0) + int(in_flight or 0) + int(visuals_in_flight or 0)
 
 
 def ai_status(db: Session, user: User, settings: Settings) -> dict:
@@ -133,6 +138,7 @@ def _log_usage(
     latency_ms: int = 0,
     cache_hit: bool,
     settings: Settings,
+    task: str = spec.TASK,
 ) -> None:
     cost = (
         Decimal(str(settings.ai_input_usd_per_mtok)) * input_tokens
@@ -141,7 +147,7 @@ def _log_usage(
     db.add(
         AIUsageLog(
             user_id=user_id,
-            task=spec.TASK,
+            task=task,
             provider=provider,
             model=model,
             input_tokens=input_tokens,
