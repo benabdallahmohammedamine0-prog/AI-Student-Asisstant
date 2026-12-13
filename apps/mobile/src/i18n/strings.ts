@@ -2,6 +2,8 @@
 import type { Lang } from "@/lib/types";
 
 const fr = {
+  privacy: "Politique de confidentialité",
+  terms: "Conditions d'utilisation",
   appName: "AI Study Assistant",
   loading: "Chargement…",
   retry: "Réessayer",
@@ -90,6 +92,8 @@ const fr = {
 export type Strings = typeof fr;
 
 const en: Strings = {
+  privacy: "Privacy policy",
+  terms: "Terms of use",
   appName: "AI Study Assistant",
   loading: "Loading…",
   retry: "Try again",
@@ -176,6 +180,8 @@ const en: Strings = {
 };
 
 const ar: Strings = {
+  privacy: "سياسة الخصوصية",
+  terms: "شروط الاستخدام",
   appName: "AI Study Assistant",
   loading: "جارٍ التحميل…",
   retry: "إعادة المحاولة",
@@ -263,6 +269,8 @@ const ar: Strings = {
 
 const es: Strings = {
   ...en,
+  privacy: "Política de privacidad",
+  terms: "Condiciones de uso",
   loading: "Cargando…",
   retry: "Reintentar",
   signIn: "Iniciar sesión",
@@ -346,6 +354,8 @@ const es: Strings = {
 
 const de: Strings = {
   ...en,
+  privacy: "Datenschutzerklärung",
+  terms: "Nutzungsbedingungen",
   loading: "Wird geladen…",
   retry: "Erneut versuchen",
   signIn: "Anmelden",
@@ -430,6 +440,8 @@ const de: Strings = {
 
 const it: Strings = {
   ...en,
+  privacy: "Informativa sulla privacy",
+  terms: "Condizioni d'uso",
   loading: "Caricamento…",
   retry: "Riprova",
   signIn: "Accedi",

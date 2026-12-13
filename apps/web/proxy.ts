@@ -9,6 +9,7 @@ const PUBLIC_SECTIONS = new Set([
   "forgot-password",
   "reset-password",
   "preview",
+  "legal",
 ]);
 
 /**

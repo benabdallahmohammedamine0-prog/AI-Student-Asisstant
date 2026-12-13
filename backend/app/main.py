@@ -11,9 +11,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from app import __version__
 from app.api.router import api_router
 from app.core.body_limit import BodySizeLimitMiddleware
-from app.core.config import get_settings
+from app.core.config import check_production, get_settings
 from app.core.csrf import OriginCheckMiddleware
 from app.core.logging import configure_logging
+from app.core.security_headers import SecurityHeadersMiddleware
 
 
 def _warm_up_embeddings() -> None:
@@ -37,8 +38,18 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging(settings.log_level)
+    check_production(settings)
 
-    app = FastAPI(title=settings.app_name, version=__version__, lifespan=lifespan)
+    production = settings.environment == "production"
+    app = FastAPI(
+        title=settings.app_name,
+        version=__version__,
+        lifespan=lifespan,
+        # The API description stays private in production (less to map for an attacker).
+        docs_url=None if production else "/docs",
+        redoc_url=None if production else "/redoc",
+        openapi_url=None if production else "/openapi.json",
+    )
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
@@ -51,6 +62,8 @@ def create_app() -> FastAPI:
     app.add_middleware(
         BodySizeLimitMiddleware, max_bytes=(settings.max_upload_mb + 1) * 1024 * 1024
     )
+    # Outermost: also covers the CORS preflight answers and the refusals above.
+    app.add_middleware(SecurityHeadersMiddleware, hsts=production)
     app.include_router(api_router, prefix=settings.api_prefix)
     return app
 

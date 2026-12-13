@@ -7,6 +7,7 @@ import { Logo } from "@/components/brand/logo";
 import { OriginBadge } from "@/components/learning/origin-badge";
 import { LanguageSelector } from "@/components/layout/language-selector";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { LegalLinks } from "@/components/legal/legal-page";
 
 /**
  * Two-panel frame for sign-in pages. The ink panel repeats the product promise
@@ -68,6 +69,7 @@ export function AuthShell({
         <main className="flex flex-1 items-center justify-center px-4 py-10 sm:px-8">
           <div className="w-full max-w-sm">{children}</div>
         </main>
+        <LegalLinks locale={locale} className="px-4 pb-6 text-center text-xs text-muted-foreground sm:px-8" />
       </div>
     </div>
   );

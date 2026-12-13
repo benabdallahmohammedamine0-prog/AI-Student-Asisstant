@@ -105,6 +105,18 @@ export default function SignInScreen() {
           />
         )}
       </View>
+      <View style={{ flexDirection: "row", justifyContent: "center", flexWrap: "wrap" }}>
+        <Button
+          variant="ghost"
+          label={t.privacy}
+          onPress={() => void WebBrowser.openBrowserAsync(`${WEB_URL}/${lang}/legal/privacy`)}
+        />
+        <Button
+          variant="ghost"
+          label={t.terms}
+          onPress={() => void WebBrowser.openBrowserAsync(`${WEB_URL}/${lang}/legal/terms`)}
+        />
+      </View>
     </Screen>
   );
 }

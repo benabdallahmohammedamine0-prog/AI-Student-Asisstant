@@ -1,0 +1,11 @@
+# Build context of apps/web/Dockerfile (repository root). Keep secrets and heavy folders out.
+**/node_modules
+**/.next
+**/.env
+**/.env.*
+!**/.env.example
+.git
+backend
+apps/mobile
+docs
+deploy

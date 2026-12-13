@@ -1,0 +1,16 @@
+# HTTPS in front of everything (certificates from Let's Encrypt, renewed automatically).
+{$DOMAIN} {
+	encode zstd gzip
+
+	# The API directly: browser calls (same origin, first-party cookie) and the mobile app.
+	handle /api/* {
+		reverse_proxy api:8000
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+
+	request_body {
+		max_size 52MB
+	}
+}

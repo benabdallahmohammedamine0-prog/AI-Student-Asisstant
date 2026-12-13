@@ -15,7 +15,7 @@ mentales, en six langues (français, arabe, anglais, allemand, italien, espagnol
 ```text
 apps/
   web/            Next.js 16 · Tailwind 4 · shadcn/ui — dashboard en 6 langues, RTL
-  mobile/         Expo 58 · Expo Router — squelette (hors workspaces npm)
+  mobile/         Expo 58 · Expo Router — app iOS/Android (hors workspaces npm)
 packages/
   shared/         Types et constantes partagés (langues, blocs, citations, couleurs)
 backend/
@@ -116,4 +116,6 @@ l'état de PostgreSQL (et de pgvector) et de Redis, et rapporte l'IA comme `mock
 - [Exigences](docs/requirements.md) · [Architecture](docs/architecture.md) ·
   [Base de données](docs/database.md) · [Roadmap](docs/development-roadmap.md)
 - [Décisions d'architecture](docs/decisions/)
-- Points ouverts à trancher : §16 du cahier des charges (n° 1, 4, 5 et 9)
+- [Déploiement](docs/deployment.md) · [Conformité légale](docs/legal.md)
+- Point ouvert restant du §16 : n° 5 (licence de MinerU), seulement si MinerU est un
+  jour utilisé — le projet utilise Docling.

@@ -10,9 +10,10 @@ Run the worker in Docker: Celery is not officially supported on Windows
 from celery import Celery
 from kombu import Exchange, Queue
 
-from app.core.config import get_settings
+from app.core.config import check_production, get_settings
 
 settings = get_settings()
+check_production(settings)
 
 celery_app = Celery(
     "ai_study_assistant",

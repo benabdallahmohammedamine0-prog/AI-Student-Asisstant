@@ -11,7 +11,7 @@ Reprise du §12 du cahier des charges, avec l'état réel du dépôt.
 | 5 | Schémas Mermaid validés, mind maps markmap + React Flow | **Terminée** |
 | 6 | Export PDF Playwright (RTL, polices arabes, SVG), outils de révision | **Terminée** |
 | 7 | Application mobile Expo | **Terminée** |
-| 8 | Tests, sécurité, conformité légale, S3 et email de production, déploiement | À faire — décisions §16 prises (ADR 0013) |
+| 8 | Tests, sécurité, conformité légale, S3 et email de production, déploiement | **Terminée** côté code — comptes R2/Brevo et relecture juridique à faire par l'exploitant |
 
 ## Phase 1 — ce qui est livré
 
@@ -186,6 +186,27 @@ Reprise du §12 du cahier des charges, avec l'état réel du dépôt.
 - Le choix de langue de l'app est gardé sur l'appareil (pas encore synchronisé avec le
   compte).
 
-## Prochaine étape : phase 8
+## Phase 8 — livrée (13/12/2026)
 
-Stockage Cloudflare R2, emails Brevo, durcissement sécurité, textes légaux, déploiement.
+- **Stockage Cloudflare R2** (`STORAGE_BACKEND=s3`, boto3) : bucket privé, clés
+  vérifiées avant tout appel, fichier absent traité comme sur disque ; testé sans réseau
+  avec le `Stubber` de botocore. Pas de repli silencieux vers le disque si un réglage
+  manque.
+- **Emails Brevo** : SMTP avec STARTTLS (ou TLS implicite sur 465) et **certificat
+  vérifié** — avant, `starttls()` sans contexte acceptait n'importe quel certificat.
+- **Garde-fou production** : avec `ENVIRONMENT=production`, l'API et le worker refusent
+  de démarrer si un réglage est dangereux ou factice (liste dans
+  [deployment.md](deployment.md)).
+- **En-têtes de sécurité** sur l'API et le web ; documentation de l'API coupée en
+  production.
+- **Textes légaux** dans les 6 langues (confidentialité, conditions) reliés depuis
+  l'inscription, la connexion, les paramètres et le mobile ([legal.md](legal.md)).
+- **Déploiement** : `docker-compose.prod.yml` (Caddy HTTPS, seuls 80/443 exposés),
+  Dockerfile web, `.env.production.example`, guide [deployment.md](deployment.md).
+
+## Ce qui reste avant le lancement public (hors code)
+
+- Créer les comptes R2 et Brevo, mettre les clés dans `.env.production` sur le serveur.
+- Faire tourner la clé Gemini utilisée pendant les tests.
+- Relecture juridique, INPDP, question des mineurs ([legal.md](legal.md)).
+- Tester l'app mobile sur de vrais téléphones et la publier (EAS).

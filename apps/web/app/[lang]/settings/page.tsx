@@ -5,6 +5,7 @@ import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { requireUser } from "@/lib/auth";
 import { PageBody, SignedInShell } from "@/components/layout/signed-in-shell";
 import { DeleteAccount } from "@/components/settings/delete-account";
+import { LegalLinks } from "@/components/legal/legal-page";
 
 export async function generateMetadata(): Promise<Metadata> {
   const dict = await getDictionary();
@@ -30,6 +31,7 @@ export default async function SettingsPage() {
           </div>
           <DeleteAccount dict={dict} locale={locale} />
         </section>
+        <LegalLinks locale={locale} className="text-sm text-muted-foreground" />
       </PageBody>
     </SignedInShell>
   );

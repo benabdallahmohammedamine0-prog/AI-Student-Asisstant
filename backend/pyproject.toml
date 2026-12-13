@@ -24,6 +24,7 @@ dependencies = [
     "google-genai>=3.9.0",
     "sentence-transformers>=5",
     "playwright>=1.66,<2",
+    "boto3>=1.44.23",
 ]
 
 [dependency-groups]
