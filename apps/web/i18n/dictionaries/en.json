@@ -36,10 +36,9 @@
   "hero": {
     "greeting": "Hello {name}",
     "greetingNew": "Welcome to AI Study Assistant",
-    "subtitle": "Upload a PDF course and get a clear summary, diagrams and mind maps, with every idea linked to its page.",
+    "subtitle": "Upload a course PDF: its text is extracted page by page, with the position of every passage. Summaries, diagrams and mind maps will build on it.",
     "upload": "Upload a course",
-    "uploadSoon": "PDF upload arrives in development phase 3.",
-    "supported": "PDF up to 50 MB, text or scanned"
+    "supported": "PDF up to 50 MB and 300 pages, text or scanned"
   },
   "trace": {
     "title": "Pick up where you left off",
@@ -65,7 +64,7 @@
   },
   "empty": {
     "title": "No courses yet",
-    "body": "Upload your first PDF to set up your revision space. Your summary, diagrams and mind maps will appear here.",
+    "body": "Upload your first PDF to create your study space. The analysis reads the text, even scanned, in French as well as in Arabic.",
     "action": "Upload a course"
   },
   "tools": {
@@ -126,5 +125,100 @@
   "home": {
     "previewLink": "See a sample summary",
     "loading": "Loading your space…"
+  },
+  "library": {
+    "coursesTitle": "My courses",
+    "coursesSubtitle": "All your courses, newest first.",
+    "search": "Search a course",
+    "noMatch": "No course matches “{q}”.",
+    "recentTitle": "Recent courses",
+    "viewAll": "All my courses",
+    "pdfCount": "{n} PDF",
+    "pages": "{n} pages",
+    "addPdf": "Add a PDF",
+    "rename": "Edit",
+    "save": "Save",
+    "cancel": "Cancel",
+    "titleLabel": "Course title",
+    "subjectLabel": "Subject",
+    "subjectPlaceholder": "e.g. Networks, Biology",
+    "deleteCourse": "Delete course",
+    "deleteCourseConfirm": "Delete “{title}” and all its PDFs? This cannot be undone.",
+    "deleteDocument": "Delete",
+    "deleteDocumentConfirm": "Delete “{name}”? This cannot be undone.",
+    "openText": "Extracted text",
+    "openPdf": "Open PDF",
+    "retry": "Run the analysis again",
+    "importedOn": "Uploaded on {date}",
+    "courseNotFound": "This course does not exist or is not yours.",
+    "documentNotFound": "This document does not exist or is not yours.",
+    "emptyCourse": "This course has no PDF left.",
+    "status": {
+      "uploaded": "Uploaded",
+      "processing": "Analysing",
+      "ready": "Ready",
+      "failed": "Failed"
+    },
+    "stage": {
+      "queued": "Waiting",
+      "starting": "Starting",
+      "reading": "Reading the file",
+      "detecting_script": "Detecting the script",
+      "structuring": "Reading pages",
+      "chunking": "Splitting into passages",
+      "detecting_language": "Detecting the language",
+      "done": "Done",
+      "failed": "Failed",
+      "reused": "Already analysed"
+    },
+    "upload": {
+      "choose": "Upload a course",
+      "uploading": "Uploading… {percent} %",
+      "hint": "Drop a PDF here or click to choose"
+    },
+    "errors": {
+      "file_empty": "The file is empty.",
+      "not_a_pdf": "This file is not a PDF.",
+      "pdf_damaged": "This PDF is damaged and cannot be read.",
+      "pdf_encrypted": "This PDF is password-protected. Remove the protection and try again.",
+      "too_many_pages": "This PDF has more than 300 pages. Split it into several parts.",
+      "file_too_large": "This file is larger than 50 MB.",
+      "extraction_failed": "The analysis of this PDF failed. You can run it again.",
+      "too_many_attempts": "Too many uploads in a short time. Try again in a few minutes.",
+      "not_found": "Not found: it may have been deleted.",
+      "wrong_password": "Wrong password.",
+      "nothing_to_retry": "This document does not need to be run again.",
+      "validation": "Check the information you entered.",
+      "network": "The service is not responding. Check your connection and try again.",
+      "unknown": "Something unexpected went wrong."
+    }
+  },
+  "document": {
+    "title": "Extracted text",
+    "intro": "This is what the analysis read in your PDF, page by page. The AI summary comes next.",
+    "language": "Detected language: {lang}",
+    "languageUnknown": "Language not detected",
+    "ocr": "{n} pages read by character recognition (OCR)",
+    "unreadable": "Pages without usable text: {pages}",
+    "unreadableHelp": "These pages are blank, unreadable or contain only images. They will not be used for the summary.",
+    "page": "Page {n}",
+    "ocrBadge": "OCR",
+    "unreadableBadge": "No text",
+    "figure": "Image or diagram",
+    "processingTitle": "Analysing your PDF",
+    "processingBody": "You can leave this page, the analysis keeps going. Allow a few seconds per page.",
+    "failedTitle": "The analysis did not finish",
+    "morePages": "Next pages",
+    "noText": "No text was read on this page."
+  },
+  "settings": {
+    "title": "Settings",
+    "account": "Account",
+    "email": "Email",
+    "name": "First name or nickname",
+    "deleteTitle": "Delete my account",
+    "deleteBody": "Your account, courses and PDFs will be erased for good. This cannot be undone.",
+    "deletePassword": "Confirm with your password",
+    "deleteAction": "Delete my account for good"
   }
 }

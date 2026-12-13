@@ -1,5 +1,7 @@
 """Shared FastAPI dependencies."""
 
+import uuid
+from collections.abc import Callable
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request, status
@@ -11,7 +13,9 @@ from app.email.base import EmailProvider
 from app.email.providers import get_email_provider
 from app.models.user import User
 from app.services.auth import user_for_session
-from app.services.rate_limit import RateLimiter, get_rate_limiter
+from app.services.rate_limit import Limit, RateLimiter, RateLimitExceeded, get_rate_limiter
+from app.storage.base import StorageProvider
+from app.storage.factory import get_storage
 
 DbSession = Annotated[Session, Depends(get_db)]
 AppSettings = Annotated[Settings, Depends(get_settings)]
@@ -43,3 +47,36 @@ def get_current_user(db: DbSession, token: Annotated[str | None, Depends(session
 
 
 CurrentUserDep = Annotated[User, Depends(get_current_user)]
+
+
+def _storage() -> StorageProvider:
+    return get_storage()
+
+
+Storage = Annotated[StorageProvider, Depends(_storage)]
+
+
+def _enqueue_extraction() -> Callable[[uuid.UUID], None]:
+    def enqueue(stored_file_id: uuid.UUID) -> None:
+        # Imported here so the API does not load Celery's task module at startup.
+        from app.workers.tasks import extract_stored_file
+
+        extract_stored_file.delay(str(stored_file_id))
+
+    return enqueue
+
+
+EnqueueExtraction = Annotated[Callable[[uuid.UUID], None], Depends(_enqueue_extraction)]
+
+
+def enforce_limits(limiter: RateLimiter, checks: list[tuple[Limit, str]]) -> None:
+    """Count one hit on each limit; 429 with Retry-After as soon as one is exceeded."""
+    try:
+        for limit, key in checks:
+            limiter.hit(limit, key)
+    except RateLimitExceeded as exc:
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="too_many_attempts",
+            headers={"Retry-After": str(exc.retry_after)},
+        ) from exc

@@ -1,7 +1,7 @@
 # Base de données
 
 PostgreSQL 17 + pgvector (image `pgvector/pgvector:pg17`). Schéma géré par Alembic
-(`backend/alembic/versions/` : `0001` schéma initial, `0002` sessions).
+(`backend/alembic/versions/` : `0001` schéma initial, `0002` sessions, `0003` extraction).
 
 ## Conventions
 
@@ -12,7 +12,7 @@ PostgreSQL 17 + pgvector (image `pgvector/pgvector:pg17`). Schéma géré par Al
   PostgreSQL : ajouter une valeur ne demande qu'une migration simple).
 - `JSONB` pour les blocs de résumé, citations et zones (bbox).
 
-## Tables (18)
+## Tables (18, colonnes ajoutées en phase 3)
 
 | Domaine | Tables |
 |---|---|
@@ -35,6 +35,12 @@ summaries 1─N content_reports       users 1─N content_reports
 
 ## Règles importantes
 
+- **Extraction partagée (migration `0003`).** `stored_files` porte l'état de l'extraction
+  (`extraction_status`, `extraction_error`, `extractor_version`, `detected_language`) ;
+  `document_pages` porte la taille de la page et `blocks` (JSONB) : type, texte, niveau
+  de titre, lignes de tableau et zone `[gauche, haut, droite, bas]` en points PDF, origine
+  en haut à gauche. Quand plus aucun document ne pointe vers un fichier, le fichier, ses
+  pages et ses passages sont supprimés.
 - **Fichiers partagés par contenu.** `stored_files.sha256` est unique : deux
   utilisateurs qui importent le même PDF partagent le fichier physique, ses pages et ses
   extraits, mais chacun a sa propre ligne `documents`. Les tables partagées ne sont

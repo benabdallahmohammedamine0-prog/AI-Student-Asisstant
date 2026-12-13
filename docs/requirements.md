@@ -17,7 +17,7 @@ Android et iOS (Expo).
 | F-02 | Réinitialisation du mot de passe par email ; lien à usage unique | 2 |
 | F-03 | Dashboard : cours récents, import, accès rapide, état vide | 1 (visuel), 3 (données) |
 | F-04 | Import de PDF (type réel vérifié, 50 Mo max), stockage, déduplication SHA-256 | 3 |
-| F-05 | Extraction du texte (PyMuPDF), structure et positions (Docling), OCR de base | 3 |
+| F-05 | Extraction du texte (pypdfium2), structure et positions (Docling), OCR (RapidOCR) | 3 ✔ |
 | F-06 | Résumé structuré multilingue (fr, ar, en, de, it, es), langue indépendante du PDF | 4 |
 | F-07 | Paramètres : langue, longueur, niveau de simplification, mode | 4 |
 | F-08 | Blocs avec origine `document` / `ai_supplement` et citations `{page, chunk_id, bbox}` | 4 |

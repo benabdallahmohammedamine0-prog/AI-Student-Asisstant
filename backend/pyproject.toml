@@ -15,6 +15,12 @@ dependencies = [
     "pgvector>=0.3",
     "argon2-cffi>=23.1",
     "celery[redis]>=5.4",
+    "docling>=2.158.0",
+    "lingua-language-detector>=2.2.0",
+    "python-multipart>=0.0.34",
+    "pypdfium2>=5.15.2",
+    "onnxruntime>=1.32.0",
+    "python-bidi>=0.6.12",
 ]
 
 [dependency-groups]
@@ -26,7 +32,8 @@ dev = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-q"
+addopts = "-q -m 'not slow'"
+markers = ["slow: runs the real Docling models (minutes on CPU): `uv run pytest -m slow`"]
 
 [tool.ruff]
 line-length = 100

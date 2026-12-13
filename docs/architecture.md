@@ -88,16 +88,22 @@ page /fr  ──► proxy.ts : cookie présent ? sinon → /fr/login?next=/fr
   le cadre reste pré-rendu (Partial Prerender).
 - Détails et alternatives : [ADR 0007](decisions/0007-auth-server-sessions.md).
 
-## Flux cible d'un PDF (phases 3–4)
+## Flux d'un PDF (phase 3 livrée, phase 4 à venir)
 
-1. Upload → vérification du type réel et de la taille → SHA-256.
-2. Si l'empreinte existe déjà dans `stored_files` → réutilisation (pas de nouveau stockage).
-3. Tâche Celery `pdf` : PyMuPDF (couche texte, rendu) puis Docling (structure, positions)
-   → `document_pages`, `document_chunks` (bbox normalisées, origine en haut à gauche).
-4. Tâche Celery `ai` : clé de cache → si présente, réutilisation ; sinon appel
+1. Upload (`POST /api/v1/documents`) → taille limitée avant lecture (middleware) →
+   type réel, intégrité, nombre de pages (pypdfium2) → SHA-256.
+2. Si l'empreinte existe déjà dans `stored_files` et que l'extraction est faite →
+   document prêt tout de suite ; si elle est en cours → le document attend la même tâche.
+3. Tâche Celery `pdf.extract` (file `pdf`), réclamée par un `UPDATE … RETURNING` atomique :
+   couche texte (pypdfium2) → choix du modèle OCR → Docling par lots de 8 pages, avec
+   progression écrite dans tous les `processing_jobs` qui attendent ce fichier →
+   `document_pages` (texte + blocs positionnés) et `document_chunks`
+   ([ADR 0008](decisions/0008-pdf-engine-pypdfium2-docling-rapidocr.md)).
+4. Le web interroge `GET /api/v1/documents/{id}` toutes les 2,5 s tant que l'analyse dure.
+5. Tâche Celery `ai` (phase 4) : clé de cache → si présente, réutilisation ; sinon appel
    `AIProvider`, validation du JSON de blocs, vérification que chaque bloc `document`
    cite un extrait existant, écriture dans `ai_generation_cache` et `ai_usage_logs`.
-5. Tâche Celery `render` : validation Mermaid / markmap, export PDF Playwright.
+6. Tâche Celery `render` : validation Mermaid / markmap, export PDF Playwright.
 
 ## Décisions
 

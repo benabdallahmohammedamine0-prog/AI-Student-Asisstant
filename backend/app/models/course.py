@@ -6,13 +6,24 @@ always go through a `documents` row owned by the current user.
 """
 
 import uuid
+from datetime import datetime
 
-from sqlalchemy import BigInteger, Boolean, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, CreatedAt, Timestamps, UUIDPrimaryKey, enum_column
-from app.models.enums import DocumentStatus, Language
+from app.models.enums import DocumentStatus, ExtractionStatus, Language
 
 
 class Course(UUIDPrimaryKey, Timestamps, Base):
@@ -39,6 +50,20 @@ class StoredFile(UUIDPrimaryKey, CreatedAt, Base):
     mime_type: Mapped[str] = mapped_column(String(100))
     page_count: Mapped[int | None] = mapped_column(Integer)
     storage_key: Mapped[str] = mapped_column(String(500))
+
+    # Extraction is done once per file and shared by every document that points to it.
+    extraction_status: Mapped[ExtractionStatus] = mapped_column(
+        enum_column(ExtractionStatus), default=ExtractionStatus.PENDING
+    )
+    extraction_started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    extracted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Short machine-readable code (e.g. "pdf_unreadable"), never a stack trace.
+    extraction_error: Mapped[str | None] = mapped_column(String(60))
+    # Bumped when the extraction code changes, so old results can be recomputed.
+    extractor_version: Mapped[str | None] = mapped_column(String(40))
+    detected_language: Mapped[Language | None] = mapped_column(
+        enum_column(Language, name="detected_language")
+    )
 
 
 class Document(UUIDPrimaryKey, Timestamps, Base):
@@ -78,6 +103,11 @@ class DocumentPage(UUIDPrimaryKey, CreatedAt, Base):
     has_text_layer: Mapped[bool] = mapped_column(Boolean, default=False)
     ocr_used: Mapped[bool] = mapped_column(Boolean, default=False)
     is_unreadable: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Page size in PDF points; block boxes below use a top-left origin (spec §4.4).
+    width: Mapped[float | None] = mapped_column(Float)
+    height: Mapped[float | None] = mapped_column(Float)
+    # [{"type": "heading", "text": "...", "level": 2, "bbox": [l, t, r, b]}, ...]
+    blocks: Mapped[list[dict]] = mapped_column(JSONB, default=list)
 
 
 class DocumentChunk(UUIDPrimaryKey, CreatedAt, Base):

@@ -36,10 +36,9 @@
   "hero": {
     "greeting": "Hola, {name}",
     "greetingNew": "Bienvenido a AI Study Assistant",
-    "subtitle": "Sube un curso en PDF y obtén un resumen claro, esquemas y mapas mentales, con cada idea vinculada a su página.",
+    "subtitle": "Sube un curso en PDF: el texto se extrae página por página, con la posición de cada pasaje. Los resúmenes, esquemas y mapas mentales se basarán en él.",
     "upload": "Subir un curso",
-    "uploadSoon": "La subida de PDF llega en la fase 3 del desarrollo.",
-    "supported": "PDF de hasta 50 MB, de texto o escaneado"
+    "supported": "PDF de hasta 50 MB y 300 páginas, texto o escaneado"
   },
   "trace": {
     "title": "Retoma tu repaso",
@@ -65,7 +64,7 @@
   },
   "empty": {
     "title": "Todavía no hay cursos",
-    "body": "Sube tu primer PDF para crear tu espacio de repaso. El resumen, los esquemas y los mapas mentales aparecerán aquí.",
+    "body": "Sube tu primer PDF para crear tu espacio de estudio. El análisis lee el texto, incluso escaneado, tanto en francés como en árabe.",
     "action": "Subir un curso"
   },
   "tools": {
@@ -126,5 +125,100 @@
   "home": {
     "previewLink": "Ver un resumen de ejemplo",
     "loading": "Cargando tu espacio…"
+  },
+  "library": {
+    "coursesTitle": "Mis cursos",
+    "coursesSubtitle": "Todos tus cursos, del más reciente al más antiguo.",
+    "search": "Buscar un curso",
+    "noMatch": "Ningún curso coincide con «{q}».",
+    "recentTitle": "Cursos recientes",
+    "viewAll": "Todos mis cursos",
+    "pdfCount": "{n} PDF",
+    "pages": "{n} páginas",
+    "addPdf": "Añadir un PDF",
+    "rename": "Editar",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "titleLabel": "Título del curso",
+    "subjectLabel": "Asignatura",
+    "subjectPlaceholder": "p. ej. Redes, Biología",
+    "deleteCourse": "Eliminar el curso",
+    "deleteCourseConfirm": "¿Eliminar «{title}» y todos sus PDF? Es definitivo.",
+    "deleteDocument": "Eliminar",
+    "deleteDocumentConfirm": "¿Eliminar «{name}»? Es definitivo.",
+    "openText": "Texto extraído",
+    "openPdf": "Abrir el PDF",
+    "retry": "Repetir el análisis",
+    "importedOn": "Subido el {date}",
+    "courseNotFound": "Este curso no existe o no es tuyo.",
+    "documentNotFound": "Este documento no existe o no es tuyo.",
+    "emptyCourse": "Este curso ya no contiene ningún PDF.",
+    "status": {
+      "uploaded": "Subido",
+      "processing": "Analizando",
+      "ready": "Listo",
+      "failed": "Error"
+    },
+    "stage": {
+      "queued": "En espera",
+      "starting": "Inicio",
+      "reading": "Leyendo el archivo",
+      "detecting_script": "Detectando la escritura",
+      "structuring": "Leyendo las páginas",
+      "chunking": "Dividiendo en pasajes",
+      "detecting_language": "Detectando el idioma",
+      "done": "Terminado",
+      "failed": "Error",
+      "reused": "Ya analizado"
+    },
+    "upload": {
+      "choose": "Subir un curso",
+      "uploading": "Enviando… {percent} %",
+      "hint": "Arrastra un PDF aquí o haz clic para elegirlo"
+    },
+    "errors": {
+      "file_empty": "El archivo está vacío.",
+      "not_a_pdf": "Este archivo no es un PDF.",
+      "pdf_damaged": "Este PDF está dañado y no se puede leer.",
+      "pdf_encrypted": "Este PDF está protegido con contraseña. Quita la protección y vuelve a intentarlo.",
+      "too_many_pages": "Este PDF supera las 300 páginas. Divídelo en varias partes.",
+      "file_too_large": "Este archivo supera los 50 MB.",
+      "extraction_failed": "El análisis de este PDF ha fallado. Puedes repetirlo.",
+      "too_many_attempts": "Demasiadas subidas en poco tiempo. Vuelve a intentarlo en unos minutos.",
+      "not_found": "No encontrado: quizá se eliminó.",
+      "wrong_password": "Contraseña incorrecta.",
+      "nothing_to_retry": "Este documento no necesita repetirse.",
+      "validation": "Revisa los datos introducidos.",
+      "network": "El servicio no responde. Revisa tu conexión y vuelve a intentarlo.",
+      "unknown": "Se ha producido un error inesperado."
+    }
+  },
+  "document": {
+    "title": "Texto extraído",
+    "intro": "Esto es lo que el análisis leyó en tu PDF, página por página. El resumen con IA llegará después.",
+    "language": "Idioma detectado: {lang}",
+    "languageUnknown": "Idioma no detectado",
+    "ocr": "{n} páginas leídas por reconocimiento de caracteres (OCR)",
+    "unreadable": "Páginas sin texto aprovechable: {pages}",
+    "unreadableHelp": "Estas páginas están vacías, son ilegibles o solo contienen imágenes. No se usarán para el resumen.",
+    "page": "Página {n}",
+    "ocrBadge": "OCR",
+    "unreadableBadge": "Sin texto",
+    "figure": "Imagen o esquema",
+    "processingTitle": "Analizando tu PDF",
+    "processingBody": "Puedes salir de esta página, el análisis continúa. Cuenta unos segundos por página.",
+    "failedTitle": "El análisis no ha terminado",
+    "morePages": "Páginas siguientes",
+    "noText": "No se ha leído texto en esta página."
+  },
+  "settings": {
+    "title": "Ajustes",
+    "account": "Cuenta",
+    "email": "Correo electrónico",
+    "name": "Nombre o apodo",
+    "deleteTitle": "Eliminar mi cuenta",
+    "deleteBody": "Tu cuenta, tus cursos y tus PDF se borrarán definitivamente. No se puede deshacer.",
+    "deletePassword": "Confirma con tu contraseña",
+    "deleteAction": "Eliminar mi cuenta definitivamente"
   }
 }

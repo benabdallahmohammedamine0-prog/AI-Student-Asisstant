@@ -14,7 +14,9 @@ from app.api.deps import (
     DbSession,
     Limiter,
     Mailer,
+    Storage,
     client_ip,
+    enforce_limits,
     session_token,
 )
 from app.core.config import Settings
@@ -27,32 +29,20 @@ from app.schemas.auth import (
     RegisterRequest,
     ResetPasswordRequest,
 )
+from app.schemas.documents import DeleteAccountRequest
 from app.services import auth as auth_service
+from app.services import documents as documents_service
 from app.services.rate_limit import (
+    DELETE_ACCOUNT_PER_USER,
     FORGOT_PER_EMAIL,
     FORGOT_PER_IP,
     LOGIN_PER_EMAIL,
     LOGIN_PER_IP,
     REGISTER_PER_IP,
     RESET_PER_IP,
-    Limit,
-    RateLimiter,
-    RateLimitExceeded,
 )
 
 router = APIRouter(prefix="/auth", tags=["auth"])
-
-
-def _limit(limiter: RateLimiter, checks: list[tuple[Limit, str]]) -> None:
-    try:
-        for limit, key in checks:
-            limiter.hit(limit, key)
-    except RateLimitExceeded as exc:
-        raise HTTPException(
-            status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="too_many_attempts",
-            headers={"Retry-After": str(exc.retry_after)},
-        ) from exc
 
 
 def _set_session_cookie(
@@ -90,7 +80,7 @@ def register(
     settings: AppSettings,
     limiter: Limiter,
 ) -> CurrentUser:
-    _limit(limiter, [(REGISTER_PER_IP, client_ip(request))])
+    enforce_limits(limiter, [(REGISTER_PER_IP, client_ip(request))])
     try:
         user = auth_service.register_user(
             db,
@@ -119,7 +109,7 @@ def login(
     limiter: Limiter,
 ) -> CurrentUser:
     email = auth_service.normalize_email(body.email)
-    _limit(limiter, [(LOGIN_PER_IP, client_ip(request)), (LOGIN_PER_EMAIL, email)])
+    enforce_limits(limiter, [(LOGIN_PER_IP, client_ip(request)), (LOGIN_PER_EMAIL, email)])
 
     user = auth_service.authenticate(db, email=email, password=body.password)
     if user is None:
@@ -163,7 +153,7 @@ def forgot_password(
     mailer: Mailer,
 ) -> MessageResponse:
     email = auth_service.normalize_email(body.email)
-    _limit(limiter, [(FORGOT_PER_IP, client_ip(request)), (FORGOT_PER_EMAIL, email)])
+    enforce_limits(limiter, [(FORGOT_PER_IP, client_ip(request)), (FORGOT_PER_EMAIL, email)])
 
     message = auth_service.request_password_reset(db, email=email, settings=settings)
     if message is not None:
@@ -177,8 +167,34 @@ def forgot_password(
 def reset_password(
     body: ResetPasswordRequest, request: Request, db: DbSession, limiter: Limiter
 ) -> None:
-    _limit(limiter, [(RESET_PER_IP, client_ip(request))])
+    enforce_limits(limiter, [(RESET_PER_IP, client_ip(request))])
     try:
         auth_service.reset_password(db, token=body.token, new_password=body.password)
     except auth_service.InvalidResetToken as exc:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="invalid_or_expired_token") from exc
+
+
+@router.post("/delete-account", status_code=status.HTTP_204_NO_CONTENT)
+def delete_account(
+    body: DeleteAccountRequest,
+    response: Response,
+    db: DbSession,
+    storage: Storage,
+    settings: AppSettings,
+    limiter: Limiter,
+    user: CurrentUserDep,
+) -> None:
+    """Right to erasure (spec §10.1). The password is asked again: a stolen session
+    alone must not be enough to wipe an account."""
+    enforce_limits(limiter, [(DELETE_ACCOUNT_PER_USER, str(user.id))])
+    try:
+        documents_service.delete_account(db, storage, user, password=body.password)
+    except documents_service.WrongPassword:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="wrong_password") from None
+    response.delete_cookie(
+        settings.session_cookie_name,
+        path="/",
+        httponly=True,
+        secure=settings.session_cookie_secure,
+        samesite="lax",
+    )

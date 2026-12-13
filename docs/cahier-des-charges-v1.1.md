@@ -86,7 +86,7 @@ AI Study Assistant est une plateforme éducative qui transforme les cours PDF en
 | Langue du résumé | Choisie par l'utilisateur, indépendamment du PDF |
 | 🆕 Traçabilité | Citations cliquables : ouverture du PDF à la page citée, passage surligné |
 | 🆕 Origine du contenu | Chaque bloc porte un badge « 📄 Du cours » ou « ✨ Complément IA » |
-| 🆕 Extraction PDF | PyMuPDF (détection de la couche texte, rendu) + Docling (structure, tableaux, ordre de lecture, positions). MinerU en option pour les formules, après vérification de sa licence |
+| 🆕 Extraction PDF | pypdfium2 (détection de la couche texte, rendu ; remplace PyMuPDF, sous AGPL-3.0 — ADR 0008) + Docling (structure, tableaux, ordre de lecture, positions) + RapidOCR. MinerU en option pour les formules, après vérification de sa licence |
 | 🆕 Mind maps | Génération avec markmap (Markdown → carte), édition interactive avec React Flow |
 | 🆕 Schémas | Mermaid, validé côté serveur ; régénération automatique si le schéma ne compile pas |
 | 🆕 Cache | Résultats réutilisés si même PDF (empreinte SHA-256) + mêmes paramètres + même version de prompt + même modèle |
@@ -155,7 +155,7 @@ L'utilisateur pourra, par exemple, utiliser l'interface en français, importer u
 
 - Importation de fichiers PDF depuis ordinateur ou mobile.
 - Validation du type, de la taille et de l'intégrité du fichier.
-- Extraction de texte avec PyMuPDF.
+- Extraction de texte avec pypdfium2 (ADR 0008 : remplace PyMuPDF pour raison de licence).
 - OCR pour les documents scannés.
 - Détection de langue et découpage en pages/sections.
 - Signalement des pages illisibles ou sans texte exploitable.
@@ -243,7 +243,7 @@ Empreinte SHA-256 --- fichier déjà connu ? --- Oui --> réutiliser l'extractio
    | Non                                              (+ résultats en cache si mêmes paramètres)
 Stockage (StorageProvider) + création d'un processing_job (tâche Celery)
    |
-Extraction du texte (PyMuPDF) : couche texte exploitable, page par page ?
+Extraction du texte (pypdfium2) : couche texte exploitable, page par page ?
    |                                   |
    Oui                                 Non --> OCR (PaddleOCR ou équivalent)
    |                                   |
@@ -385,7 +385,7 @@ Règles appliquées par le serveur :
 | ORM | SQLAlchemy | Accès aux données |
 | Migrations | Alembic | Évolution du schéma DB |
 | Database | PostgreSQL | Données applicatives |
-| PDF | PyMuPDF | Extraction de texte |
+| PDF | pypdfium2 + Docling + RapidOCR | Extraction de texte, structure, OCR (ADR 0008) |
 | OCR | PaddleOCR ou équivalent | PDF scannés |
 | Diagrammes | Mermaid | Schémas structurés |
 | Mind maps | React Flow | Cartes mentales interactives |
@@ -418,7 +418,7 @@ Règles appliquées par le serveur :
           |        +--------------+--------------+-----------+-----------+
           |        |              |              |                       |
      PostgreSQL  PDF Engine    AI Provider    Render Service       Storage Provider
-     + pgvector  (PyMuPDF,     Layer          (Playwright :        (disque local en dev,
+     + pgvector  (pypdfium2,   Layer          (Playwright :        (disque local en dev,
                   Docling,     /      \        export PDF,          S3 compatible en prod)
                   OCR)     API AI   Open-source/ validation Mermaid)
                                     local model
@@ -460,7 +460,7 @@ Le Render Service regroupe deux usages de Chromium : la conversion HTML → PDF 
 | `redis` | File de tâches Celery | — |
 | `mailpit` | Capture des emails | SMTP sur le port 1025, interface Web sur le port 8025 |
 | `api` | Backend FastAPI | — |
-| `worker` | Workers Celery | Contient PyMuPDF, Docling, OCR et Playwright |
+| `worker` | Workers Celery | Contient pypdfium2, Docling, OCR et Playwright |
 
 **Pas de MinIO :** le projet a été archivé par son éditeur en 2026 (plus d'images Docker officielles, plus de correctifs de sécurité). Le développement utilise le disque local. Si un stockage S3 auto-hébergé devient nécessaire, les alternatives actives sont SeaweedFS (Apache-2.0) et Garage (AGPL-3.0).
 
@@ -669,7 +669,7 @@ ai-study-assistant/
 │   │   ├── schemas/
 │   │   ├── services/
 │   │   ├── ai/              # AIProvider, EmbeddingProvider, prompts versionnés
-│   │   ├── pdf/             # PyMuPDF, Docling, OCR
+│   │   ├── pdf/             # pypdfium2, Docling, OCR
 │   │   ├── storage/         # v1.1 : StorageProvider (local, S3)
 │   │   ├── email/           # v1.1 : EmailProvider + gabarits 6 langues
 │   │   ├── render/          # v1.1 : Playwright (export PDF, validation Mermaid)
@@ -802,7 +802,7 @@ DATABASE:
 - PostgreSQL with the pgvector extension.
 
 PDF PROCESSING:
-- PyMuPDF (text-layer detection, page rendering)
+- pypdfium2 (text-layer detection, page rendering; replaces PyMuPDF, see ADR 0008)
 - Docling (structure, tables, reading order, position of each element)
 - OCR support (PaddleOCR or equivalent)
 

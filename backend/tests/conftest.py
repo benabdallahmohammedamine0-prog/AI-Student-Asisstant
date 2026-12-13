@@ -17,13 +17,14 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.api.deps import _email_provider
+from app.api.deps import _email_provider, _enqueue_extraction, _storage
 from app.core.config import get_settings
 from app.core.database import get_db
 from app.email.providers import InMemoryEmailProvider
 from app.main import create_app
 from app.models import Base
 from app.services.rate_limit import InMemoryRateLimiter, get_rate_limiter
+from app.storage.local import LocalStorage
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 
@@ -83,11 +84,24 @@ def limiter() -> InMemoryRateLimiter:
 
 
 @pytest.fixture
+def storage(tmp_path: Path) -> LocalStorage:
+    return LocalStorage(tmp_path / "storage")
+
+
+@pytest.fixture
+def enqueued() -> list:
+    """Stored-file ids the API asked the worker to extract (nothing really runs)."""
+    return []
+
+
+@pytest.fixture
 def auth_client(
     db: Session,
     session_factory: sessionmaker[Session],
     outbox: InMemoryEmailProvider,
     limiter: InMemoryRateLimiter,
+    storage: LocalStorage,
+    enqueued: list,
 ) -> TestClient:
     app = create_app()
 
@@ -98,4 +112,6 @@ def auth_client(
     app.dependency_overrides[get_db] = test_db
     app.dependency_overrides[_email_provider] = lambda: outbox
     app.dependency_overrides[get_rate_limiter] = lambda: limiter
+    app.dependency_overrides[_storage] = lambda: storage
+    app.dependency_overrides[_enqueue_extraction] = lambda: enqueued.append
     return TestClient(app)

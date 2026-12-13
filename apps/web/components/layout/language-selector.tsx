@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Check, Languages } from "lucide-react";
 import { LANGUAGES, type LanguageCode } from "@ai-study/shared";
 import { LOCALE_COOKIE } from "@/i18n/config";
@@ -19,13 +19,15 @@ function rememberLocale(code: LanguageCode) {
 /** Interface language only — the summary language is chosen separately (spec §3.2). */
 export function LanguageSelector({ locale, label }: { locale: LanguageCode; label: string }) {
   const router = useRouter();
-  const pathname = usePathname();
   const current = LANGUAGES.find((l) => l.code === locale)!;
 
   function choose(code: LanguageCode) {
     rememberLocale(code);
+    // Read the URL only when clicked: reading it during render would make every
+    // page with a dynamic segment wait for runtime data (Cache Components).
+    const { pathname, search } = window.location;
     const rest = pathname.split("/").slice(2).join("/");
-    router.push(`/${code}${rest ? `/${rest}` : ""}`);
+    router.push(`/${code}${rest ? `/${rest}` : ""}${search}`);
   }
 
   return (

@@ -98,3 +98,6 @@ REGISTER_PER_IP = Limit("register-ip", 10, 60 * 60)
 FORGOT_PER_IP = Limit("forgot-ip", 10, 60 * 60)
 FORGOT_PER_EMAIL = Limit("forgot-email", 3, 60 * 60)
 RESET_PER_IP = Limit("reset-ip", 10, 60 * 60)
+# Phase 3: each upload costs minutes of CPU, so it is limited per account.
+UPLOAD_PER_USER = Limit("upload-user", 30, 60 * 60)
+DELETE_ACCOUNT_PER_USER = Limit("delete-account", 5, 15 * 60)

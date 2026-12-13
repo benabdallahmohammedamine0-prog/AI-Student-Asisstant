@@ -4,10 +4,10 @@ Plateforme **gratuite** qui transforme des cours PDF en résumés clairs, schém
 mentales, en six langues (français, arabe, anglais, allemand, italien, espagnol), avec
 **chaque idée reliée à sa page source**.
 
-> **État : phases 1 (fondations) et 2 (authentification) terminées.** Aucun fournisseur
+> **État : phases 1 (fondations), 2 (authentification) et 3 (import et extraction des PDF) terminées.** Aucun fournisseur
 > IA réel n'est connecté : la couche IA tourne sur un fournisseur `mock` clairement
-> étiqueté. Le dashboard d'un compte reste vide tant que l'import des PDF (phase 3)
-> n'existe pas ; un aperçu avec données d'exemple, signalé par un bandeau, est sur
+> étiqueté : aucun résumé IA n'est encore produit (phase 4). On peut importer des PDF et
+> lire leur texte extrait ; un aperçu des futurs résumés, signalé comme exemple, est sur
 > `/fr/preview`. Voir la [roadmap](docs/development-roadmap.md).
 
 ## Contenu du dépôt
@@ -59,13 +59,17 @@ npm run dev:web                                 # http://localhost:3000
 
 Ouvre http://localhost:3000 : tu arrives sur la connexion. Crée un compte, puis teste
 « Mot de passe oublié » : l'email arrive dans Mailpit (http://localhost:8025).
+Importe un PDF : le worker Celery doit tourner (étape 4). La première analyse télécharge
+les modèles Docling et OCR (quelques centaines de Mo, une seule fois) et prend environ
+une minute ; ensuite, compter 3 à 5 s par page.
 L'aperçu avec données d'exemple reste visible sans compte sur `/fr/preview`.
 Tout lancer dans Docker, API et worker compris : `docker compose --profile full up -d`.
 
 ## Vérifications
 
 ```powershell
-npm run test:backend          # pytest (PostgreSQL doit tourner pour les tests d'auth)
+npm run test:backend          # pytest (PostgreSQL doit tourner)
+cd backend; uv run pytest -m slow; cd ..   # vrais modèles Docling/OCR, ~5 min
 cd backend; uv run ruff check .; cd ..
 npm run typecheck             # TypeScript (web + shared)
 npm run lint:web

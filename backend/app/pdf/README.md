@@ -1,11 +1,11 @@
-# PDF engine — Phase 3
+# PDF engine (phase 3)
 
-Not implemented yet. Planned (spec §4.4, §5):
+- `validation.py` — real file type, size, integrity, page count, SHA-256 (pypdfium2).
+- `extraction.py` — text layer check, OCR model choice (Arabic / Latin), Docling
+  structure in batches, positioned blocks, chunks, language detection. Pure: no
+  database, no storage. `app/services/extraction.py` runs it for the Celery task.
 
-- PyMuPDF: real file-type check, page count, text-layer detection per page.
-- Docling: structure, tables, formulas, reading order, element positions.
-- OCR (PaddleOCR or equivalent) for pages without a usable text layer.
-- Positions normalised to a top-left origin before storage (spec §16, point 8).
+Choices and measurements: `docs/decisions/0008-pdf-engine-pypdfium2-docling-rapidocr.md`.
+PyMuPDF is not used (AGPL-3.0).
 
-Heavy dependencies (Docling, OCR models) are added in Phase 3 only, after measuring
-their CPU/RAM cost on the evaluation set (spec §16, point 7).
+Tests: `tests/test_pdf.py` (fast) and `uv run pytest -m slow` (real models, minutes).

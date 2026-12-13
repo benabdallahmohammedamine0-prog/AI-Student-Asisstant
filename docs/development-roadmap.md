@@ -6,7 +6,7 @@ Reprise du §12 du cahier des charges, avec l'état réel du dépôt.
 |---|---|---|
 | 1 | Fondations : monorepo, Docker Compose, abstractions mock/local, Celery, design system, dashboard | **Terminée** (voir ci-dessous) |
 | 2 | Authentification (email + mot de passe), réinitialisation via Mailpit, tables appliquées | **Terminée** |
-| 3 | Upload, SHA-256 et déduplication, PyMuPDF + Docling, `document_pages`, workers et progression | À faire |
+| 3 | Upload, SHA-256 et déduplication, pypdfium2 + Docling + OCR, `document_pages`, workers et progression | **Terminée** |
 | 4 | Résumé IA en blocs avec origine et citations, cache, `ai_usage_logs`, visionneuse PDF, embeddings, jeu d'évaluation v0 | À faire — demande les décisions §16 n° 2, 3 et 6 |
 | 5 | Schémas Mermaid validés, mind maps markmap + React Flow | À faire |
 | 6 | Export PDF Playwright (RTL, polices arabes, SVG), outils de révision | À faire |
@@ -20,7 +20,7 @@ Reprise du §12 du cahier des charges, avec l'état réel du dépôt.
   profil `full`.
 - Backend : configuration typée, 17 modèles et migration initiale, abstractions IA /
   embeddings / stockage / email (mock ou local), Celery (4 files, tâche `system.ping`),
-  santé et disponibilité, 20 tests (38 après la phase 2).
+  santé et disponibilité, 20 tests (38 après la phase 2, 74 après la phase 3).
 - Web : routes localisées en 6 langues, RTL, thème clair/sombre, design system (badge
   d'origine, puce de citation), dashboard responsive avec données d'exemple signalées et
   état vide.
@@ -64,8 +64,33 @@ Reprise du §12 du cahier des charges, avec l'état réel du dépôt.
   est utilisable dès l'inscription. À décider (utile contre les comptes jetables).
 - **Suppression de compte** (§10.1) : prévue avec la gestion des documents (phase 3).
 
-## Prochaine étape : phase 3
+## Phase 3 — ce qui est livré
 
-Upload des PDF (type réel, 50 Mo max), SHA-256 et déduplication, stockage, extraction
-PyMuPDF + Docling avec positions, `document_pages`, tâches Celery avec progression,
-liste des cours réelle sur le dashboard.
+- API : cours (liste, détail, renommage, suppression), documents (import, état,
+  pages extraites, fichier, relance, suppression), suppression de compte avec mot de passe.
+- Import : taille bornée avant lecture, type réel et intégrité vérifiés (pypdfium2),
+  50 Mo et 300 pages au plus, 30 imports par heure et par compte, SHA-256 et
+  déduplication (un fichier identique n'est stocké et analysé qu'une fois).
+- Extraction (tâche Celery `pdf.extract`) : couche texte, OCR pleine page pour les scans
+  (modèle arabe ou latin choisi automatiquement), structure Docling (titres, listes,
+  tableaux) avec positions, pages sans texte signalées, passages par section, langue
+  détectée. Tâche idempotente, reprise si un worker meurt.
+- Web : import par bouton ou glisser-déposer avec barre d'envoi ; « Mes cours » avec
+  recherche ; page du cours ; page « Texte extrait » qui suit l'analyse en direct ;
+  « Paramètres » avec suppression du compte. Six langues, arabe en RTL.
+- Tests : 70 tests rapides + 4 tests lents qui lancent les vrais modèles sur des PDF
+  français et arabes, en texte et scannés (`uv run pytest -m slow`).
+- Vérifié de bout en bout (navigateur + worker Celery + PostgreSQL) : scan français,
+  scan arabe, fichier abîmé refusé, même PDF renommé prêt instantanément, mobile en arabe.
+- Mesures et choix : [ADR 0008](decisions/0008-pdf-engine-pypdfium2-docling-rapidocr.md).
+
+## Phase 3 — limites connues
+
+- Formules gardées en texte (pas encore de LaTeX) ; qualité OCR arabe à mesurer sur de
+  vrais cours scannés ; environ 3 à 5 s par page sur CPU.
+
+## Prochaine étape : phase 4
+
+Résumé IA en blocs avec origine et citations, cache, `ai_usage_logs`, visionneuse PDF,
+embeddings. Demande les décisions §16 n° 2 (fournisseur IA), 3 (modèle d'embeddings)
+et 6 (cache partagé).

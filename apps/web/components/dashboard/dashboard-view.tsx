@@ -1,29 +1,33 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { FileUp, Upload } from "lucide-react";
 import type { LanguageCode } from "@ai-study/shared";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { format } from "@/i18n/format";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { TracePanel } from "./trace-panel";
 import { RecentCourses } from "./recent-courses";
 import { ToolList } from "./tool-list";
 import { previewCourses, previewTrace, previewUser } from "@/lib/preview/sample-data";
 
 /**
- * Dashboard body. Phase 1 has no data API yet, so it renders the clearly labelled
- * preview data, with a switch to the empty state a new user would see.
+ * Public preview of the dashboard with clearly labelled sample data, and a switch
+ * to the empty state a new user sees. Real accounts use DashboardHome instead.
  */
 export function DashboardView({ dict, locale }: { dict: Dictionary; locale: LanguageCode }) {
   const [showSample, setShowSample] = useState(true);
-  const [uploadNotice, setUploadNotice] = useState(false);
-
+  // The preview is public: importing a real course starts with an account.
   const uploadButton = (
-    <Button size="lg" className="h-11 px-5 text-[0.95rem]" onClick={() => setUploadNotice(true)}>
+    <Link
+      href={`/${locale}/register`}
+      className={cn(buttonVariants({ size: "lg" }), "h-11 px-5 text-[0.95rem]")}
+    >
       <Upload aria-hidden="true" />
       {dict.hero.upload}
-    </Button>
+    </Link>
   );
 
   return (
@@ -52,12 +56,6 @@ export function DashboardView({ dict, locale }: { dict: Dictionary; locale: Lang
         </div>
         {showSample && <div className="shrink-0">{uploadButton}</div>}
       </header>
-
-      {uploadNotice && (
-        <p role="status" className="-mt-4 text-sm text-muted-foreground">
-          {dict.hero.uploadSoon}
-        </p>
-      )}
 
       {showSample ? (
         <>

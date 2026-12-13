@@ -12,15 +12,17 @@ export function AppShell({
   locale,
   account,
   quota,
+  activeKey,
   children,
 }: {
   dict: Dictionary;
   locale: LanguageCode;
   account: ReactNode;
   quota?: { used: number; limit: number };
+  activeKey?: string;
   children: ReactNode;
 }) {
-  const sidebar = <SidebarNav dict={dict} locale={locale} quota={quota} />;
+  const sidebar = <SidebarNav dict={dict} locale={locale} quota={quota} activeKey={activeKey} />;
   return (
     <div className="flex min-h-dvh">
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 lg:block">{sidebar}</aside>

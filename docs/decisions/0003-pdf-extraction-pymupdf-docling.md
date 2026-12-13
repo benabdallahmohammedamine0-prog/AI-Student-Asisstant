@@ -1,6 +1,6 @@
 # 0003 — PyMuPDF + Docling pour l'extraction
 
-**Statut :** acceptée (§2) — mise en œuvre en phase 3
+**Statut :** modifiée par l'[ADR 0008](0008-pdf-engine-pypdfium2-docling-rapidocr.md) (pypdfium2 à la place de PyMuPDF, pour la licence)
 
 ## Contexte
 Les citations cliquables exigent le texte **et** sa position (bbox) page par page, ainsi

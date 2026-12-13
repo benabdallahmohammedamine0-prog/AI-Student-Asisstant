@@ -36,10 +36,9 @@
   "hero": {
     "greeting": "Hallo {name}",
     "greetingNew": "Willkommen bei AI Study Assistant",
-    "subtitle": "Lade einen PDF-Kurs hoch und erhalte eine klare Zusammenfassung, Diagramme und Mindmaps – jede Idee mit ihrer Seite verknüpft.",
+    "subtitle": "Lade einen Kurs als PDF hoch: Der Text wird Seite für Seite extrahiert, mit der Position jedes Abschnitts. Zusammenfassungen, Schemata und Mindmaps bauen darauf auf.",
     "upload": "Kurs hochladen",
-    "uploadSoon": "Der PDF-Upload kommt in Entwicklungsphase 3.",
-    "supported": "PDF bis 50 MB, Text oder gescannt"
+    "supported": "PDF bis 50 MB und 300 Seiten, Text oder gescannt"
   },
   "trace": {
     "title": "Weiter lernen",
@@ -65,7 +64,7 @@
   },
   "empty": {
     "title": "Noch keine Kurse",
-    "body": "Lade dein erstes PDF hoch, um deinen Lernbereich anzulegen. Zusammenfassung, Diagramme und Mindmaps erscheinen dann hier.",
+    "body": "Lade dein erstes PDF hoch, um deinen Lernbereich anzulegen. Die Analyse liest den Text, auch gescannt, auf Französisch wie auf Arabisch.",
     "action": "Kurs hochladen"
   },
   "tools": {
@@ -126,5 +125,100 @@
   "home": {
     "previewLink": "Beispiel-Zusammenfassung ansehen",
     "loading": "Dein Bereich wird geladen…"
+  },
+  "library": {
+    "coursesTitle": "Meine Kurse",
+    "coursesSubtitle": "Alle deine Kurse, die neuesten zuerst.",
+    "search": "Kurs suchen",
+    "noMatch": "Kein Kurs passt zu „{q}“.",
+    "recentTitle": "Letzte Kurse",
+    "viewAll": "Alle meine Kurse",
+    "pdfCount": "{n} PDF",
+    "pages": "{n} Seiten",
+    "addPdf": "PDF hinzufügen",
+    "rename": "Bearbeiten",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "titleLabel": "Kurstitel",
+    "subjectLabel": "Fach",
+    "subjectPlaceholder": "z. B. Netzwerke, Biologie",
+    "deleteCourse": "Kurs löschen",
+    "deleteCourseConfirm": "„{title}“ und alle PDFs löschen? Das ist endgültig.",
+    "deleteDocument": "Löschen",
+    "deleteDocumentConfirm": "„{name}“ löschen? Das ist endgültig.",
+    "openText": "Extrahierter Text",
+    "openPdf": "PDF öffnen",
+    "retry": "Analyse neu starten",
+    "importedOn": "Hochgeladen am {date}",
+    "courseNotFound": "Dieser Kurs existiert nicht oder gehört dir nicht.",
+    "documentNotFound": "Dieses Dokument existiert nicht oder gehört dir nicht.",
+    "emptyCourse": "Dieser Kurs enthält kein PDF mehr.",
+    "status": {
+      "uploaded": "Hochgeladen",
+      "processing": "Wird analysiert",
+      "ready": "Bereit",
+      "failed": "Fehlgeschlagen"
+    },
+    "stage": {
+      "queued": "Wartet",
+      "starting": "Start",
+      "reading": "Datei wird gelesen",
+      "detecting_script": "Schrift wird erkannt",
+      "structuring": "Seiten werden gelesen",
+      "chunking": "Aufteilung in Abschnitte",
+      "detecting_language": "Sprache wird erkannt",
+      "done": "Fertig",
+      "failed": "Fehlgeschlagen",
+      "reused": "Bereits analysiert"
+    },
+    "upload": {
+      "choose": "Kurs hochladen",
+      "uploading": "Wird hochgeladen… {percent} %",
+      "hint": "PDF hierher ziehen oder zum Auswählen klicken"
+    },
+    "errors": {
+      "file_empty": "Die Datei ist leer.",
+      "not_a_pdf": "Diese Datei ist kein PDF.",
+      "pdf_damaged": "Dieses PDF ist beschädigt und kann nicht gelesen werden.",
+      "pdf_encrypted": "Dieses PDF ist passwortgeschützt. Entferne den Schutz und versuche es erneut.",
+      "too_many_pages": "Dieses PDF hat mehr als 300 Seiten. Teile es in mehrere Teile.",
+      "file_too_large": "Diese Datei ist größer als 50 MB.",
+      "extraction_failed": "Die Analyse dieses PDFs ist fehlgeschlagen. Du kannst sie neu starten.",
+      "too_many_attempts": "Zu viele Uploads in kurzer Zeit. Versuche es in ein paar Minuten erneut.",
+      "not_found": "Nicht gefunden: Es wurde vielleicht gelöscht.",
+      "wrong_password": "Falsches Passwort.",
+      "nothing_to_retry": "Dieses Dokument muss nicht neu gestartet werden.",
+      "validation": "Prüfe deine Eingaben.",
+      "network": "Der Dienst antwortet nicht. Prüfe deine Verbindung und versuche es erneut.",
+      "unknown": "Ein unerwarteter Fehler ist aufgetreten."
+    }
+  },
+  "document": {
+    "title": "Extrahierter Text",
+    "intro": "Das hat die Analyse in deinem PDF gelesen, Seite für Seite. Die KI-Zusammenfassung folgt.",
+    "language": "Erkannte Sprache: {lang}",
+    "languageUnknown": "Sprache nicht erkannt",
+    "ocr": "{n} Seiten per Texterkennung (OCR) gelesen",
+    "unreadable": "Seiten ohne verwertbaren Text: {pages}",
+    "unreadableHelp": "Diese Seiten sind leer, unlesbar oder enthalten nur Bilder. Sie werden für die Zusammenfassung nicht verwendet.",
+    "page": "Seite {n}",
+    "ocrBadge": "OCR",
+    "unreadableBadge": "Kein Text",
+    "figure": "Bild oder Schema",
+    "processingTitle": "Dein PDF wird analysiert",
+    "processingBody": "Du kannst diese Seite verlassen, die Analyse läuft weiter. Rechne mit einigen Sekunden pro Seite.",
+    "failedTitle": "Die Analyse wurde nicht abgeschlossen",
+    "morePages": "Nächste Seiten",
+    "noText": "Auf dieser Seite wurde kein Text gelesen."
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "account": "Konto",
+    "email": "E-Mail",
+    "name": "Vorname oder Spitzname",
+    "deleteTitle": "Mein Konto löschen",
+    "deleteBody": "Dein Konto, deine Kurse und PDFs werden endgültig gelöscht. Das kann nicht rückgängig gemacht werden.",
+    "deletePassword": "Mit deinem Passwort bestätigen",
+    "deleteAction": "Mein Konto endgültig löschen"
   }
 }

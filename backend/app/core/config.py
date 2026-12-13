@@ -37,6 +37,11 @@ class Settings(BaseSettings):
     storage_local_root: Path = Path("data/storage")
     max_upload_mb: int = 50
 
+    # PDF processing (spec §4.4). Extraction runs on CPU at roughly 3–5 s per page.
+    pdf_max_pages: int = 300
+    pdf_batch_pages: int = 8  # pages per Docling call; progress is reported between calls
+    pdf_stale_minutes: int = 120  # a "running" extraction older than this may be taken over
+
     # Email — SMTP; Mailpit in development (spec §8.4)
     email_backend: Literal["smtp", "memory"] = "smtp"
     smtp_host: str = "localhost"

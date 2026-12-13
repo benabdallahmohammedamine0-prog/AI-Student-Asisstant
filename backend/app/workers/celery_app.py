@@ -30,6 +30,11 @@ celery_app.conf.update(
     task_default_queue="default",
     task_default_exchange="default",
     task_default_routing_key="default",
+    task_routes={
+        "pdf.*": {"queue": "pdf"},
+        "ai.*": {"queue": "ai"},
+        "render.*": {"queue": "render"},
+    },
     task_acks_late=True,  # a task lost when a worker dies is redelivered
     worker_prefetch_multiplier=1,  # long CPU tasks: don't hoard messages
     task_ignore_result=True,  # results go to PostgreSQL, not Redis
@@ -37,4 +42,8 @@ celery_app.conf.update(
     accept_content=["json"],
     timezone="UTC",
     broker_connection_retry_on_startup=True,
+    # With acks_late, Redis re-sends a message not acknowledged within this delay.
+    # Long PDFs can take a while: keep it well above the worst extraction time
+    # (300 pages at ~5 s each is ~25 min) so a running task is not duplicated.
+    broker_transport_options={"visibility_timeout": 4 * 60 * 60},
 )
