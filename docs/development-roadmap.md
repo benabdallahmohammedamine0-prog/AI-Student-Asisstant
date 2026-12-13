@@ -120,7 +120,7 @@ Reprise du §12 du cahier des charges, avec l'état réel du dépôt.
   dans `backend/.env` (voir README), puis `uv run python tests/eval/run_eval.py --provider gemini`.
 - Offre gratuite de Gemini : quota faible et données réutilisables par Google → mode test
   uniquement, avec consentement.
-- BGE-M3 sur CPU : ≈ 2,3 Go de mémoire, premier chargement ≈ 60 s.
+- BGE-M3 sur CPU : 4,3 Go sur disque, ≈ 1,3 à 1,8 Go de mémoire par processus (API et worker), chargement ≈ 60 s.
 
 ## Prochaine étape : phase 5
 

@@ -64,7 +64,7 @@ les modèles Docling et OCR (quelques centaines de Mo, une seule fois) et prend 
 une minute ; ensuite, compter 3 à 5 s par page.
 Une fois le PDF analysé, « Générer le résumé » fonctionne d'abord avec le fournisseur
 `mock` (étiqueté « Mode démonstration », ce n'est pas de l'IA). La recherche dans le
-cours utilise BGE-M3 en local : 2,2 Go téléchargés une fois, environ 60 s de chargement
+cours utilise BGE-M3 en local : jusqu'à 4,3 Go téléchargés une fois, environ 60 s de chargement
 au démarrage de l'API et du worker.
 
 ### Tester avec Google Gemini

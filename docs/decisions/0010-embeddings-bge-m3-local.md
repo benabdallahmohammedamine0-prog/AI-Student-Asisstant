@@ -13,7 +13,8 @@
   Le tuteur IA s'en servira ensuite.
 
 ## Mesures (CPU, Windows)
-- Modèle : 2,2 Go téléchargés une fois ; chargement ≈ 60 s ; ≈ 2,3 Go de mémoire.
+- Disque : 2,2 Go (poids d'origine) + 2,1 Go (conversion safetensors téléchargée par
+  `transformers`) = 4,3 Go une fois ; chargement ≈ 60 s ; ≈ 1,3 à 1,8 Go de mémoire par processus.
 - 40 passages courts : 2,6 s. Un fichier de 2 passages : 0,9 s une fois le modèle chargé.
 - Qualité sur 5 passages fr/ar : les 4 questions de test trouvent le bon passage, y compris
   une question en anglais vers un passage en arabe (score 0,66 contre ≤ 0,42).
