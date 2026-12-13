@@ -1,5 +1,7 @@
 # AI Study Assistant
 
+[![CI](https://github.com/benabdallahmohammedamine0-prog/AI-Student-Asisstant/actions/workflows/ci.yml/badge.svg)](https://github.com/benabdallahmohammedamine0-prog/AI-Student-Asisstant/actions/workflows/ci.yml)
+
 Plateforme **gratuite** qui transforme des cours PDF en résumés clairs, schémas et cartes
 mentales, en six langues (français, arabe, anglais, allemand, italien, espagnol), avec
 **chaque idée reliée à sa page source**.
@@ -84,6 +86,10 @@ L'aperçu avec données d'exemple reste visible sans compte sur `/fr/preview`.
 Tout lancer dans Docker, API et worker compris : `docker compose --profile full up -d`.
 
 ## Vérifications
+
+La CI GitHub Actions (`.github/workflows/ci.yml`) lance les mêmes contrôles à chaque push
+sur `main` et à chaque pull request : backend (ruff, migrations, tests avec PostgreSQL,
+rendu Chromium), web (types, lint, build) et mobile (types, lint).
 
 ```powershell
 npm run test:backend          # pytest (PostgreSQL doit tourner)

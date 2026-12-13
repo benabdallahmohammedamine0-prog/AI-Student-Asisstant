@@ -67,6 +67,9 @@ def test_database_url() -> str:
             conn.execute(f'DROP DATABASE IF EXISTS "{test_url.database}" WITH (FORCE)')
             conn.execute(f'CREATE DATABASE "{test_url.database}"')
     except psycopg.OperationalError:
+        # In CI a missing database must fail the run, not turn half the suite green.
+        if os.environ.get("CI"):
+            raise
         pytest.skip("PostgreSQL is not running: `docker compose up -d postgres`")
 
     rendered = test_url.render_as_string(hide_password=False)
