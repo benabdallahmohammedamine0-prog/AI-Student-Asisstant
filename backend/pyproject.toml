@@ -25,7 +25,23 @@ dependencies = [
     "sentence-transformers>=5",
     "playwright>=1.66,<2",
     "boto3>=1.44.23",
+    # Declared only to pick their source below (they come with docling and
+    # sentence-transformers).
+    "torch>=2.15",
+    "torchvision>=0.29",
 ]
+
+# The production server has no GPU: on Linux, take the CPU builds of PyTorch instead of
+# the CUDA ones (about 15 nvidia-* packages, several GB in the Docker image).
+# Windows and macOS keep the PyPI wheels, which are CPU-only there anyway.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+torchvision = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [dependency-groups]
 dev = [

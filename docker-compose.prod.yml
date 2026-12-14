@@ -4,6 +4,8 @@
 name: ai-study-prod
 
 x-backend: &backend
+  # One image for the API and the worker: built once, not twice.
+  image: ai-study-backend:latest
   build: ./backend
   env_file: .env.production
   environment:
@@ -61,6 +63,7 @@ services:
     command: celery -A app.workers.celery_app worker --loglevel=INFO -Q default,pdf,ai,render --concurrency 2
 
   web:
+    image: ai-study-web:latest
     build:
       context: .
       dockerfile: apps/web/Dockerfile
