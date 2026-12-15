@@ -29,6 +29,9 @@ Tout passe par les jetons CSS de `apps/web/app/globals.css` : les composants n'o
 couleur codée en dur, sauf la page de PDF d'exemple (toujours blanche).
 
 ## Conséquences
-- Le violet du §7 n'est plus utilisé sur le web. L'app mobile garde son thème actuel
-  tant qu'elle n'est pas alignée.
+- Le violet du §7 n'est plus utilisé. L'app mobile reprend les mêmes valeurs dans
+  `apps/mobile/src/constants/theme.ts` (copie, voir l'ADR 0006) : papier, encre, crayon,
+  surligneur, marge rouge, titres en Bricolage Grotesque (polices embarquées dans l'app).
+  React Native n'a pas de bordure pointillée d'un seul côté : le bloc « Complément IA »
+  y est marqué par un trait plus fin, un fond crayon et une pastille pointillée.
 - Les captures d'écran du README ont été refaites avec cette identité.

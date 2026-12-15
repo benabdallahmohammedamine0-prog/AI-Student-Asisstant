@@ -98,11 +98,17 @@ function BlockView({ block }: { block: SummaryBlock }) {
   const fromCourse = block.origin === "document";
   const pages = fromCourse ? pagesOf(block.citations) : [];
   return (
-    <View style={[styles.block, !fromCourse && styles.ai]}>
+    <View
+      style={[
+        styles.block,
+        !fromCourse && styles.ai,
+        fromCourse && block.type === "key_point" && styles.keyPoint,
+      ]}
+    >
       <View style={{ flexDirection: "row", gap: 6, flexWrap: "wrap" }}>
         <Pill label={fromCourse ? t.fromCourse : t.aiSupplement} tone={fromCourse ? "course" : "ai"} />
         {pages.map((p) => (
-          <Pill key={p} label={fill(t.page, { n: p })} tone="neutral" />
+          <Pill key={p} label={fill(t.page, { n: p })} tone="page" />
         ))}
       </View>
       {block.type === "formula" ? (
@@ -126,7 +132,7 @@ function BlockView({ block }: { block: SummaryBlock }) {
 }
 
 const styles = StyleSheet.create({
-  section: { fontSize: 19, fontWeight: "600", color: colors.course },
+  section: { fontSize: 20, fontWeight: "700", color: colors.ink, letterSpacing: -0.3 },
   block: {
     borderStartWidth: 3,
     borderStartColor: colors.course,
@@ -134,14 +140,19 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     gap: 6,
   },
-  ai: { borderStartColor: colors.ai, backgroundColor: colors.aiBg, borderRadius: 4 },
+  // Pencil: thinner grey rule and a light wash (React Native has no one-sided dashes).
+  ai: { borderStartWidth: 2, borderStartColor: colors.ai, backgroundColor: colors.aiBg, paddingVertical: 8 },
+  // Key point: highlighter wash, like a line marked in the notebook.
+  keyPoint: { backgroundColor: colors.highlightSoft, paddingVertical: 8, paddingEnd: 8 },
   formula: {
     textAlign: "center",
     fontSize: 17,
     backgroundColor: colors.white,
     padding: 8,
-    borderRadius: 8,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: colors.border,
     writingDirection: "ltr",
   },
-  mock: { backgroundColor: colors.warningBg, padding: 12, borderRadius: 12, fontSize: 14 },
+  mock: { backgroundColor: colors.warningBg, padding: 12, borderRadius: 8, fontSize: 14 },
 });

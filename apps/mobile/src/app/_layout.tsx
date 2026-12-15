@@ -1,7 +1,12 @@
+import {
+  BricolageGrotesque_600SemiBold,
+  BricolageGrotesque_700Bold,
+  useFonts,
+} from "@expo-google-fonts/bricolage-grotesque";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { View } from "react-native";
-import { colors } from "@/constants/theme";
+import { colors, fonts } from "@/constants/theme";
 import { Loading } from "@/components/ui";
 import { SessionProvider, useSession } from "@/lib/session";
 
@@ -15,8 +20,10 @@ export default function RootLayout() {
 }
 
 function Navigator() {
-  const { ready, user, t } = useSession();
-  if (!ready) {
+  const { ready, user, t, rtl } = useSession();
+  // Heading font files ship inside the app bundle; nothing is fetched at run time.
+  const [fontsLoaded, fontError] = useFonts({ BricolageGrotesque_600SemiBold, BricolageGrotesque_700Bold });
+  if (!ready || (!fontsLoaded && !fontError)) {
     return (
       <View style={{ flex: 1, justifyContent: "center", backgroundColor: colors.paper }}>
         <Loading label={t.loading} />
@@ -26,8 +33,9 @@ function Navigator() {
   return (
     <Stack
       screenOptions={{
-        headerTintColor: colors.violet,
-        headerTitleStyle: { color: colors.ink },
+        headerTintColor: colors.primary,
+        // Latin titles in the notebook face; Arabic keeps the system font.
+        headerTitleStyle: { color: colors.ink, fontFamily: rtl ? undefined : fonts.headingMedium },
         headerStyle: { backgroundColor: colors.paper },
         headerShadowVisible: false,
         contentStyle: { backgroundColor: colors.paper },

@@ -3,6 +3,7 @@ import { Link, Stack, router } from "expo-router";
 import { useCallback, useState } from "react";
 import { Platform, Pressable, View } from "react-native";
 import { Button, Card, ErrorText, Loading, Muted, Screen, T } from "@/components/ui";
+import { colors } from "@/constants/theme";
 import { errorText, fill } from "@/i18n/strings";
 import { api, apiGet } from "@/lib/api";
 import { useSession } from "@/lib/session";
@@ -59,7 +60,7 @@ export default function CoursesScreen() {
         options={{
           headerRight: () => (
             <Link href="/settings" accessibilityLabel={t.settings}>
-              <T style={{ color: "#6654D9", fontWeight: "600" }}>{t.settings}</T>
+              <T style={{ color: colors.primary, fontWeight: "600" }}>{t.settings}</T>
             </Link>
           ),
         }}

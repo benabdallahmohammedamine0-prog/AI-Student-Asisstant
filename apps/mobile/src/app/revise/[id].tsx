@@ -271,5 +271,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 12,
   },
-  flashBack: { borderColor: colors.violet, backgroundColor: "#F1EFFC" },
+  flashBack: { borderColor: colors.primary, backgroundColor: colors.highlightSoft },
 });

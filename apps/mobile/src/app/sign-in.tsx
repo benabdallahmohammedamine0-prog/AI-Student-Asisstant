@@ -39,11 +39,19 @@ export default function SignInScreen() {
   return (
     <Screen>
       <View style={{ height: 40 }} />
-      <View style={styles.mark} accessibilityElementsHidden>
-        <View style={styles.fold} />
+      {/* Notebook-page mark: red margin, one highlighted line, ink lines. */}
+      <View style={styles.mark} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <View style={styles.markMargin} />
+        <View style={[styles.markLine, { top: 12, width: 24, backgroundColor: colors.highlight, height: 9 }]} />
+        <View style={[styles.markLine, { top: 15.5, width: 20 }]} />
+        <View style={[styles.markLine, { top: 28, width: 20 }]} />
+        <View style={[styles.markLine, { top: 38, width: 13 }]} />
       </View>
       <Title>{t.appName}</Title>
-      <T>{t.tagline}</T>
+      <T style={{ fontSize: 18, lineHeight: 28 }}>
+        {/* Highlighter stroke behind the promise, as on the web sign-in page. */}
+        <T style={{ backgroundColor: colors.highlight, color: colors.ink }}>{t.tagline}</T>
+      </T>
       <Choice<Lang>
         options={LANGS.map((l) => ({ value: l, label: LANGUAGE_NAMES[l] }))}
         value={lang}
@@ -126,7 +134,7 @@ const styles = StyleSheet.create({
     minHeight: 48,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 12,
+    borderRadius: 8,
     paddingHorizontal: 14,
     fontSize: 16,
     backgroundColor: colors.white,
@@ -134,20 +142,26 @@ const styles = StyleSheet.create({
   },
   mark: {
     width: 48,
-    height: 58,
-    borderRadius: 8,
+    height: 56,
+    borderRadius: 6,
     backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderWidth: 2,
+    borderColor: colors.ink,
     overflow: "hidden",
   },
-  fold: {
+  markMargin: {
     position: "absolute",
     top: 0,
-    right: 0,
-    width: 18,
-    height: 18,
-    borderBottomLeftRadius: 4,
-    backgroundColor: colors.violet,
+    bottom: 0,
+    left: 10,
+    width: 1.5,
+    backgroundColor: colors.margin,
+  },
+  markLine: {
+    position: "absolute",
+    left: 16,
+    height: 2.5,
+    borderRadius: 2,
+    backgroundColor: colors.primary,
   },
 });
