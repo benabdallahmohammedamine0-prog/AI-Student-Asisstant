@@ -27,6 +27,14 @@ const nextConfig: NextConfig = {
   transpilePackages: ["@ai-study/shared"],
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // Because proxy.ts exists, Next.js buffers request bodies and cuts them at 10 MB
+    // by default, which broke PDF uploads above 10 MB through /api/v1 (the API then
+    // gets a truncated body and the request fails). Match the API's MAX_UPLOAD_MB (50)
+    // plus room for the multipart envelope. Production behind Caddy sends /api/*
+    // straight to the API and never hits this path.
+    proxyClientMaxBodySize: "52mb",
+  },
   async rewrites() {
     return [{ source: "/api/v1/:path*", destination: `${API_INTERNAL_URL}/api/v1/:path*` }];
   },

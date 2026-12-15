@@ -2,126 +2,137 @@
 
 [![CI](https://github.com/benabdallahmohammedamine0-prog/AI-Student-Asisstant/actions/workflows/ci.yml/badge.svg)](https://github.com/benabdallahmohammedamine0-prog/AI-Student-Asisstant/actions/workflows/ci.yml)
 
-Plateforme **gratuite** qui transforme des cours PDF en résumés clairs, schémas et cartes
-mentales, en six langues (français, arabe, anglais, allemand, italien, espagnol), avec
-**chaque idée reliée à sa page source**.
+**English** · [Français](README.fr.md)
 
-> **État : phases 1 (fondations), 2 (authentification) et 3 (import et extraction des PDF) terminées.** Aucun fournisseur
-> IA réel n'est connecté : la couche IA tourne sur un fournisseur `mock` clairement
-> étiqueté : aucun résumé IA n'est encore produit (phase 4). On peut importer des PDF et
-> lire leur texte extrait ; un aperçu des futurs résumés, signalé comme exemple, est sur
-> `/fr/preview`. Voir la [roadmap](docs/development-roadmap.md).
+Upload a course PDF, get a clear summary, diagrams, a quiz and flashcards — in six
+languages — where **every idea points back to the page it came from**. Click a page
+number and the exact passage lights up in the PDF.
 
-## Contenu du dépôt
+![Summary with sources: clicking "p. 1" highlights the passage in the PDF](docs/screenshots/summary-sources.png)
 
-```text
-apps/
-  web/            Next.js 16 · Tailwind 4 · shadcn/ui — dashboard en 6 langues, RTL
-  mobile/         Expo 58 · Expo Router — app iOS/Android (hors workspaces npm)
-packages/
-  shared/         Types et constantes partagés (langues, blocs, citations, couleurs)
-backend/
-  app/            FastAPI · SQLAlchemy 2 · Celery · abstractions IA/stockage/email
-  alembic/        Migrations (schéma initial : 17 tables + pgvector)
-  tests/          Tests unitaires ; tests/eval/ = futur jeu d'évaluation IA
-docs/             Cahier des charges v1.1, exigences, architecture, base, ADR
-docker-compose.yml  PostgreSQL 17 + pgvector, Redis, Mailpit (+ api/worker en profil full)
+## Why it is different
+
+Most AI study tools paraphrase a course and ask you to trust them. This one is built so
+a student can check every line:
+
+- **Sourced summaries.** Each block says whether it comes *from the course* (with its
+  pages) or is an *AI supplement* (an explanation not found in the PDF). Page numbers and
+  highlight boxes come from the PDF extraction, never from the model, so they cannot be
+  hallucinated.
+- **Checked diagrams.** Diagrams and mind maps are Mermaid code written by the AI, then
+  compiled by the server before they are shown. A broken diagram is never displayed.
+- **Practice that teaches.** Quiz corrections and flashcards link to the course page
+  that holds the answer.
+- **Six languages,** including Arabic with a full right-to-left interface; French,
+  English, German, Italian and Spanish.
+- **Scanned PDFs work too,** thanks to OCR.
+
+| Quiz with correction and source page | Flashcards |
+|---|---|
+| ![Quiz: wrong answer in red, right one in green, explanation and course page](docs/screenshots/quiz.png) | ![Flashcard showing the answer and its course page](docs/screenshots/flashcards.png) |
+
+| Diagram checked before display | Arabic, right-to-left |
+|---|---|
+| ![TCP three-way handshake sequence diagram, based on page 1](docs/screenshots/diagram.png) | ![The same summary page with the Arabic interface](docs/screenshots/summary-arabic.png) |
+
+Also included: an **iOS/Android app** (Expo) on the same API, **PDF export** of
+summaries, inline editing and error reporting on each block.
+
+## How it works
+
+```mermaid
+flowchart LR
+    U[Student<br/>web or mobile] --> W[Next.js 16<br/>web app]
+    U --> M[Expo app]
+    W -- /api/v1 --> A[FastAPI]
+    M -- Bearer token --> A
+    A --> P[(PostgreSQL 17<br/>+ pgvector)]
+    A --> R[(Redis)]
+    R --> C[Celery workers]
+    C --> D[Docling + RapidOCR<br/>text, pages, boxes]
+    C --> E[BGE-M3<br/>local embeddings]
+    C --> G[Gemini<br/>summary, quiz, diagrams]
+    C --> X[Chromium<br/>Mermaid check, PDF export]
+    C --> S[(Files: disk or<br/>Cloudflare R2)]
 ```
 
-## Prérequis
+1. **Extraction.** Docling reads the PDF (RapidOCR for scans) and keeps, for every chunk
+   of text, its page and its position on the page.
+2. **Retrieval.** Chunks are embedded locally with BGE-M3 and stored in pgvector.
+3. **Generation.** Gemini receives the relevant chunks and must answer in a strict JSON
+   schema, quoting the passage behind each "from the course" block. The server keeps a
+   citation only if that quote really appears in a chunk it sent, then attaches the real
+   page and box from step 1. A block left without proof is relabelled *AI supplement*.
+4. **Shared cache.** The same course, language and options are generated once, then
+   reused — the free AI quota goes further.
 
-- Node.js 20+ et npm
-- Python 3.12 et [uv](https://docs.astral.sh/uv/)
-- Docker Desktop (PostgreSQL, Redis, Mailpit)
+## Engineering highlights
 
-## Démarrage
+- **220 automated tests** (pytest + PostgreSQL), plus rendering tests in Chromium and an
+  evaluation set of 5 reference PDFs (including an Arabic scan).
+- **CI on every push** (GitHub Actions): backend lint, migrations check, tests; web
+  types, lint and build; mobile types and lint.
+- **Security by default:** server-side sessions in `HttpOnly` cookies, origin checks
+  against cross-site requests, login rate limiting, strict security headers, and a
+  production guard that refuses to start with unsafe settings (plain HTTP, dev
+  passwords, mock AI, local storage…).
+- **No secret in the front end:** the browser and the app never call the AI provider.
+- **Privacy:** users' PDFs are never used to train a model without explicit consent; on
+  the free AI tier, a notice asks before anything is sent.
+- **Production-ready setup:** Docker Compose with Caddy (automatic HTTPS), private
+  Cloudflare R2 storage, nightly database backups — rehearsed end to end.
+- **15 architecture decision records** in [docs/decisions](docs/decisions/).
 
-```powershell
-# 1. Variables d'environnement (valeurs de développement, aucun secret réel)
-Copy-Item .env.example .env
-Copy-Item .env.example backend/.env
+## Tech stack
 
-# 2. Services
-docker compose up -d postgres redis mailpit
+| Area | Tools |
+|---|---|
+| Web | Next.js 16 (App Router), React 19, Tailwind CSS 4, shadcn/ui |
+| Mobile | Expo SDK 58, Expo Router, React Native |
+| API | Python 3.12, FastAPI, SQLAlchemy 2, Alembic, Pydantic |
+| Jobs | Celery, Redis |
+| Data | PostgreSQL 17, pgvector |
+| AI | Google Gemini, BGE-M3 (local), Docling, RapidOCR, Mermaid |
+| Ops | Docker, Caddy, GitHub Actions, uv, Playwright |
 
-# 3. Backend
-cd backend
-uv sync
-uv run playwright install chromium            # compile les schémas Mermaid (une fois)
-uv run alembic upgrade head
-uv run uvicorn app.main:app --reload            # http://localhost:8000/docs
+## Try it with friends
 
-# 4. Worker Celery (autre terminal)
-cd backend
-uv run celery -A app.workers.celery_app worker -Q default,pdf,ai,render --pool=solo
+No server, no domain, no cost: the app runs on your PC and a free
+[Cloudflare Quick Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/)
+gives you an `https://….trycloudflare.com` link to share.
 
-# 5. Web (autre terminal, à la racine)
-npm install
-npm run dev:web                                 # http://localhost:3000
-```
+1. Do the one-time setup in [docs/development.md](docs/development.md) (Docker Desktop,
+   Node.js, Python with uv, `backend/.env`).
+2. Install the tunnel tool once:
+   ```powershell
+   winget install --id Cloudflare.cloudflared
+   ```
+3. Start everything and get the link:
+   ```powershell
+   .\scripts\demo.ps1
+   ```
+4. Stop it all:
+   ```powershell
+   .\scripts\demo-stop.ps1
+   ```
 
-Ouvre http://localhost:3000 : tu arrives sur la connexion. Crée un compte, puis teste
-« Mot de passe oublié » : l'email arrive dans Mailpit (http://localhost:8025).
-Importe un PDF : le worker Celery doit tourner (étape 4). La première analyse télécharge
-les modèles Docling et OCR (quelques centaines de Mo, une seule fois) et prend environ
-une minute ; ensuite, compter 3 à 5 s par page.
-Une fois le PDF analysé, « Générer le résumé » fonctionne d'abord avec le fournisseur
-`mock` (étiqueté « Mode démonstration », ce n'est pas de l'IA). La recherche dans le
-cours utilise BGE-M3 en local : jusqu'à 4,3 Go téléchargés une fois, environ 60 s de chargement
-au démarrage de l'API et du worker.
+The link works while your PC is on, and changes at each start. `-Local` skips the tunnel
+(just `http://localhost:3000`), `-SkipBuild` reuses the last build. With the free
+Gemini tier, the daily AI quota is shared by everyone using your link.
 
-### Tester avec Google Gemini
+## Project status
 
-1. Crée une clé sur https://aistudio.google.com/apikey (compte Google du projet).
-2. Dans `backend/.env` (jamais dans `apps/web`, jamais commité) :
-   `AI_PROVIDER=gemini`, `GEMINI_API_KEY=<ta clé>`, `AI_PROVIDER_MAY_USE_DATA=true`.
-3. Redémarre l'API et le worker. `GET /api/v1/ai/status` doit répondre `configured: true`.
-
-Sur l'offre gratuite, Google peut réutiliser les textes envoyés : l'élève doit cocher un
-accord avant chaque résumé ([ADR 0009](docs/decisions/0009-ai-provider-gemini-test-mode.md)).
-Quota de l'offre gratuite : quelques requêtes par minute ; une erreur 429 est réessayée
-trois fois, puis le résumé passe en échec avec un bouton « Réessayer ».
-
-L'aperçu avec données d'exemple reste visible sans compte sur `/fr/preview`.
-Tout lancer dans Docker, API et worker compris : `docker compose --profile full up -d`.
-
-## Vérifications
-
-La CI GitHub Actions (`.github/workflows/ci.yml`) lance les mêmes contrôles à chaque push
-sur `main` et à chaque pull request : backend (ruff, migrations, tests avec PostgreSQL,
-rendu Chromium), web (types, lint, build) et mobile (types, lint).
-
-```powershell
-npm run test:backend          # pytest (PostgreSQL doit tourner)
-cd backend; uv run pytest -m slow; cd ..   # vrais modèles Docling/OCR, ~5 min
-cd backend; uv run ruff check .; cd ..
-cd backend; uv run python tests/eval/run_eval.py --provider mock; cd ..   # jeu d'évaluation
-npm run typecheck             # TypeScript (web + shared)
-npm run lint:web
-npm run build:web
-```
-
-Disponibilité des services : `GET http://localhost:8000/api/v1/health/ready`. Il indique
-l'état de PostgreSQL (et de pgvector) et de Redis, et rapporte l'IA comme `mock`,
-`not_configured` (fournisseur choisi sans clé) ou `ok`.
-
-## Principes
-
-- **Aucun secret dans le frontend.** Les clés API vivent uniquement dans les variables
-  d'environnement du backend ; le frontend n'appelle jamais un fournisseur IA.
-- **Traçabilité.** Chaque bloc de résumé porte une origine (« Du cours » ou « Complément
-  IA ») et des citations `{page, chunk_id, bbox}` issues de l'extraction, jamais du modèle.
-- **Honnêteté.** Un service non configuré est présenté comme tel (`mock`, bandeau
-  d'exemple, « Bientôt »).
-- **Confidentialité.** Les PDF des utilisateurs ne servent jamais à entraîner un modèle
-  sans consentement explicite.
+Version 1 is complete: all eight phases of the
+[specification](docs/cahier-des-charges-v1.1.md) are built and tested. It is a personal
+project, run locally and shared with friends; it is not hosted publicly. The
+[deployment guide](docs/deployment.md) covers what a public launch would need.
 
 ## Documentation
 
-- [Cahier des charges v1.1](docs/cahier-des-charges-v1.1.md) — source de vérité
-- [Exigences](docs/requirements.md) · [Architecture](docs/architecture.md) ·
-  [Base de données](docs/database.md) · [Roadmap](docs/development-roadmap.md)
-- [Décisions d'architecture](docs/decisions/)
-- [Déploiement](docs/deployment.md) · [Conformité légale](docs/legal.md)
-- Point ouvert restant du §16 : n° 5 (licence de MinerU), seulement si MinerU est un
-  jour utilisé — le projet utilise Docling.
+- [Local development](docs/development.md) · [Deployment](docs/deployment.md) ·
+  [Legal notes](docs/legal.md)
+- [Specification](docs/cahier-des-charges-v1.1.md) · [Requirements](docs/requirements.md) ·
+  [Architecture](docs/architecture.md) · [Database](docs/database.md) ·
+  [Roadmap](docs/development-roadmap.md) · [Decisions](docs/decisions/)
+
+Most project documents are written in French.

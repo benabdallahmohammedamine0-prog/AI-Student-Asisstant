@@ -1,0 +1,173 @@
+﻿<#
+.SYNOPSIS
+  Lance AI Study Assistant sur ce PC et donne un lien https à partager avec des amis.
+
+.DESCRIPTION
+  1. Services Docker (PostgreSQL, Redis, Mailpit).
+  2. Tunnel Cloudflare gratuit (sans compte) : https://xxxx.trycloudflare.com
+  3. API, worker Celery et site web (build de production), avec l'adresse du tunnel
+     autorisée par l'API (protection CSRF).
+  Tout s'arrête avec : .\scripts\demo-stop.ps1
+
+.PARAMETER Local
+  Sans tunnel : seulement http://localhost:3000 (pour essayer seul).
+
+.PARAMETER SkipBuild
+  Réutilise le dernier build du site (plus rapide si le code n'a pas changé).
+
+.EXAMPLE
+  .\scripts\demo.ps1
+  .\scripts\demo.ps1 -Local -SkipBuild
+#>
+param(
+    [switch]$Local,
+    [switch]$SkipBuild
+)
+
+# Native tools (docker, npm, uv) write progress to stderr; Windows PowerShell 5.1 would
+# treat that as a fatal error under "Stop". Exit codes are checked one by one instead.
+$ErrorActionPreference = "Continue"
+$Root = Split-Path -Parent $PSScriptRoot
+$Backend = Join-Path $Root "backend"
+$State = Join-Path $Root ".demo"
+$PidFile = Join-Path $State "pids.txt"
+
+function Write-Step($text) { Write-Host "`n==> $text" -ForegroundColor Cyan }
+function Stop-Demo($message) {
+    Write-Host "`n$message" -ForegroundColor Red
+    if (Test-Path $PidFile) { & (Join-Path $PSScriptRoot "demo-stop.ps1") -Quiet }
+    exit 1
+}
+function Test-PortFree($port) {
+    $used = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue
+    return ($null -eq $used)
+}
+function Start-Logged($name, $file, $arguments, $workdir) {
+    $out = Join-Path $State "$name.log"
+    $err = Join-Path $State "$name.err.log"
+    $p = Start-Process -FilePath $file -ArgumentList $arguments -WorkingDirectory $workdir `
+        -RedirectStandardOutput $out -RedirectStandardError $err -WindowStyle Hidden -PassThru -ErrorAction Stop
+    Add-Content -Path $PidFile -Value "$name $($p.Id)"
+    return $p
+}
+function Wait-Url($url, $seconds) {
+    $deadline = (Get-Date).AddSeconds($seconds)
+    while ((Get-Date) -lt $deadline) {
+        try {
+            $r = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 5 -MaximumRedirection 0
+            if ($r.StatusCode -lt 500) { return $true }
+        } catch {
+            $code = $null
+            if ($_.Exception.Response) { $code = [int]$_.Exception.Response.StatusCode }
+            if ($code -and $code -lt 500) { return $true }
+        }
+        Start-Sleep -Seconds 2
+    }
+    return $false
+}
+
+# --- 0. Vérifications ---------------------------------------------------------
+if (Test-Path $PidFile) {
+    Write-Host "Une démo semble déjà lancée. Arrête-la d'abord : .\scripts\demo-stop.ps1" -ForegroundColor Red
+    exit 1
+}
+New-Item -ItemType Directory -Force -Path $State | Out-Null
+Get-ChildItem $State -Filter *.log -ErrorAction SilentlyContinue | Remove-Item -Force
+
+foreach ($port in 3000, 8000) {
+    if (-not (Test-PortFree $port)) {
+        Write-Host "Le port $port est déjà utilisé (un 'npm run dev:web' ou un uvicorn déjà lancé ?). Ferme-le puis relance." -ForegroundColor Red
+        exit 1
+    }
+}
+if (-not (Test-Path (Join-Path $Backend ".env"))) {
+    Write-Host "backend\.env manquant : copie .env.example vers backend\.env (voir README)." -ForegroundColor Red
+    exit 1
+}
+docker info *> $null
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "Docker ne répond pas : lance Docker Desktop puis relance ce script." -ForegroundColor Red
+    exit 1
+}
+if (-not $Local -and -not (Get-Command cloudflared -ErrorAction SilentlyContinue)) {
+    Write-Host "cloudflared n'est pas installé. Installe-le une fois avec :" -ForegroundColor Yellow
+    Write-Host "    winget install --id Cloudflare.cloudflared" -ForegroundColor Yellow
+    Write-Host "puis ouvre un nouveau terminal. Ou lance sans tunnel : .\scripts\demo.ps1 -Local"
+    exit 1
+}
+
+# --- 1. Services Docker ------------------------------------------------------------
+Write-Step "Services Docker (PostgreSQL, Redis, Mailpit)"
+Push-Location $Root
+docker compose up -d --wait postgres redis mailpit
+$composeOk = $LASTEXITCODE
+Pop-Location
+if ($composeOk -ne 0) { Stop-Demo "docker compose a échoué." }
+
+# --- 2. Tunnel -------------------------------------------------------------------
+$PublicUrl = "http://localhost:3000"
+if (-not $Local) {
+    Write-Step "Tunnel Cloudflare (gratuit, sans compte)"
+    Start-Logged "tunnel" "cloudflared" "tunnel --no-autoupdate --url http://localhost:3000" $Root | Out-Null
+    $deadline = (Get-Date).AddSeconds(60)
+    while ((Get-Date) -lt $deadline -and $PublicUrl -eq "http://localhost:3000") {
+        Start-Sleep -Seconds 1
+        $log = Get-Content (Join-Path $State "tunnel.err.log") -Raw -ErrorAction SilentlyContinue
+        # Quick tunnel names are hyphenated words (e.g. https://calm-river-blue-sky.trycloudflare.com).
+        if ($log -match "https://[a-z0-9]+(?:-[a-z0-9]+)+\.trycloudflare\.com") { $PublicUrl = $Matches[0] }
+    }
+    if ($PublicUrl -eq "http://localhost:3000") {
+        Stop-Demo "Le tunnel n'a pas donné d'adresse (voir .demo\tunnel.err.log)."
+    }
+    Write-Host "Adresse publique : $PublicUrl"
+}
+
+# --- 3. Backend --------------------------------------------------------------------
+Write-Step "Base de données (migrations)"
+$env:PYTHONIOENCODING = "utf-8"
+# The API refuses browser requests from unknown sites: allow the tunnel address.
+$env:CORS_ORIGINS = "[`"http://localhost:3000`",`"$PublicUrl`"]"
+# Links in emails (password reset) must point to the address friends use.
+$env:WEB_URL = $PublicUrl
+Push-Location $Backend
+uv run alembic upgrade head
+$migrateOk = $LASTEXITCODE
+Pop-Location
+if ($migrateOk -ne 0) { Stop-Demo "Les migrations ont échoué." }
+
+Write-Step "API et worker"
+Start-Logged "api" "uv" "run uvicorn app.main:app --port 8000" $Backend | Out-Null
+Start-Logged "worker" "uv" "run celery -A app.workers.celery_app worker -Q default,pdf,ai,render --pool=solo --loglevel=INFO -n demo@%h" $Backend | Out-Null
+
+# --- 4. Site web --------------------------------------------------------------------
+$buildId = Join-Path $Root "apps\web\.next\BUILD_ID"
+if (-not $SkipBuild -or -not (Test-Path $buildId)) {
+    Write-Step "Build du site (1 à 3 minutes)"
+    Push-Location $Root
+    npm run build:web
+    $buildOk = $LASTEXITCODE
+    Pop-Location
+    if ($buildOk -ne 0) { Stop-Demo "Le build du site a échoué." }
+}
+Write-Step "Site web"
+Start-Logged "web" "npm.cmd" "run start --workspace apps/web -- -p 3000" $Root | Out-Null
+
+# --- 5. Attente --------------------------------------------------------------------
+Write-Step "Démarrage (l'API charge le modèle de recherche : jusqu'à 1 minute)"
+if (-not (Wait-Url "http://localhost:8000/api/v1/health" 180)) { Stop-Demo "L'API ne répond pas (voir .demo\api.err.log)." }
+if (-not (Wait-Url "http://localhost:3000/fr/login" 120)) { Stop-Demo "Le site ne répond pas (voir .demo\web.log)." }
+if (-not $Local) {
+    if (-not (Wait-Url "$PublicUrl/fr/login" 60)) { Stop-Demo "Le tunnel ne répond pas (voir .demo\tunnel.err.log)." }
+}
+
+Write-Host ""
+Write-Host "==========================================================" -ForegroundColor Green
+Write-Host " AI Study Assistant est en ligne" -ForegroundColor Green
+Write-Host "   Lien à partager : $PublicUrl" -ForegroundColor Green
+Write-Host "   Emails (mot de passe oublié) : http://localhost:8025"
+Write-Host "   Journaux : .demo\*.log"
+Write-Host ""
+Write-Host " Le lien marche tant que ce PC reste allumé ; il change à chaque lancement."
+Write-Host " Quota Gemini gratuit partagé entre tous : un même cours n'est généré qu'une fois."
+Write-Host " Arrêter : .\scripts\demo-stop.ps1"
+Write-Host "==========================================================" -ForegroundColor Green

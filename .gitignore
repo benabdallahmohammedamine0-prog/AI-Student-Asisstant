@@ -34,3 +34,6 @@ Thumbs.db
 
 # AI evaluation reports (spec §6.5)
 backend/tests/eval/reports/
+
+# local demo (scripts/demo.ps1): logs and process ids
+.demo/
