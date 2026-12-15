@@ -81,7 +81,7 @@ flowchart LR
   the free AI tier, a notice asks before anything is sent.
 - **Production-ready setup:** Docker Compose with Caddy (automatic HTTPS), private
   Cloudflare R2 storage, nightly database backups — rehearsed end to end.
-- **15 architecture decision records** in [docs/decisions](docs/decisions/).
+- **16 architecture decision records** in [docs/decisions](docs/decisions/).
 
 ## Tech stack
 

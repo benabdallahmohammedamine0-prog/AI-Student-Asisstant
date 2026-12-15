@@ -87,7 +87,7 @@ flowchart LR
 - **Prêt pour la production :** Docker Compose avec Caddy (HTTPS automatique), stockage
   privé sur Cloudflare R2, sauvegarde de la base chaque nuit — répétition complète
   réussie.
-- **15 décisions d'architecture** documentées dans [docs/decisions](docs/decisions/).
+- **16 décisions d'architecture** documentées dans [docs/decisions](docs/decisions/).
 
 ## Technologies
 

@@ -10,8 +10,9 @@ import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { LegalLinks } from "@/components/legal/legal-page";
 
 /**
- * Two-panel frame for sign-in pages. The ink panel repeats the product promise
- * with a real-looking summary block: course text, its origin, its page.
+ * Two-panel frame for sign-in pages. The left page of the notebook repeats the
+ * product promise: the tagline gets one highlighter stroke on load, and a sample
+ * block shows the two inks of a summary, course (pen) and AI supplement (pencil).
  */
 export function AuthShell({
   dict,
@@ -24,37 +25,46 @@ export function AuthShell({
 }) {
   return (
     <div className="grid min-h-dvh lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <aside className="relative hidden flex-col justify-between overflow-hidden bg-sidebar p-10 text-sidebar-foreground lg:flex">
+      <aside className="relative hidden flex-col justify-between overflow-hidden border-e-2 border-foreground/85 bg-sidebar p-10 ps-16 lg:flex">
+        <span aria-hidden="true" className="absolute inset-y-0 start-10 w-[1.5px] bg-margin/60" />
         <Link
           href={`/${locale}/login`}
-          className="w-fit rounded-lg focus-visible:ring-3 focus-visible:ring-sidebar-ring focus-visible:outline-none"
+          className="w-fit rounded-md focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
         >
           <Logo />
         </Link>
 
         <div className="max-w-md">
-          <p className="text-[1.75rem] leading-snug font-semibold tracking-tight text-balance text-white">
-            {dict.auth.brandLine}
+          <p className="font-heading text-[2.1rem] leading-[1.15] font-bold tracking-tight text-balance text-foreground">
+            <span className="highlight highlight-sweep">{dict.auth.brandLine}</span>
           </p>
           <figure
-            className="mt-10 rounded-2xl border border-sidebar-border bg-sidebar-accent p-5"
+            className="mt-10 -rotate-1 rounded-md border border-border bg-card p-5 shadow-[4px_4px_0_var(--grid)]"
             aria-hidden="true"
           >
-            <div className="flex items-center gap-2">
-              <OriginBadge origin="document" label={dict.trace.fromCourse} />
-              <span className="inline-flex h-6 items-center rounded-full border border-[#7fb0ff]/40 px-2 text-xs font-medium text-[#7fb0ff] tabular-nums">
-                {format(dict.trace.page, { n: 12 })}
-              </span>
+            <div className="border-s-[3px] border-origin-course ps-3">
+              <div className="flex items-center gap-2">
+                <OriginBadge origin="document" label={dict.trace.fromCourse} />
+                <span className="inline-flex h-6 items-center rounded-[4px] border-[1.5px] border-origin-course bg-highlight px-2 text-xs font-semibold text-on-highlight tabular-nums">
+                  {format(dict.trace.page, { n: 12 })}
+                </span>
+              </div>
+              <div className="mt-3 space-y-2">
+                <span className="block h-1.5 w-11/12 rounded-full bg-origin-course/70" />
+                <span className="block h-1.5 w-9/12 rounded-full bg-origin-course/45" />
+              </div>
             </div>
-            <div className="mt-4 space-y-2">
-              <span className="block h-2 w-11/12 rounded-full bg-white/25" />
-              <span className="block h-2 w-10/12 rounded-full bg-white/15" />
-              <span className="block h-2 w-7/12 rounded-full bg-white/15" />
+            <div className="mt-5 border-s-[3px] border-dashed border-origin-ai/70 ps-3">
+              <OriginBadge origin="ai_supplement" label={dict.trace.aiSupplement} />
+              <div className="mt-3 space-y-2">
+                <span className="block h-1.5 w-10/12 rounded-full bg-origin-ai/35" />
+                <span className="block h-1.5 w-6/12 rounded-full bg-origin-ai/25" />
+              </div>
             </div>
           </figure>
         </div>
 
-        <p className="text-sm text-sidebar-foreground/70">{dict.auth.registerSubtitle}</p>
+        <p className="text-sm text-muted-foreground">{dict.auth.registerSubtitle}</p>
       </aside>
 
       <div className="flex flex-col">

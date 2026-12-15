@@ -52,7 +52,7 @@ export function MobileNav({ label, children }: { label: string; children: ReactN
                 variant="ghost"
                 size="icon"
                 aria-label="×"
-                className="absolute end-3 top-5 size-8 text-sidebar-foreground hover:bg-sidebar-accent hover:text-white"
+                className="absolute end-3 top-5 size-8 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                 onClick={() => setOpen(false)}
               >
                 <X className="size-4" aria-hidden="true" />

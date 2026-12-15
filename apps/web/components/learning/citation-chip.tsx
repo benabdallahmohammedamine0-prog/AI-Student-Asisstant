@@ -21,10 +21,10 @@ export function CitationChip({
       aria-label={description}
       aria-pressed={active}
       className={cn(
-        "inline-flex h-6 items-center rounded-full border px-2 text-xs font-medium tabular-nums transition-colors",
-        "border-origin-course/30 text-origin-course hover:bg-origin-course-soft",
+        "inline-flex h-6 items-center rounded-[4px] border-[1.5px] px-2 text-xs font-semibold tabular-nums transition-colors",
+        "border-origin-course/60 text-origin-course hover:border-origin-course hover:bg-highlight hover:text-on-highlight",
         "focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-        active && "border-origin-course bg-origin-course-soft",
+        active && "border-origin-course bg-highlight text-on-highlight",
         className,
       )}
       {...props}

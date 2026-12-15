@@ -20,3 +20,4 @@ n'est jamais modifiée : on en écrit une nouvelle qui la remplace.
 | [0013](0013-open-points-minors-r2-brevo.md) | Mineurs sans condition d'âge, Cloudflare R2, Brevo | Acceptée |
 | [0014](0014-quiz-flashcards-server-checked.md) | Quiz et flashcards vérifiés et corrigés par le serveur | Acceptée |
 | [0015](0015-mobile-bearer-sessions.md) | Mobile : mêmes sessions serveur en jeton porteur | Acceptée |
+| [0016](0016-visual-identity-cahier.md) | Identité visuelle « Cahier » (remplace la palette du §7) | Acceptée |

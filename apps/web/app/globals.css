@@ -5,15 +5,16 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * AI Study Assistant design tokens (spec §7).
- * Violet = actions and identity. Blue = provenance "from the course" and links.
- * Ink (#17152B) = text and the navigation rail. Paper = cool lavender canvas.
+ * "Cahier" design tokens: a school notebook.
+ * Ink blue = actions and what comes from the course (pen). Graphite = AI supplements
+ * (pencil). Highlighter yellow = the cited passage only. Red = the margin rule and errors.
+ * Paper = cool white with a faint grid.
  */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-heading);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -39,6 +40,10 @@
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
   --color-success: var(--success);
+  --color-highlight: var(--highlight);
+  --color-on-highlight: var(--on-highlight);
+  --color-margin: var(--margin);
+  --color-grid: var(--grid);
   --color-warning: var(--warning);
 
   /* Provenance colours (spec §7 badges): never used without a text label. */
@@ -56,79 +61,100 @@
 
 :root {
   --font-sans: var(--font-plex), var(--font-plex-arabic), system-ui, sans-serif;
+  --font-heading: var(--font-bricolage), var(--font-plex-arabic), system-ui, sans-serif;
 
-  --background: #f6f5fb;
-  --foreground: #17152b;
+  --background: #fbfcff;
+  --foreground: #16213e;
   --card: #ffffff;
-  --card-foreground: #17152b;
+  --card-foreground: #16213e;
   --popover: #ffffff;
-  --popover-foreground: #17152b;
-  --primary: #6654d9;
+  --popover-foreground: #16213e;
+  --primary: #1b3fa0;
   --primary-foreground: #ffffff;
-  --secondary: #eeecf8;
-  --secondary-foreground: #2a2650;
-  --muted: #efeef6;
-  --muted-foreground: #615e7d;
-  --accent: #efecfd;
-  --accent-foreground: #3d2fa6;
-  --destructive: #c8384b;
-  --success: #1f8a5b;
-  --warning: #b66a00;
-  --border: #e4e2f0;
-  --input: #dcd9ec;
-  --ring: #6654d9;
-  --radius: 0.75rem;
+  --secondary: #eef2fb;
+  --secondary-foreground: #16213e;
+  --muted: #f1f4fa;
+  --muted-foreground: #4a5578;
+  --accent: #e8eefb;
+  --accent-foreground: #142f7a;
+  --destructive: #c9363b;
+  --success: #1f7a4f;
+  --warning: #a35f00;
+  --border: #d9e0ef;
+  --input: #c9d2e6;
+  --ring: #1b3fa0;
+  --radius: 0.5rem;
 
-  --origin-course: #1f5fd6;
-  --origin-course-soft: #e8f0fe;
-  --origin-ai: #5443c9;
-  --origin-ai-soft: #efecfd;
+  --highlight: #ffe66b;
+  --on-highlight: #16213e;
+  /* How strong the highlighter stroke is behind running text. */
+  --highlight-strength: 75%;
+  --margin: #e5484d;
+  --grid: #e6ebf6;
 
-  --sidebar: #17152b;
-  --sidebar-foreground: #c9c6e0;
-  --sidebar-primary: #8d7ff0;
+  --origin-course: #1b3fa0;
+  --origin-course-soft: #e8eefb;
+  --origin-ai: #5b6478;
+  --origin-ai-soft: #eef0f4;
+
+  --sidebar: #f4f6fc;
+  --sidebar-foreground: #3a4566;
+  --sidebar-primary: #1b3fa0;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #24213f;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #2b2848;
-  --sidebar-ring: #8d7ff0;
+  --sidebar-accent: #ffffff;
+  --sidebar-accent-foreground: #16213e;
+  --sidebar-border: #d9e0ef;
+  --sidebar-ring: #1b3fa0;
 }
 
 [dir="rtl"] {
   --font-sans: var(--font-plex-arabic), var(--font-plex), system-ui, sans-serif;
+  --font-heading: var(--font-plex-arabic), var(--font-bricolage), system-ui, sans-serif;
 }
 
+/* The same notebook at night: blue-black paper, chalk-white ink. */
 .dark {
-  --background: #100e20;
-  --foreground: #f1f0fa;
-  --card: #1a1830;
-  --card-foreground: #f1f0fa;
-  --popover: #1f1d38;
-  --popover-foreground: #f1f0fa;
-  --primary: #7c6cf0;
-  --primary-foreground: #ffffff;
-  --secondary: #262343;
-  --secondary-foreground: #e6e3fb;
-  --muted: #23203c;
-  --muted-foreground: #a7a3c6;
-  --accent: #2a2650;
-  --accent-foreground: #e6e3fb;
-  --destructive: #f0687a;
-  --success: #4cc38a;
-  --warning: #f0b04a;
-  --border: #2c2948;
-  --input: #34315a;
-  --ring: #8d7ff0;
+  --background: #0e1322;
+  --foreground: #e8ecf7;
+  --card: #151b2e;
+  --card-foreground: #e8ecf7;
+  --popover: #1a2136;
+  --popover-foreground: #e8ecf7;
+  --primary: #8ea8ff;
+  --primary-foreground: #0e1322;
+  --secondary: #1c2440;
+  --secondary-foreground: #e8ecf7;
+  --muted: #182039;
+  --muted-foreground: #a3adc9;
+  --accent: #1f2a4d;
+  --accent-foreground: #dfe6ff;
+  --destructive: #ff6b70;
+  --success: #4fcb8d;
+  --warning: #f2b54a;
+  --border: #263050;
+  --input: #2e3a60;
+  --ring: #8ea8ff;
 
-  --origin-course: #7fb0ff;
-  --origin-course-soft: #18294a;
-  --origin-ai: #b4a9ff;
-  --origin-ai-soft: #2a2552;
+  --highlight: #e9c642;
+  --on-highlight: #16213e;
+  /* At night the stroke is fainter, so chalk-white text keeps its contrast. */
+  --highlight-strength: 40%;
+  --margin: #ff6b70;
+  --grid: #161d33;
 
-  --sidebar: #0b0a17;
-  --sidebar-foreground: #b9b5d6;
-  --sidebar-accent: #1c1a33;
-  --sidebar-border: #221f3b;
+  --origin-course: #8ea8ff;
+  --origin-course-soft: #1c2747;
+  --origin-ai: #aab3c8;
+  --origin-ai-soft: #1e2436;
+
+  --sidebar: #11172a;
+  --sidebar-foreground: #b4bdd6;
+  --sidebar-primary: #8ea8ff;
+  --sidebar-primary-foreground: #0e1322;
+  --sidebar-accent: #1a2240;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #232c4a;
+  --sidebar-ring: #8ea8ff;
 }
 
 @layer base {
@@ -141,11 +167,58 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
+    /* Squared notebook paper; fixed so the grid does not slide while reading. */
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+    background-attachment: fixed;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.015em;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--highlight) 70%, transparent);
+    color: var(--foreground);
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
+}
+
+/* Highlighter: a translucent stroke behind text, as on paper. */
+@utility highlight {
+  background-image: linear-gradient(
+    transparent 12%,
+    color-mix(in oklab, var(--highlight) var(--highlight-strength), transparent) 12%,
+    color-mix(in oklab, var(--highlight) var(--highlight-strength), transparent) 88%,
+    transparent 88%
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding-inline: 0.15em;
+}
+
+/* The one orchestrated motion of the site: the highlighter sweeps the sign-in line once. */
+@keyframes highlight-sweep {
+  from {
+    background-size: 0% 100%;
+  }
+  to {
+    background-size: 100% 100%;
+  }
+}
+@utility highlight-sweep {
+  animation: highlight-sweep 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.35s both;
+}
+[dir="rtl"] .highlight {
+  background-position: right;
 }
 
 @media (prefers-reduced-motion: reduce) {

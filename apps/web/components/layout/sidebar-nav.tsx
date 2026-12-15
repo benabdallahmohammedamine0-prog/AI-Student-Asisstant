@@ -14,10 +14,10 @@ interface SidebarNavProps {
   activeKey?: string;
 }
 
-/** Ink navigation rail. Used as the desktop sidebar and inside the mobile drawer. */
+/** Paper navigation rail. Used as the desktop sidebar and inside the mobile drawer. */
 export function SidebarNav({ dict, locale, quota, activeKey = "dashboard" }: SidebarNavProps) {
   return (
-    <div className="flex h-full flex-col gap-8 bg-sidebar px-4 py-6 text-sidebar-foreground">
+    <div className="flex h-full flex-col gap-8 border-e border-sidebar-border bg-sidebar px-4 py-6 text-sidebar-foreground">
       <Link
         href={`/${locale}`}
         className="rounded-lg px-2 focus-visible:ring-3 focus-visible:ring-sidebar-ring focus-visible:outline-none"
@@ -38,7 +38,7 @@ export function SidebarNav({ dict, locale, quota, activeKey = "dashboard" }: Sid
                 )}
               </>
             );
-            const base = "flex h-9 items-center gap-3 rounded-lg px-2.5 text-sm";
+            const base = "flex h-9 items-center gap-3 rounded-md border border-transparent px-2.5 text-sm";
             return (
               <li key={key}>
                 {available ? (
@@ -49,7 +49,8 @@ export function SidebarNav({ dict, locale, quota, activeKey = "dashboard" }: Sid
                       base,
                       "transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
                       "focus-visible:ring-3 focus-visible:ring-sidebar-ring focus-visible:outline-none",
-                      active && "bg-sidebar-accent font-medium text-white",
+                      active &&
+                        "border-sidebar-border bg-sidebar-accent font-semibold text-sidebar-accent-foreground shadow-[inset_3px_0_0_var(--sidebar-primary)] rtl:shadow-[inset_-3px_0_0_var(--sidebar-primary)]",
                     )}
                   >
                     {content}
@@ -71,9 +72,9 @@ export function SidebarNav({ dict, locale, quota, activeKey = "dashboard" }: Sid
       {quota && (
         <section
           aria-labelledby="quota-title"
-          className="rounded-xl border border-sidebar-border p-3.5"
+          className="rounded-md border border-sidebar-border bg-sidebar-accent p-3.5"
         >
-          <h2 id="quota-title" className="text-xs font-medium text-white">
+          <h2 id="quota-title" className="text-xs font-medium text-sidebar-accent-foreground">
             {dict.quota.title}
           </h2>
           <p className="mt-1 text-sm tabular-nums">
@@ -85,7 +86,7 @@ export function SidebarNav({ dict, locale, quota, activeKey = "dashboard" }: Sid
             aria-valuemin={0}
             aria-valuemax={quota.limit}
             aria-valuenow={quota.used}
-            className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-sidebar-accent"
+            className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-sidebar-border"
           >
             <div
               className="h-full rounded-full bg-sidebar-primary"

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { Bricolage_Grotesque, IBM_Plex_Sans, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { directionOf } from "@ai-study/shared";
 import { locales } from "@/i18n/config";
@@ -19,6 +19,14 @@ const plexArabic = IBM_Plex_Sans_Arabic({
   variable: "--font-plex-arabic",
 });
 
+// Headings: a lively grotesque with a notebook-title feel. Latin only; Arabic
+// headings fall back to Plex Arabic through --font-heading (globals.css).
+const bricolage = Bricolage_Grotesque({
+  subsets: ["latin", "latin-ext"],
+  weight: ["500", "600", "700"],
+  variable: "--font-bricolage",
+});
+
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }
@@ -36,7 +44,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
     <html
       lang={locale}
       dir={dir}
-      className={`${plex.variable} ${plexArabic.variable}`}
+      className={`${plex.variable} ${plexArabic.variable} ${bricolage.variable}`}
       suppressHydrationWarning // the theme script adds the "dark" class before hydration
     >
       <head>

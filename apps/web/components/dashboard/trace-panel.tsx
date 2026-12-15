@@ -119,7 +119,7 @@ export function TracePanel({ dict, trace }: { dict: Dictionary; trace: typeof pr
             viewBox={`0 0 ${PAGE_W} ${PAGE_H}`}
             role="img"
             aria-label={format(dict.trace.pageOf, { n: trace.page })}
-            className="w-full rounded-md bg-white shadow-[0_1px_2px_rgba(23,21,43,0.08),0_8px_24px_-12px_rgba(23,21,43,0.25)]"
+            className="w-full rounded-md bg-white shadow-[0_1px_2px_rgba(22,33,62,0.08),0_8px_24px_-12px_rgba(22,33,62,0.25)]"
           >
             {LINES.map(([top, width]) => (
               <rect
@@ -129,7 +129,7 @@ export function TracePanel({ dict, trace }: { dict: Dictionary; trace: typeof pr
                 width={((PAGE_W - 112) * width) / 100}
                 height={top === 70 || top === 230 ? 14 : 7}
                 rx={3}
-                fill="#17152B"
+                fill="#16213E"
                 opacity={top === 70 || top === 230 ? 0.55 : 0.14}
               />
             ))}
@@ -139,11 +139,10 @@ export function TracePanel({ dict, trace }: { dict: Dictionary; trace: typeof pr
                 y={activeBox[1] - 8}
                 width={activeBox[2] - activeBox[0] + 16}
                 height={activeBox[3] - activeBox[1] + 16}
-                rx={8}
-                fill="#3478F6"
-                fillOpacity={0.14}
-                stroke="#3478F6"
-                strokeWidth={3}
+                rx={3}
+                fill="#FFE66B"
+                fillOpacity={0.7}
+                style={{ mixBlendMode: "multiply" }}
                 className="transition-[y,height] duration-300 ease-out"
               />
             )}

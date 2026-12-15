@@ -371,9 +371,9 @@ function BlockCard({
     <div
       data-origin={block.origin}
       className={cn(
-        "group flex flex-col gap-2.5 rounded-xl border-s-[3px] py-1 ps-4",
-        fromCourse ? "border-origin-course" : "border-origin-ai",
-        block.type === "key_point" && "bg-muted/40 py-3 pe-3",
+        "group flex flex-col gap-2.5 border-s-[3px] py-1 ps-4",
+        fromCourse ? "border-origin-course" : "border-dashed border-origin-ai/70",
+        block.type === "key_point" && "rounded-e-md bg-highlight/20 py-3 pe-3",
       )}
     >
       <div className="flex flex-wrap items-center gap-1.5">

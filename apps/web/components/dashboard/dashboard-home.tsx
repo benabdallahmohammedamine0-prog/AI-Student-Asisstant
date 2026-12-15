@@ -77,7 +77,7 @@ export function DashboardHome({
         </section>
       )}
 
-      <ToolList dict={dict} className="lg:grid-cols-3" />
+      <ToolList dict={dict} locale={locale} className="lg:grid-cols-3" />
     </div>
   );
 }

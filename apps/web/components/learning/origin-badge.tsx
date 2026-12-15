@@ -21,10 +21,11 @@ export function OriginBadge({
     <span
       data-origin={origin}
       className={cn(
-        "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium",
+        "inline-flex items-center gap-1 rounded-[4px] border px-1.5 py-0.5 text-xs font-medium",
+        // Course = ink (solid), AI supplement = pencil (dashed): shape, colour and label.
         fromCourse
-          ? "bg-origin-course-soft text-origin-course"
-          : "bg-origin-ai-soft text-origin-ai",
+          ? "border-origin-course/25 bg-origin-course-soft text-origin-course"
+          : "border-dashed border-origin-ai/50 bg-origin-ai-soft text-origin-ai",
         className,
       )}
     >
