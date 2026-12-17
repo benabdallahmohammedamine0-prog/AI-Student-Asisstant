@@ -3,8 +3,6 @@
 import { useEffect, useState } from "react";
 import {
   Check,
-  ChevronLeft,
-  ChevronRight,
   GraduationCap,
   Layers,
   ListChecks,
@@ -16,18 +14,15 @@ import {
 } from "lucide-react";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { format } from "@/i18n/format";
-import { apiGet, apiPost, apiPut } from "@/lib/api";
+import { apiGet, apiPost } from "@/lib/api";
 import type { AIStatus } from "@/lib/summaries";
-import type { Flashcard, Quiz, QuizResult, RevisionState } from "@/lib/revision";
-import { type VisualCitation, pagesOf } from "@/lib/visuals";
-import { CitationChip } from "@/components/learning/citation-chip";
+import type { Quiz, QuizResult, RevisionState } from "@/lib/revision";
+import { CardDeck, type OnPage, Pages } from "@/components/revision/card-deck";
 import { usePoll } from "@/components/library/use-poll";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const generating = (s: RevisionState) => s.status === "pending" || s.status === "running";
-
-type OnPage = (key: string, page: number) => void;
 
 /**
  * Quiz and flashcards of one summary (spec §4.8). Every question and card names the
@@ -35,12 +30,14 @@ type OnPage = (key: string, page: number) => void;
  */
 export function RevisionPanel({
   dict,
+  locale,
   summaryId,
   language,
   onPage,
   describeError,
 }: {
   dict: Dictionary;
+  locale: string;
   summaryId: string;
   language: string;
   onPage: OnPage;
@@ -167,7 +164,11 @@ export function RevisionPanel({
 
       {state.status === "done" && state.quiz && (
         <div className="flex flex-col gap-4">
-          <div role="tablist" aria-label={t.title} className="flex w-fit gap-1 rounded-xl bg-muted p-1">
+          <div
+            role="tablist"
+            aria-label={t.title}
+            className="flex w-fit gap-1 rounded-xl bg-muted p-1"
+          >
             {(
               [
                 ["quiz", ListChecks, format(t.quizTab, { n: state.quiz.questions.length })],
@@ -202,8 +203,9 @@ export function RevisionPanel({
           ) : (
             <CardDeck
               dict={dict}
+              locale={locale}
               cards={state.flashcards}
-              language={language}
+              language={() => language}
               onPage={onPage}
               onChange={(card) =>
                 setState((s) => ({
@@ -216,34 +218,6 @@ export function RevisionPanel({
         </div>
       )}
     </section>
-  );
-}
-
-function Pages({
-  id,
-  citations,
-  dict,
-  onPage,
-}: {
-  id: string;
-  citations: VisualCitation[];
-  dict: Dictionary;
-  onPage: OnPage;
-}) {
-  const pages = pagesOf(citations);
-  if (pages.length === 0) return null;
-  return (
-    <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-      <span>{dict.revision.fromPages}</span>
-      {pages.map((page) => (
-        <CitationChip
-          key={page}
-          label={format(dict.summary.citation, { n: page })}
-          description={format(dict.summary.citationLabel, { n: page })}
-          onClick={() => onPage(`${id}-${page}`, page)}
-        />
-      ))}
-    </div>
   );
 }
 
@@ -272,7 +246,12 @@ function QuizPlayer({
     setSending(false);
     if (r.ok) {
       setResult(r.data);
-      onScored({ ...quiz, last_score: r.data.score, best_score: r.data.best_score, attempts: r.data.attempts });
+      onScored({
+        ...quiz,
+        last_score: r.data.score,
+        best_score: r.data.best_score,
+        attempts: r.data.attempts,
+      });
     }
   }
 
@@ -285,7 +264,11 @@ function QuizPlayer({
     <div className="flex flex-col gap-4">
       <p className="text-sm text-muted-foreground">
         {quiz.best_score !== null
-          ? format(t.best, { score: quiz.best_score, total: quiz.questions.length, n: quiz.attempts })
+          ? format(t.best, {
+              score: quiz.best_score,
+              total: quiz.questions.length,
+              n: quiz.attempts,
+            })
           : t.howTo}
       </p>
       <ol className="flex flex-col gap-4">
@@ -319,8 +302,18 @@ function QuizPlayer({
                           shown && !right && !wrong && "opacity-60",
                         )}
                       >
-                        {right && <Check className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />}
-                        {wrong && <X className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />}
+                        {right && (
+                          <Check
+                            className="mt-0.5 size-4 shrink-0 text-success"
+                            aria-hidden="true"
+                          />
+                        )}
+                        {wrong && (
+                          <X
+                            className="mt-0.5 size-4 shrink-0 text-destructive"
+                            aria-hidden="true"
+                          />
+                        )}
                         <span>{option}</span>
                         {right && <span className="sr-only">{t.correct}</span>}
                         {wrong && <span className="sr-only">{t.incorrect}</span>}
@@ -367,111 +360,6 @@ function QuizPlayer({
           </>
         )}
       </div>
-    </div>
-  );
-}
-
-function CardDeck({
-  dict,
-  cards,
-  language,
-  onPage,
-  onChange,
-}: {
-  dict: Dictionary;
-  cards: Flashcard[];
-  language: string;
-  onPage: OnPage;
-  onChange: (card: Flashcard) => void;
-}) {
-  const t = dict.revision;
-  const [onlyToReview, setOnlyToReview] = useState(false);
-  const [index, setIndex] = useState(0);
-  const [flipped, setFlipped] = useState(false);
-  const deck = onlyToReview ? cards.filter((c) => !c.known) : cards;
-  const known = cards.filter((c) => c.known).length;
-  const card = deck[Math.min(index, Math.max(deck.length - 1, 0))];
-
-  function go(step: number) {
-    setFlipped(false);
-    setIndex((i) => (deck.length ? (i + step + deck.length) % deck.length : 0));
-  }
-
-  async function mark(value: boolean) {
-    if (!card) return;
-    const r = await apiPut<Flashcard>(`/flashcards/${card.id}/known`, { known: value });
-    if (r.ok) {
-      onChange(r.data);
-      setFlipped(false);
-      if (!(onlyToReview && value)) go(1); // in "to review" mode the card leaves the deck
-    }
-  }
-
-  return (
-    <div className="flex max-w-2xl flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-        <span className="text-muted-foreground">{format(t.knownCount, { n: known, total: cards.length })}</span>
-        <label className="flex items-center gap-2">
-          <input
-            type="checkbox"
-            checked={onlyToReview}
-            onChange={(e) => {
-              setOnlyToReview(e.target.checked);
-              setIndex(0);
-              setFlipped(false);
-            }}
-            className="size-4 accent-primary"
-          />
-          {t.onlyToReview}
-        </label>
-      </div>
-
-      {card ? (
-        <>
-          <button
-            type="button"
-            onClick={() => setFlipped((f) => !f)}
-            aria-label={flipped ? t.showFront : t.showBack}
-            className={cn(
-              "flex min-h-52 flex-col items-center justify-center gap-3 rounded-2xl border p-8 text-center",
-              "transition-colors motion-reduce:transition-none",
-              flipped ? "border-primary/50 bg-primary/5" : "bg-card hover:bg-muted/30",
-            )}
-          >
-            <span className="text-xs font-medium text-muted-foreground">
-              {flipped ? t.back : t.front}
-            </span>
-            <span dir="auto" lang={language} aria-live="polite" className={cn(flipped ? "text-base" : "text-xl font-semibold")}>
-              {flipped ? card.back : card.front}
-            </span>
-            {!flipped && <span className="text-xs text-muted-foreground">{t.tapToFlip}</span>}
-          </button>
-          {flipped && <Pages id={card.id} citations={card.citations} dict={dict} onPage={onPage} />}
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <Button variant="ghost" size="sm" onClick={() => go(-1)} aria-label={t.previous}>
-              <ChevronLeft className="rtl:rotate-180" aria-hidden="true" />
-            </Button>
-            <span className="text-sm text-muted-foreground">
-              {format(t.position, { n: Math.min(index, deck.length - 1) + 1, total: deck.length })}
-            </span>
-            <Button variant="ghost" size="sm" onClick={() => go(1)} aria-label={t.next}>
-              <ChevronRight className="rtl:rotate-180" aria-hidden="true" />
-            </Button>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" onClick={() => mark(false)}>
-              <RotateCcw aria-hidden="true" />
-              {t.toReview}
-            </Button>
-            <Button onClick={() => mark(true)}>
-              <Check aria-hidden="true" />
-              {t.iKnew}
-            </Button>
-          </div>
-        </>
-      ) : (
-        <p className="rounded-2xl border bg-card p-6 text-sm">{t.allKnown}</p>
-      )}
     </div>
   );
 }

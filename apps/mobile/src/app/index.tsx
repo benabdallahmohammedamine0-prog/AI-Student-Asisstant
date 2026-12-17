@@ -7,7 +7,7 @@ import { colors } from "@/constants/theme";
 import { errorText, fill } from "@/i18n/strings";
 import { api, apiGet } from "@/lib/api";
 import { useSession } from "@/lib/session";
-import type { Course, DocumentSummary } from "@/lib/types";
+import type { Course, DocumentSummary, DueOut } from "@/lib/types";
 import { useLoad, usePoll } from "@/lib/use-poll";
 
 const MAX_MB = 50;
@@ -16,13 +16,15 @@ const MAX_MB = 50;
 export default function CoursesScreen() {
   const { t } = useSession();
   const [courses, setCourses] = useState<Course[] | null>(null);
+  const [due, setDue] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const r = await apiGet<Course[]>("/courses");
+    const [r, today] = await Promise.all([apiGet<Course[]>("/courses"), apiGet<DueOut>("/revision/due")]);
     if (r.ok) setCourses(r.data);
     else setError(errorText(t, r.code));
+    if (today.ok) setDue(today.data.total);
   }, [t]);
 
   useLoad(load);
@@ -65,6 +67,14 @@ export default function CoursesScreen() {
           ),
         }}
       />
+      {due > 0 && (
+        <Pressable accessibilityRole="link" onPress={() => router.push("/today")}>
+          <Card>
+            <T style={{ fontWeight: "600" }}>{t.todayTitle}</T>
+            <Muted>{fill(t.todayBanner, { n: due })}</Muted>
+          </Card>
+        </Pressable>
+      )}
       <Button label={busy ? t.uploading : t.upload} onPress={upload} busy={busy} />
       {error && <ErrorText>{error}</ErrorText>}
       {courses === null && !error && <Loading label={t.loading} />}

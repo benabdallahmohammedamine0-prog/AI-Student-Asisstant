@@ -23,6 +23,9 @@ a student can check every line:
   compiled by the server before they are shown. A broken diagram is never displayed.
 - **Practice that teaches.** Quiz corrections and flashcards link to the course page
   that holds the answer.
+- **Spaced repetition.** Flashcards are scheduled with FSRS: answer "again", "hard",
+  "good" or "easy" and each card comes back when you are about to forget it. "Today's
+  review" gathers the due cards from every course.
 - **An AI tutor that shows its sources.** Ask a question about a course: each answer
   block from the course links to its page, and the tutor says plainly when the course
   does not answer. "Simpler" and "An example" rework the same passages.
@@ -101,7 +104,7 @@ flowchart LR
   the free AI tier, a notice asks before anything is sent.
 - **Production-ready setup:** Docker Compose with Caddy (automatic HTTPS), private
   Cloudflare R2 storage, nightly database backups — rehearsed end to end.
-- **17 architecture decision records** in [docs/decisions](docs/decisions/).
+- **18 architecture decision records** in [docs/decisions](docs/decisions/).
 
 ## Tech stack
 
@@ -112,7 +115,7 @@ flowchart LR
 | API | Python 3.12, FastAPI, SQLAlchemy 2, Alembic, Pydantic |
 | Jobs | Celery, Redis |
 | Data | PostgreSQL 17, pgvector |
-| AI | Google Gemini, BGE-M3 (local), Docling, RapidOCR, Mermaid |
+| AI | Google Gemini, BGE-M3 (local), Docling, RapidOCR, Mermaid, FSRS |
 | Ops | Docker, Caddy, GitHub Actions, uv, Playwright |
 
 ## Try it with friends

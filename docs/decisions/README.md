@@ -22,3 +22,4 @@ n'est jamais modifiée : on en écrit une nouvelle qui la remplace.
 | [0015](0015-mobile-bearer-sessions.md) | Mobile : mêmes sessions serveur en jeton porteur | Acceptée |
 | [0016](0016-visual-identity-cahier.md) | Identité visuelle « Cahier » (remplace la palette du §7) | Acceptée |
 | [0017](0017-ai-tutor.md) | Tuteur IA : questions asynchrones, réponses sourcées | Acceptée |
+| [0018](0018-spaced-repetition-fsrs.md) | Répétition espacée des flashcards avec FSRS | Acceptée |

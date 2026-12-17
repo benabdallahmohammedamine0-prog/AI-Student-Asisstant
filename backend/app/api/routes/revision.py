@@ -1,6 +1,7 @@
 """Quiz and flashcards of a summary (spec §4.8). Someone else's answers 404."""
 
 import uuid
+from datetime import datetime
 
 from fastapi import APIRouter, Response, status
 
@@ -15,7 +16,9 @@ from app.api.deps import (
 from app.api.routes.summaries import NOT_FOUND, _refused
 from app.models.learning import Flashcard, Quiz, Summary
 from app.schemas.revision import (
-    CardMark,
+    CardReview,
+    DueCard,
+    DueOut,
     FlashcardOut,
     QuestionOut,
     QuizOut,
@@ -28,7 +31,7 @@ from app.schemas.revision import (
 from app.services import revision as service
 from app.services.documents import NotFound
 from app.services.rate_limit import QUIZ_PER_USER, SUMMARY_PER_USER
-from app.services.summaries import SummaryRefused
+from app.services.summaries import SummaryRefused, _now
 
 router = APIRouter(tags=["revision"])
 
@@ -44,24 +47,33 @@ def _quiz(quiz: Quiz) -> QuizOut:
     )
 
 
-def _card(card: Flashcard) -> FlashcardOut:
-    return FlashcardOut(
-        id=card.id,
-        front=card.front,
-        back=card.back,
-        citations=card.citations or [],
-        known=card.known,
-    )
+def _card_fields(card: Flashcard, now: datetime) -> dict:
+    return {
+        "id": card.id,
+        "front": card.front,
+        "back": card.back,
+        "citations": card.citations or [],
+        "known": card.known,
+        "is_due": service.is_due(card, now),
+        "due_at": card.due_at,
+        "reviews": card.reviews or 0,
+        "next_intervals": service.next_intervals(card, now),
+    }
+
+
+def _card(card: Flashcard, now: datetime | None = None) -> FlashcardOut:
+    return FlashcardOut(**_card_fields(card, now or _now()))
 
 
 def _out(summary: Summary, quiz: Quiz | None, cards: list[Flashcard]) -> RevisionOut:
     done = summary.revision_status is not None and summary.revision_status.value == "done"
+    now = _now()
     return RevisionOut(
         summary_id=summary.id,
         status=summary.revision_status.value if summary.revision_status else None,
         error_code=summary.revision_error_code,
         quiz=_quiz(quiz) if quiz is not None and done else None,
-        flashcards=[_card(c) for c in cards] if done else [],
+        flashcards=[_card(c, now) for c in cards] if done else [],
     )
 
 
@@ -129,10 +141,31 @@ def list_revision(db: DbSession, user: CurrentUserDep) -> list[RevisionListItem]
             best_score=q.best_score,
             cards=cards,
             known_cards=known,
+            due_cards=due,
             created_at=q.created_at,
         )
-        for s, q, cards, known in service.list_revision(db, user)
+        for s, q, cards, known, due in service.list_revision(db, user)
     ]
+
+
+@router.get("/revision/due", response_model=DueOut)
+def due_cards(db: DbSession, user: CurrentUserDep) -> DueOut:
+    """Today's review session: the cards due now, from every course."""
+    now = _now()
+    total, rows = service.due_cards(db, user, now)
+    return DueOut(
+        total=total,
+        cards=[
+            DueCard(
+                **_card_fields(card, now),
+                summary_id=s.id,
+                summary_title=(s.content or {}).get("title") or "",
+                language=s.language.value,
+                document_id=s.document_id,
+            )
+            for card, s in rows
+        ],
+    )
 
 
 @router.post("/quizzes/{quiz_id}/attempts", response_model=QuizResult)
@@ -155,12 +188,13 @@ def submit_quiz(
     )
 
 
-@router.put("/flashcards/{card_id}/known", response_model=FlashcardOut)
-def mark_card(
-    card_id: uuid.UUID, body: CardMark, db: DbSession, limiter: Limiter, user: CurrentUserDep
+@router.post("/flashcards/{card_id}/reviews", response_model=FlashcardOut)
+def review_card(
+    card_id: uuid.UUID, body: CardReview, db: DbSession, limiter: Limiter, user: CurrentUserDep
 ) -> FlashcardOut:
+    """One answer to a flashcard; FSRS schedules its next review."""
     enforce_limits(limiter, [(QUIZ_PER_USER, str(user.id))])
     try:
-        return _card(service.mark_card(db, user, card_id, body.known))
+        return _card(service.review_card(db, user, card_id, body.rating))
     except NotFound:
         raise NOT_FOUND from None

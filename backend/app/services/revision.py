@@ -3,14 +3,19 @@
 Same flow as the visuals: the API checks access, consent and quota, then serves the
 shared cache or queues `ai.revision`. The task makes one AI call; only checked items
 (each traced to summary blocks) reach `quizzes` and `flashcards`. The student's scores
-and "known" marks are personal and never go into the shared cache.
+and review schedule are personal and never go into the shared cache.
+
+Flashcards follow FSRS (py-fsrs, ADR 0018): each answer (again, hard, good, easy)
+updates the card's memory state and its next review date, on the server clock.
 """
 
 from __future__ import annotations
 
 import uuid
-from datetime import timedelta
+from datetime import datetime, timedelta
 
+from fsrs import Card as FsrsCard
+from fsrs import Rating, Scheduler, State
 from sqlalchemy import delete, or_, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session, sessionmaker
@@ -161,9 +166,13 @@ def get_revision(
     return summary, quiz, list(cards)
 
 
-def list_revision(db: Session, user: User) -> list[tuple[Summary, Quiz, int, int]]:
-    """(summary, quiz, cards, known cards) for every summary that has a quiz."""
+def list_revision(
+    db: Session, user: User, now: datetime | None = None
+) -> list[tuple[Summary, Quiz, int, int, int]]:
+    """(summary, quiz, cards, known cards, due cards) for every summary with a quiz."""
     from sqlalchemy import func
+
+    now = now or _now()
 
     rows = db.execute(
         select(
@@ -177,12 +186,16 @@ def list_revision(db: Session, user: User) -> list[tuple[Summary, Quiz, int, int
             .select_from(Flashcard)
             .where(Flashcard.summary_id == Summary.id, Flashcard.known.is_(True))
             .scalar_subquery(),
+            select(func.count())
+            .select_from(Flashcard)
+            .where(Flashcard.summary_id == Summary.id, _due_filter(now))
+            .scalar_subquery(),
         )
         .join(Quiz, Quiz.summary_id == Summary.id)
         .where(Summary.user_id == user.id)
         .order_by(Summary.created_at.desc())
     ).all()
-    return [(s, q, int(n or 0), int(k or 0)) for s, q, n, k in rows]
+    return [(s, q, int(n or 0), int(k or 0), int(d or 0)) for s, q, n, k, d in rows]
 
 
 def _owned_quiz(db: Session, user: User, quiz_id: uuid.UUID) -> Quiz:
@@ -212,17 +225,75 @@ def submit_quiz(
     return quiz, score, results
 
 
-def mark_card(db: Session, user: User, card_id: uuid.UUID, known: bool) -> Flashcard:
+# --- spaced repetition (FSRS) -----------------------------------------------------------
+
+# No fuzzing: the interval shown on a button is exactly the one the answer gives.
+SCHEDULER = Scheduler(enable_fuzzing=False)
+RATINGS = {"again": Rating.Again, "hard": Rating.Hard, "good": Rating.Good, "easy": Rating.Easy}
+DUE_PAGE = 50
+
+
+def _memory(card: Flashcard) -> FsrsCard:
+    return FsrsCard.from_dict(card.fsrs_card) if card.fsrs_card else FsrsCard()
+
+
+def is_due(card: Flashcard, now: datetime) -> bool:
+    return card.due_at is None or card.due_at <= now
+
+
+def next_intervals(card: Flashcard, now: datetime) -> dict[str, int]:
+    """Seconds until the next review for each possible answer."""
+    out = {}
+    for name, rating in RATINGS.items():
+        after, _ = SCHEDULER.review_card(_memory(card), rating, now)
+        out[name] = max(0, round((after.due - now).total_seconds()))
+    return out
+
+
+def review_card(
+    db: Session, user: User, card_id: uuid.UUID, rating: str, now: datetime | None = None
+) -> Flashcard:
     card = db.scalar(
         select(Flashcard)
         .join(Summary, Summary.id == Flashcard.summary_id)
         .where(Flashcard.id == card_id, Summary.user_id == user.id)
+        .with_for_update()
     )
     if card is None:
         raise NotFound
-    card.known = known
+    now = now or _now()
+    after, _ = SCHEDULER.review_card(_memory(card), RATINGS[rating], now)
+    card.fsrs_card = after.to_dict()
+    card.due_at = after.due
+    card.last_reviewed_at = now
+    card.reviews = (card.reviews or 0) + 1
+    card.known = after.state == State.Review
     db.commit()
     return card
+
+
+def _due_filter(now: datetime):
+    return or_(Flashcard.due_at.is_(None), Flashcard.due_at <= now)
+
+
+def due_cards(
+    db: Session, user: User, now: datetime, limit: int = DUE_PAGE
+) -> tuple[int, list[tuple[Flashcard, Summary]]]:
+    """Cards due now across all the student's courses: reviews first, then new cards."""
+    from sqlalchemy import func
+
+    base = (
+        select(Flashcard, Summary)
+        .join(Summary, Summary.id == Flashcard.summary_id)
+        .where(Summary.user_id == user.id, _due_filter(now))
+    )
+    total = db.scalar(select(func.count()).select_from(base.subquery())) or 0
+    rows = db.execute(
+        base.order_by(
+            Flashcard.due_at.asc().nulls_last(), Summary.created_at, Flashcard.position
+        ).limit(limit)
+    ).all()
+    return int(total), [(c, s) for c, s in rows]
 
 
 # --- task body --------------------------------------------------------------------------

@@ -104,7 +104,29 @@ export interface Flashcard {
   front: string;
   back: string;
   citations: ItemCitation[];
+  /** Left the learning steps (FSRS "review" state). */
   known: boolean;
+  /** Decided by the server clock. */
+  is_due: boolean;
+  due_at: string | null;
+  reviews: number;
+  /** Seconds until the next review for each answer. */
+  next_intervals: Record<Rating, number>;
+}
+
+export const RATINGS = ["again", "hard", "good", "easy"] as const;
+export type Rating = (typeof RATINGS)[number];
+
+export interface DueCard extends Flashcard {
+  summary_id: string;
+  summary_title: string;
+  language: Lang;
+  document_id: string;
+}
+
+export interface DueOut {
+  total: number;
+  cards: DueCard[];
 }
 
 export interface RevisionState {

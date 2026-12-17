@@ -141,7 +141,13 @@ class Flashcard(UUIDPrimaryKey, Timestamps, Base):
     back: Mapped[str] = mapped_column(Text)
     citations: Mapped[list[dict]] = mapped_column(JSONB, default=list)
     position: Mapped[int] = mapped_column(Integer, default=0)
-    # The student's own mark: "I knew it". Spaced repetition (FSRS) is in the backlog.
+    # Spaced repetition (FSRS, ADR 0018). `fsrs_card` is py-fsrs's card state; `due_at`
+    # is None until the first review (a new card is due at once).
+    fsrs_card: Mapped[dict | None] = mapped_column(JSONB)
+    due_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
+    last_reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reviews: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    # Set by the scheduler: the card has left the learning steps (FSRS "Review" state).
     known: Mapped[bool] = mapped_column(Boolean, default=False)
 
 

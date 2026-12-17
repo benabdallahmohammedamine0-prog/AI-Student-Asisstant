@@ -2,16 +2,18 @@
 
 import json
 import uuid
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy import func, select
 
 from app.ai import revision as spec
 from app.ai.base import AIProvider, GenerationResult
-from app.models.learning import Flashcard
+from app.models.learning import Flashcard, Summary
 from app.models.operations import AIGenerationCache, AIUsageLog
+from app.models.user import User
 from app.services.locks import InMemoryLocks
-from app.services.revision import run_revision
+from app.services.revision import review_card, run_revision
 from tests.test_summaries import (
     BODY,
     ready_doc,  # noqa: F401  (fixture)
@@ -182,11 +184,16 @@ def test_quiz_and_cards_are_generated_and_scored_by_the_server(
     r = auth_client.post(f"/api/v1/quizzes/{quiz['id']}/attempts", json={"answers": [0]})
     assert (r.status_code, r.json()["detail"]) == (422, "answers_mismatch")
 
-    r = auth_client.put(f"/api/v1/flashcards/{cards[0]['id']}/known", json={"known": True})
-    assert r.json()["known"] is True
+    # New cards are due at once; "easy" sends one days away and out of today's list.
+    assert all(c["is_due"] and c["reviews"] == 0 for c in cards)
+    r = auth_client.post(f"/api/v1/flashcards/{cards[0]['id']}/reviews", json={"rating": "easy"})
+    assert r.status_code == 200
+    reviewed = r.json()
+    assert (reviewed["is_due"], reviewed["reviews"], reviewed["known"]) == (False, 1, True)
     listed = auth_client.get("/api/v1/revision").json()
     assert len(listed) == 1
     assert (listed[0]["known_cards"], listed[0]["best_score"]) == (1, len(right))
+    assert listed[0]["due_cards"] == len(cards) - 1
 
 
 def test_same_summary_elsewhere_reuses_the_cache_but_not_the_scores(
@@ -260,5 +267,78 @@ def test_other_students_cannot_see_or_answer(auth_client, ready_doc, session_fac
     assert other.post(f"/api/v1/summaries/{sid}/revision", json={}).status_code == 404
     r = other.post(f"/api/v1/quizzes/{quiz['id']}/attempts", json={"answers": []})
     assert r.status_code == 404
-    assert other.put(f"/api/v1/flashcards/{card_id}/known", json={"known": True}).status_code == 404
+    r = other.post(f"/api/v1/flashcards/{card_id}/reviews", json={"rating": "good"})
+    assert r.status_code == 404
     assert other.get("/api/v1/revision").json() == []
+    assert other.get("/api/v1/revision/due").json() == {"total": 0, "cards": []}
+
+
+# --- spaced repetition (FSRS) ---------------------------------------------------------
+
+
+def _cards(auth_client, session_factory, settings, ready_doc):
+    sid = done_summary(auth_client, session_factory, settings, ready_doc)
+    auth_client.post(f"/api/v1/summaries/{sid}/revision", json={})
+    assert run(session_factory, settings, sid) == "done"
+    return sid, auth_client.get(f"/api/v1/summaries/{sid}/revision").json()["flashcards"]
+
+
+def test_buttons_show_the_interval_each_answer_gives(
+    auth_client, ready_doc, session_factory, settings
+):
+    _, cards = _cards(auth_client, session_factory, settings, ready_doc)
+    shown = cards[0]["next_intervals"]
+    assert list(shown) == ["again", "hard", "good", "easy"]
+    # A new card: minutes for the learning steps, days for "easy".
+    assert shown["again"] < shown["hard"] < shown["good"] < shown["easy"]
+    assert shown["again"] == 60 and shown["easy"] >= 86_400
+
+    r = auth_client.post(f"/api/v1/flashcards/{cards[0]['id']}/reviews", json={"rating": "good"})
+    card = r.json()
+    # No fuzzing: the answer gives exactly the interval its button showed.
+    due = datetime.fromisoformat(card["due_at"])
+    assert abs((due - datetime.now(UTC)).total_seconds() - shown["good"]) < 30
+    assert card["known"] is False  # still in the learning steps
+
+
+def test_a_forgotten_card_comes_back_soon_and_a_known_one_later(
+    auth_client, ready_doc, session_factory, settings, db
+):
+    _, cards = _cards(auth_client, session_factory, settings, ready_doc)
+    card_id = uuid.UUID(cards[0]["id"])
+    start = datetime(2027, 1, 4, 9, 0, tzinfo=UTC)
+    summary = db.get(Summary, db.get(Flashcard, card_id).summary_id)
+    user = db.get(User, summary.user_id)
+
+    # Easy twice, a few days apart: the interval grows.
+    # (one ORM object: keep the dates, not the card)
+    due1 = review_card(db, user, card_id, "easy", start).due_at
+    due2 = review_card(db, user, card_id, "easy", due1).due_at
+    assert timedelta(days=1) <= due1 - start < due2 - due1
+
+    # Forgotten: back within minutes, and no longer "known".
+    lapse = review_card(db, user, card_id, "again", due2)
+    assert lapse.due_at - due2 <= timedelta(minutes=10)
+    assert lapse.known is False and lapse.reviews == 3
+
+
+def test_todays_session_lists_due_cards_from_every_course(
+    auth_client, ready_doc, session_factory, settings
+):
+    sid, cards = _cards(auth_client, session_factory, settings, ready_doc)
+    due = auth_client.get("/api/v1/revision/due").json()
+    assert due["total"] == len(cards) == len(due["cards"])
+    first = due["cards"][0]
+    assert first["summary_id"] == sid and first["summary_title"] and first["document_id"]
+
+    for card in cards[:2]:
+        auth_client.post(f"/api/v1/flashcards/{card['id']}/reviews", json={"rating": "easy"})
+    due = auth_client.get("/api/v1/revision/due").json()
+    assert due["total"] == len(cards) - 2
+    assert {c["id"] for c in due["cards"]}.isdisjoint({cards[0]["id"], cards[1]["id"]})
+
+
+def test_review_rejects_unknown_answers(auth_client, ready_doc, session_factory, settings):
+    _, cards = _cards(auth_client, session_factory, settings, ready_doc)
+    r = auth_client.post(f"/api/v1/flashcards/{cards[0]['id']}/reviews", json={"rating": "meh"})
+    assert r.status_code == 422

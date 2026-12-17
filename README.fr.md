@@ -24,6 +24,9 @@ fasse confiance. Celui-ci est conçu pour que l'élève puisse tout vérifier :
   jamais montré.
 - **Des révisions qui expliquent.** Les corrections du quiz et les flashcards renvoient
   à la page du cours qui contient la réponse.
+- **Répétition espacée.** Les flashcards suivent FSRS : réponds « À revoir »,
+  « Difficile », « Bien » ou « Facile », et chaque carte revient au moment où tu risques
+  de l'oublier. La « Révision du jour » rassemble les cartes dues de tous tes cours.
 - **Un tuteur IA qui montre ses sources.** Pose une question sur un cours : chaque bloc
   tiré du cours renvoie à sa page, et le tuteur dit clairement quand le cours ne répond
   pas. « Plus simple » et « Un exemple » retravaillent les mêmes passages.
@@ -107,7 +110,7 @@ flowchart LR
 - **Prêt pour la production :** Docker Compose avec Caddy (HTTPS automatique), stockage
   privé sur Cloudflare R2, sauvegarde de la base chaque nuit — répétition complète
   réussie.
-- **17 décisions d'architecture** documentées dans [docs/decisions](docs/decisions/).
+- **18 décisions d'architecture** documentées dans [docs/decisions](docs/decisions/).
 
 ## Technologies
 
@@ -118,7 +121,7 @@ flowchart LR
 | API | Python 3.12, FastAPI, SQLAlchemy 2, Alembic, Pydantic |
 | Tâches | Celery, Redis |
 | Données | PostgreSQL 17, pgvector |
-| IA | Google Gemini, BGE-M3 (local), Docling, RapidOCR, Mermaid |
+| IA | Google Gemini, BGE-M3 (local), Docling, RapidOCR, Mermaid, FSRS |
 | Exploitation | Docker, Caddy, GitHub Actions, uv, Playwright |
 
 ## L'essayer avec des amis

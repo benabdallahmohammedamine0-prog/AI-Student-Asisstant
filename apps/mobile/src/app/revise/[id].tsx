@@ -2,9 +2,10 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, StyleSheet, Switch, View } from "react-native";
 import { colors } from "@/constants/theme";
+import { CardDeck } from "@/components/card-deck";
 import { Button, Card, Choice, ErrorText, Loading, Muted, Pill, Screen, T } from "@/components/ui";
 import { errorText, fill } from "@/i18n/strings";
-import { apiGet, apiPost, apiPut } from "@/lib/api";
+import { apiGet, apiPost } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import {
   type AIStatus,
@@ -231,49 +232,12 @@ function CardsView({
   source: Source | null;
   onChange: (c: Flashcard) => void;
 }) {
-  const { t } = useSession();
-  const [index, setIndex] = useState(0);
-  const [flipped, setFlipped] = useState(false);
-  const card = cards[Math.min(index, cards.length - 1)];
-  if (!card) return null;
-
-  async function mark(known: boolean) {
-    const r = await apiPut<Flashcard>(`/flashcards/${card.id}/known`, { known });
-    if (r.ok) {
-      onChange(r.data);
-      setFlipped(false);
-      setIndex((i) => (i + 1) % cards.length);
-    }
-  }
-
   return (
-    <View style={{ gap: 12 }}>
-      <Muted>
-        {fill(t.knownCount, { n: cards.filter((c) => c.known).length, total: cards.length })} ·{" "}
-        {fill(t.position, { n: index + 1, total: cards.length })}
-      </Muted>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityHint={t.tapToFlip}
-        onPress={() => setFlipped((f) => !f)}
-        style={[styles.flash, flipped && styles.flashBack]}
-      >
-        <Muted>{flipped ? t.answer : t.question}</Muted>
-        <T style={{ fontSize: flipped ? 17 : 21, fontWeight: flipped ? "400" : "600", textAlign: "center" }}>
-          {flipped ? card.back : card.front}
-        </T>
-        {!flipped && <Muted>{t.tapToFlip}</Muted>}
-        {flipped && <PageLinks citations={card.citations} source={source} />}
-      </Pressable>
-      <View style={{ flexDirection: "row", gap: 10 }}>
-        <View style={{ flex: 1 }}>
-          <Button variant="outline" label={t.toReview} onPress={() => mark(false)} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Button label={t.iKnew} onPress={() => mark(true)} />
-        </View>
-      </View>
-    </View>
+    <CardDeck
+      cards={cards}
+      onChange={onChange}
+      back={(card) => <PageLinks citations={card.citations} source={source} />}
+    />
   );
 }
 
@@ -326,16 +290,4 @@ const styles = StyleSheet.create({
   },
   right: { borderColor: colors.success, backgroundColor: colors.successBg },
   wrong: { borderColor: colors.danger, backgroundColor: colors.dangerBg },
-  flash: {
-    minHeight: 220,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.white,
-    padding: 24,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 12,
-  },
-  flashBack: { borderColor: colors.primary, backgroundColor: colors.highlightSoft },
 });

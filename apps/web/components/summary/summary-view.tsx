@@ -270,6 +270,7 @@ export function SummaryView({
           />
           <RevisionPanel
             dict={dict}
+            locale={locale}
             summaryId={summary.id}
             language={summary.language}
             onPage={openPage}

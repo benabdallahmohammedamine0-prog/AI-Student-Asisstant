@@ -30,6 +30,7 @@ dependencies = [
     # sentence-transformers).
     "torch>=2.15",
     "torchvision>=0.29",
+    "fsrs>=6",
 ]
 
 # The production server has no GPU: on Linux, take the CPU builds of PyTorch instead of

@@ -2,6 +2,7 @@
 
 import uuid
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -30,12 +31,21 @@ class QuizOut(BaseModel):
     attempts: int
 
 
+Rating = Literal["again", "hard", "good", "easy"]
+
+
 class FlashcardOut(BaseModel):
     id: uuid.UUID
     front: str
     back: str
     citations: list[dict]
     known: bool
+    # Decided by the server clock, so a wrong phone clock cannot change what is due.
+    is_due: bool
+    due_at: datetime | None
+    reviews: int
+    # Seconds until the next review for each answer, shown on the buttons ("10 min").
+    next_intervals: dict[str, int]
 
 
 class RevisionOut(BaseModel):
@@ -58,8 +68,20 @@ class QuizResult(BaseModel):
     attempts: int
 
 
-class CardMark(BaseModel):
-    known: bool
+class CardReview(BaseModel):
+    rating: Rating
+
+
+class DueCard(FlashcardOut):
+    summary_id: uuid.UUID
+    summary_title: str
+    language: str
+    document_id: uuid.UUID
+
+
+class DueOut(BaseModel):
+    total: int  # all cards due now; `cards` holds the first ones
+    cards: list[DueCard]
 
 
 class RevisionListItem(BaseModel):
@@ -71,4 +93,5 @@ class RevisionListItem(BaseModel):
     best_score: int | None
     cards: int
     known_cards: int
+    due_cards: int
     created_at: datetime
