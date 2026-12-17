@@ -15,6 +15,7 @@ from app.models.enums import (
     SummaryLevel,
     SummaryMode,
     SummaryStatus,
+    TutorMode,
     VisualFormat,
     VisualKind,
 )
@@ -160,5 +161,44 @@ class SummaryExport(UUIDPrimaryKey, CreatedAt, Base):
     storage_key: Mapped[str | None] = mapped_column(String(300))
     size_bytes: Mapped[int | None] = mapped_column(Integer)
     page_count: Mapped[int | None] = mapped_column(Integer)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class TutorTurn(UUIDPrimaryKey, CreatedAt, Base):
+    """One question to the AI tutor and its answer (spec §4.7).
+
+    Answered asynchronously (Celery "ai" queue) and polled, like a summary. The
+    passages the worker retrieved are stored with the turn, so every page shown can be
+    traced back to what the AI read. Never written to the shared generation cache:
+    a free-text question is personal.
+    """
+
+    __tablename__ = "tutor_turns"
+
+    document_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("documents.id", ondelete="CASCADE"), index=True
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    # "simpler" and "example" continue an earlier answer and reuse its passages.
+    follow_up_of: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("tutor_turns.id", ondelete="SET NULL")
+    )
+    mode: Mapped[TutorMode] = mapped_column(enum_column(TutorMode))
+    question: Mapped[str] = mapped_column(Text)
+    language: Mapped[Language] = mapped_column(enum_column(Language))
+    status: Mapped[SummaryStatus] = mapped_column(
+        enum_column(SummaryStatus), default=SummaryStatus.PENDING
+    )
+    error_code: Mapped[str | None] = mapped_column(String(60))
+    # chunk_index of the passages given to the AI, best match first.
+    passages: Mapped[list[int]] = mapped_column(JSONB, default=list)
+    # {"in_course": bool, "blocks": [...]} — same block and citation shape as summaries.
+    answer: Mapped[dict] = mapped_column(JSONB, default=dict)
+    provider: Mapped[str | None] = mapped_column(String(60))
+    model: Mapped[str | None] = mapped_column(String(120))
+    data_use_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

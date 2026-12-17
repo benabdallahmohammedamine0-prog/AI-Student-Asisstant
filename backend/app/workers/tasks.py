@@ -87,7 +87,7 @@ def ai_backlog() -> int:
     re-delivers it (hours later). Running twice is harmless: each task claims its row
     and holds a lock per cache key, so the second one returns "skipped" or "wait".
     """
-    from app.models.learning import Summary
+    from app.models.learning import Summary, TutorTurn
 
     # "running" may still be running on another worker: it is taken over only once
     # stale (20 min without finishing), so that check is scheduled 21 min from now.
@@ -102,13 +102,18 @@ def ai_backlog() -> int:
         revision = db.execute(
             select(Summary.id, Summary.revision_status).where(Summary.revision_status.in_(delays))
         ).all()
+        tutor = db.execute(
+            select(TutorTurn.id, TutorTurn.status).where(TutorTurn.status.in_(delays))
+        ).all()
     for sid, state in summaries:
         generate_summary.apply_async(args=[str(sid)], countdown=delays[state])
     for sid, state in visuals:
         generate_visuals.apply_async(args=[str(sid)], countdown=delays[state])
     for sid, state in revision:
         generate_revision.apply_async(args=[str(sid)], countdown=delays[state])
-    return len(summaries) + len(visuals) + len(revision)
+    for tid, state in tutor:
+        answer_tutor.apply_async(args=[str(tid)], countdown=min(delays[state], 11 * 60))
+    return len(summaries) + len(visuals) + len(revision) + len(tutor)
 
 
 @celery_app.task(name="ai.summary", bind=True, max_retries=400)
@@ -216,6 +221,36 @@ def generate_revision(self, summary_id: str, provider_attempt: int = 1) -> str:
             countdown=WAIT_SECONDS,
         )
     return outcome
+
+
+@celery_app.task(name="ai.tutor", bind=True, max_retries=400)
+def answer_tutor(self, turn_id: str, provider_attempt: int = 1) -> str:
+    """One tutor answer: search the course (BGE-M3), one AI call, checked citations."""
+    from app.services.tutor import fail_turn, run_turn
+
+    settings = get_settings()
+    tid = uuid.UUID(turn_id)
+    try:
+        provider = get_ai_provider(settings)
+    except AINotConfigured:
+        with SessionLocal() as db:
+            fail_turn(db, tid, "ai_not_configured")
+        return "failed:ai_not_configured"
+    try:
+        return run_turn(
+            SessionLocal,
+            provider,
+            get_embedding_provider(settings),
+            tid,
+            settings=settings,
+            final_attempt=provider_attempt >= PROVIDER_ATTEMPTS,
+        )
+    except AIProviderError as exc:
+        raise self.retry(
+            kwargs={"turn_id": turn_id, "provider_attempt": provider_attempt + 1},
+            countdown=15 * 2 ** (provider_attempt - 1),  # 15 s, then 30 s: someone is waiting
+            exc=exc,
+        ) from exc
 
 
 @celery_app.task(name="render.export_pdf")

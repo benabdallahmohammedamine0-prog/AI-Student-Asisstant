@@ -19,7 +19,7 @@ export type LegalTexts = {
 };
 
 const fr: LegalTexts = {
-  updated: "Version du 13 décembre 2026",
+  updated: "Version du 17 décembre 2026",
   missing: "[à compléter par l'exploitant avant la mise en ligne]",
   draft: "Texte en attente de relecture juridique.",
   links: { privacy: "Politique de confidentialité", terms: "Conditions d'utilisation" },
@@ -37,14 +37,14 @@ const fr: LegalTexts = {
         heading: "Ce que nous enregistrons",
         paragraphs: [
           "Ton compte : adresse email, prénom si tu le donnes, mot de passe chiffré (Argon2, jamais en clair), langues et préférences.",
-          "Tes cours : les PDF que tu importes, le texte extrait, et ce qui est créé à partir d'eux (résumés, schémas, cartes mentales, quiz, flashcards, exports, tes modifications et tes scores).",
+          "Tes cours : les PDF que tu importes, le texte extrait, et ce qui est créé à partir d'eux (résumés, schémas, cartes mentales, quiz, flashcards, exports, tes modifications et tes scores), ainsi que tes questions au tuteur IA et ses réponses. Tu peux effacer une conversation à tout moment.",
           "Le fonctionnement du service : nombre de générations par jour, erreurs techniques, adresse IP gardée peu de temps pour limiter les abus.",
         ],
       },
       {
         heading: "Le fournisseur d'IA",
         paragraphs: [
-          "Pour créer un résumé, un schéma ou un quiz, le texte de ton cours (et rien d'autre : ni ton email ni ton nom) est envoyé à Google Gemini, un service situé hors de Tunisie.",
+          "Pour créer un résumé, un schéma ou un quiz, le texte de ton cours (et rien d'autre : ni ton email ni ton nom) est envoyé à Google Gemini, un service situé hors de Tunisie. Pour le tuteur IA, ce sont ta question et les passages du cours les plus proches.",
           "Sur l'offre gratuite de Gemini, Google peut utiliser ce texte pour améliorer ses produits. C'est pourquoi l'application te le dit et te demande ton accord avant le premier envoi. Sans accord, rien n'est envoyé.",
           "Nous n'utilisons jamais tes PDF pour entraîner un modèle.",
         ],
@@ -139,7 +139,7 @@ const fr: LegalTexts = {
 };
 
 const en: LegalTexts = {
-  updated: "Version of 13 December 2026",
+  updated: "Version of 17 December 2026",
   missing: "[to be completed by the operator before launch]",
   draft: "Text awaiting legal review.",
   links: { privacy: "Privacy policy", terms: "Terms of use" },
@@ -157,14 +157,14 @@ const en: LegalTexts = {
         heading: "What we store",
         paragraphs: [
           "Your account: email address, first name if you give it, encrypted password (Argon2, never in clear text), languages and preferences.",
-          "Your courses: the PDFs you import, the extracted text, and what is made from them (summaries, diagrams, mind maps, quizzes, flashcards, exports, your edits and your scores).",
+          "Your courses: the PDFs you import, the extracted text, and what is made from them (summaries, diagrams, mind maps, quizzes, flashcards, exports, your edits and your scores), as well as your questions to the AI tutor and its answers. You can clear a conversation at any time.",
           "How the service runs: generations per day, technical errors, IP address kept briefly to limit abuse.",
         ],
       },
       {
         heading: "The AI provider",
         paragraphs: [
-          "To create a summary, a diagram or a quiz, the text of your course (and nothing else: not your email, not your name) is sent to Google Gemini, a service located outside Tunisia.",
+          "To create a summary, a diagram or a quiz, the text of your course (and nothing else: not your email, not your name) is sent to Google Gemini, a service located outside Tunisia. For the AI tutor, it is your question and the closest passages of the course.",
           "On Gemini's free tier, Google may use this text to improve its products. That is why the app tells you and asks for your agreement before the first transfer. Without it, nothing is sent.",
           "We never use your PDFs to train a model.",
         ],
@@ -259,7 +259,7 @@ const en: LegalTexts = {
 };
 
 const ar: LegalTexts = {
-  updated: "نسخة 13 ديسمبر 2026",
+  updated: "نسخة 17 ديسمبر 2026",
   missing: "[يُكمله المشغّل قبل الإطلاق]",
   draft: "نص في انتظار المراجعة القانونية.",
   links: { privacy: "سياسة الخصوصية", terms: "شروط الاستخدام" },
@@ -277,14 +277,14 @@ const ar: LegalTexts = {
         heading: "ما نحفظه",
         paragraphs: [
           "حسابك: البريد الإلكتروني، الاسم إن أدخلته، كلمة المرور مشفّرة (Argon2، لا تُحفظ أبدًا كما هي)، اللغات والتفضيلات.",
-          "دروسك: ملفات PDF التي تستوردها، النص المستخرج، وما يُنشأ منها (ملخصات، مخططات، خرائط ذهنية، اختبارات، بطاقات، ملفات مُصدَّرة، تعديلاتك ونتائجك).",
+          "دروسك: ملفات PDF التي تستوردها، النص المستخرج، وما يُنشأ منها (ملخصات، مخططات، خرائط ذهنية، اختبارات، بطاقات، ملفات مُصدَّرة، تعديلاتك ونتائجك)، وكذلك أسئلتك للمعلم الذكي وأجوبته. يمكنك مسح أي محادثة في أي وقت.",
           "تشغيل الخدمة: عدد عمليات الإنشاء في اليوم، الأخطاء التقنية، عنوان IP يُحفظ لمدة قصيرة للحد من الإساءة.",
         ],
       },
       {
         heading: "مزوّد الذكاء الاصطناعي",
         paragraphs: [
-          "لإنشاء ملخص أو مخطط أو اختبار، يُرسل نص درسك (ولا شيء غيره: لا بريدك ولا اسمك) إلى Google Gemini، وهي خدمة موجودة خارج تونس.",
+          "لإنشاء ملخص أو مخطط أو اختبار، يُرسل نص درسك (ولا شيء غيره: لا بريدك ولا اسمك) إلى Google Gemini، وهي خدمة موجودة خارج تونس. أما للمعلم الذكي، فيُرسل سؤالك وأقرب مقاطع الدرس.",
           "في العرض المجاني لـ Gemini، قد تستخدم Google هذا النص لتحسين منتجاتها. لذلك يخبرك التطبيق ويطلب موافقتك قبل أول إرسال. دون موافقة، لا يُرسل شيء.",
           "لا نستخدم أبدًا ملفاتك لتدريب نموذج.",
         ],
@@ -379,7 +379,7 @@ const ar: LegalTexts = {
 };
 
 const es: LegalTexts = {
-  updated: "Versión del 13 de diciembre de 2026",
+  updated: "Versión del 17 de diciembre de 2026",
   missing: "[a completar por el operador antes del lanzamiento]",
   draft: "Texto pendiente de revisión jurídica.",
   links: { privacy: "Política de privacidad", terms: "Condiciones de uso" },
@@ -397,14 +397,14 @@ const es: LegalTexts = {
         heading: "Qué guardamos",
         paragraphs: [
           "Tu cuenta: correo, nombre si lo indicas, contraseña cifrada (Argon2, nunca en claro), idiomas y preferencias.",
-          "Tus cursos: los PDF que importas, el texto extraído y lo que se crea a partir de ellos (resúmenes, esquemas, mapas mentales, tests, tarjetas, exportaciones, tus cambios y tus puntuaciones).",
+          "Tus cursos: los PDF que importas, el texto extraído y lo que se crea a partir de ellos (resúmenes, esquemas, mapas mentales, tests, tarjetas, exportaciones, tus cambios y tus puntuaciones), así como tus preguntas al tutor IA y sus respuestas. Puedes borrar una conversación en cualquier momento.",
           "El funcionamiento del servicio: generaciones por día, errores técnicos, dirección IP guardada poco tiempo para limitar abusos.",
         ],
       },
       {
         heading: "El proveedor de IA",
         paragraphs: [
-          "Para crear un resumen, un esquema o un test, el texto de tu curso (y nada más: ni tu correo ni tu nombre) se envía a Google Gemini, un servicio situado fuera de Túnez.",
+          "Para crear un resumen, un esquema o un test, el texto de tu curso (y nada más: ni tu correo ni tu nombre) se envía a Google Gemini, un servicio situado fuera de Túnez. Para el tutor IA, se envían tu pregunta y los pasajes más cercanos del curso.",
           "En el plan gratuito de Gemini, Google puede usar este texto para mejorar sus productos. Por eso la app te lo indica y te pide tu acuerdo antes del primer envío. Sin acuerdo, no se envía nada.",
           "Nunca usamos tus PDF para entrenar un modelo.",
         ],
@@ -499,7 +499,7 @@ const es: LegalTexts = {
 };
 
 const de: LegalTexts = {
-  updated: "Fassung vom 13. Dezember 2026",
+  updated: "Fassung vom 17. Dezember 2026",
   missing: "[vom Betreiber vor dem Start zu ergänzen]",
   draft: "Text wartet auf rechtliche Prüfung.",
   links: { privacy: "Datenschutzerklärung", terms: "Nutzungsbedingungen" },
@@ -517,14 +517,14 @@ const de: LegalTexts = {
         heading: "Was wir speichern",
         paragraphs: [
           "Dein Konto: E-Mail-Adresse, Vorname falls angegeben, verschlüsseltes Passwort (Argon2, nie im Klartext), Sprachen und Einstellungen.",
-          "Deine Kurse: die importierten PDFs, der extrahierte Text und was daraus entsteht (Zusammenfassungen, Schaubilder, Mindmaps, Quiz, Lernkarten, Exporte, deine Änderungen und Ergebnisse).",
+          "Deine Kurse: die importierten PDFs, der extrahierte Text und was daraus entsteht (Zusammenfassungen, Schaubilder, Mindmaps, Quiz, Lernkarten, Exporte, deine Änderungen und Ergebnisse) sowie deine Fragen an den KI-Tutor und seine Antworten. Du kannst eine Unterhaltung jederzeit löschen.",
           "Der Betrieb: Erstellungen pro Tag, technische Fehler, IP-Adresse kurzzeitig zur Missbrauchsabwehr.",
         ],
       },
       {
         heading: "Der KI-Anbieter",
         paragraphs: [
-          "Für eine Zusammenfassung, ein Schaubild oder ein Quiz wird der Text deines Kurses (sonst nichts: weder E-Mail noch Name) an Google Gemini gesendet, einen Dienst außerhalb Tunesiens.",
+          "Für eine Zusammenfassung, ein Schaubild oder ein Quiz wird der Text deines Kurses (sonst nichts: weder E-Mail noch Name) an Google Gemini gesendet, einen Dienst außerhalb Tunesiens. Beim KI-Tutor sind es deine Frage und die passendsten Kursstellen.",
           "Im kostenlosen Gemini-Tarif darf Google diesen Text zur Verbesserung seiner Produkte nutzen. Deshalb weist die App darauf hin und fragt vor der ersten Übermittlung nach deiner Zustimmung. Ohne Zustimmung wird nichts gesendet.",
           "Wir nutzen deine PDFs nie zum Trainieren eines Modells.",
         ],
@@ -619,7 +619,7 @@ const de: LegalTexts = {
 };
 
 const it: LegalTexts = {
-  updated: "Versione del 13 dicembre 2026",
+  updated: "Versione del 17 dicembre 2026",
   missing: "[da completare a cura del gestore prima del lancio]",
   draft: "Testo in attesa di revisione legale.",
   links: { privacy: "Informativa sulla privacy", terms: "Condizioni d'uso" },
@@ -637,14 +637,14 @@ const it: LegalTexts = {
         heading: "Cosa conserviamo",
         paragraphs: [
           "Il tuo account: email, nome se lo indichi, password cifrata (Argon2, mai in chiaro), lingue e preferenze.",
-          "I tuoi corsi: i PDF che importi, il testo estratto e ciò che ne deriva (riassunti, schemi, mappe mentali, quiz, flashcard, esportazioni, le tue modifiche e i tuoi punteggi).",
+          "I tuoi corsi: i PDF che importi, il testo estratto e ciò che ne deriva (riassunti, schemi, mappe mentali, quiz, flashcard, esportazioni, le tue modifiche e i tuoi punteggi), oltre alle tue domande al tutor IA e alle sue risposte. Puoi cancellare una conversazione in qualsiasi momento.",
           "Il funzionamento del servizio: generazioni al giorno, errori tecnici, indirizzo IP conservato per poco tempo per limitare gli abusi.",
         ],
       },
       {
         heading: "Il fornitore di IA",
         paragraphs: [
-          "Per creare un riassunto, uno schema o un quiz, il testo del tuo corso (e nient'altro: né email né nome) viene inviato a Google Gemini, un servizio situato fuori dalla Tunisia.",
+          "Per creare un riassunto, uno schema o un quiz, il testo del tuo corso (e nient'altro: né email né nome) viene inviato a Google Gemini, un servizio situato fuori dalla Tunisia. Per il tutor IA, vengono inviati la tua domanda e i passaggi più vicini del corso.",
           "Nel piano gratuito di Gemini, Google può usare questo testo per migliorare i suoi prodotti. Per questo l'app te lo dice e chiede il tuo consenso prima del primo invio. Senza consenso non viene inviato nulla.",
           "Non usiamo mai i tuoi PDF per addestrare un modello.",
         ],

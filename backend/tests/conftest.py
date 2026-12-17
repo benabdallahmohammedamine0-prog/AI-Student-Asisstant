@@ -36,6 +36,7 @@ from app.api.deps import (
     _enqueue_extraction,
     _enqueue_revision,
     _enqueue_summary,
+    _enqueue_tutor,
     _enqueue_visuals,
     _storage,
 )
@@ -121,7 +122,14 @@ def enqueued() -> list:
 @pytest.fixture
 def queued() -> dict[str, list]:
     """Summary and embedding tasks the API asked for (nothing really runs)."""
-    return {"summary": [], "embed": [], "visuals": [], "revision": [], "export": []}
+    return {
+        "summary": [],
+        "embed": [],
+        "visuals": [],
+        "revision": [],
+        "export": [],
+        "tutor": [],
+    }
 
 
 @pytest.fixture
@@ -158,6 +166,7 @@ def auth_client(
     app.dependency_overrides[_enqueue_embedding] = lambda: queued["embed"].append
     app.dependency_overrides[_enqueue_visuals] = lambda: queued["visuals"].append
     app.dependency_overrides[_enqueue_revision] = lambda: queued["revision"].append
+    app.dependency_overrides[_enqueue_tutor] = lambda: queued["tutor"].append
     app.dependency_overrides[_enqueue_export] = lambda: queued["export"].append
     app.dependency_overrides[_embedding_provider] = lambda: MockEmbeddingProvider(1024)
     app.dependency_overrides[get_settings] = lambda: settings

@@ -118,6 +118,18 @@ def _enqueue_revision() -> Callable[[uuid.UUID], None]:
 EnqueueRevision = Annotated[Callable[[uuid.UUID], None], Depends(_enqueue_revision)]
 
 
+def _enqueue_tutor() -> Callable[[uuid.UUID], None]:
+    def enqueue(turn_id: uuid.UUID) -> None:
+        from app.workers.tasks import answer_tutor
+
+        answer_tutor.delay(str(turn_id))
+
+    return enqueue
+
+
+EnqueueTutor = Annotated[Callable[[uuid.UUID], None], Depends(_enqueue_tutor)]
+
+
 def _enqueue_export() -> Callable[[uuid.UUID], None]:
     def enqueue(export_id: uuid.UUID) -> None:
         from app.workers.tasks import export_pdf

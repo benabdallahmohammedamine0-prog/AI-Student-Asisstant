@@ -23,6 +23,9 @@ a student can check every line:
   compiled by the server before they are shown. A broken diagram is never displayed.
 - **Practice that teaches.** Quiz corrections and flashcards link to the course page
   that holds the answer.
+- **An AI tutor that shows its sources.** Ask a question about a course: each answer
+  block from the course links to its page, and the tutor says plainly when the course
+  does not answer. "Simpler" and "An example" rework the same passages.
 - **Six languages,** including Arabic with a full right-to-left interface; French,
   English, German, Italian and Spanish.
 - **Scanned PDFs work too,** thanks to OCR.
@@ -68,7 +71,7 @@ flowchart LR
 
 ## Engineering highlights
 
-- **220 automated tests** (pytest + PostgreSQL), plus rendering tests in Chromium and an
+- **240+ automated tests** (pytest + PostgreSQL), plus rendering tests in Chromium and an
   evaluation set of 5 reference PDFs (including an Arabic scan).
 - **CI on every push** (GitHub Actions): backend lint, migrations check, tests; web
   types, lint and build; mobile types and lint.
@@ -81,7 +84,7 @@ flowchart LR
   the free AI tier, a notice asks before anything is sent.
 - **Production-ready setup:** Docker Compose with Caddy (automatic HTTPS), private
   Cloudflare R2 storage, nightly database backups — rehearsed end to end.
-- **16 architecture decision records** in [docs/decisions](docs/decisions/).
+- **17 architecture decision records** in [docs/decisions](docs/decisions/).
 
 ## Tech stack
 

@@ -46,6 +46,11 @@ REFUSAL_STATUS = {
     "ai_quota_reached": status.HTTP_429_TOO_MANY_REQUESTS,
     "export_not_ready": status.HTTP_409_CONFLICT,
     "answers_mismatch": status.HTTP_422_UNPROCESSABLE_CONTENT,
+    "search_not_ready": status.HTTP_409_CONFLICT,
+    "answer_not_ready": status.HTTP_409_CONFLICT,
+    "tutor_busy": status.HTTP_409_CONFLICT,
+    "question_required": status.HTTP_422_UNPROCESSABLE_CONTENT,
+    "follow_up_required": status.HTTP_422_UNPROCESSABLE_CONTENT,
 }
 
 

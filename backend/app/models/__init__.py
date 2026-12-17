@@ -8,6 +8,7 @@ from app.models.learning import (
     Quiz,
     Summary,
     SummaryExport,
+    TutorTurn,
     VisualContent,
 )
 from app.models.operations import AIGenerationCache, AIUsageLog, ContentReport, ProcessingJob
@@ -30,6 +31,7 @@ __all__ = [
     "VisualContent",
     "Quiz",
     "Flashcard",
+    "TutorTurn",
     "ProcessingJob",
     "AIGenerationCache",
     "AIUsageLog",

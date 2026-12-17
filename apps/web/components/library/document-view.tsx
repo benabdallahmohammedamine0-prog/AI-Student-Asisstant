@@ -6,6 +6,7 @@ import {
   ChevronDown,
   ExternalLink,
   Image as ImageIcon,
+  MessageCircleQuestion,
   RotateCcw,
   TriangleAlert,
 } from "lucide-react";
@@ -170,6 +171,13 @@ export function DocumentView({
             documentId={doc.id}
             documentLanguage={doc.language}
           />
+          <Link
+            href={`/${locale}/tutor/${doc.id}`}
+            className={cn(buttonVariants({ variant: "outline" }), "w-fit")}
+          >
+            <MessageCircleQuestion aria-hidden="true" />
+            {dict.tutor.openTutor}
+          </Link>
           <DocumentSearch dict={dict} documentId={doc.id} />
           <div className="flex flex-col gap-3">
             <h2 className="text-lg font-semibold">{t.title}</h2>

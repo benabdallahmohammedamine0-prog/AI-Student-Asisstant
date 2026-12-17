@@ -29,12 +29,7 @@ export const navItems: NavItem[] = [
   { key: "studio", href: "/summaries", icon: Sparkles, available: true },
   { key: "visual", href: "/visuals", icon: Workflow, available: true },
   { key: "mindmaps", href: "/visuals#mind-maps", icon: Network, available: true },
-  {
-    key: "tutor",
-    href: "/tutor",
-    icon: MessageCircleQuestion,
-    available: false,
-  },
+  { key: "tutor", href: "/tutor", icon: MessageCircleQuestion, available: true },
   { key: "practice", href: "/practice", icon: Layers, available: true },
   { key: "export", href: "/export", icon: FileDown, available: true },
   { key: "settings", href: "/settings", icon: Settings, available: true },

@@ -24,6 +24,9 @@ fasse confiance. Celui-ci est conçu pour que l'élève puisse tout vérifier :
   jamais montré.
 - **Des révisions qui expliquent.** Les corrections du quiz et les flashcards renvoient
   à la page du cours qui contient la réponse.
+- **Un tuteur IA qui montre ses sources.** Pose une question sur un cours : chaque bloc
+  tiré du cours renvoie à sa page, et le tuteur dit clairement quand le cours ne répond
+  pas. « Plus simple » et « Un exemple » retravaillent les mêmes passages.
 - **Six langues,** dont l'arabe avec une interface entièrement de droite à gauche ; aussi
   le français, l'anglais, l'allemand, l'italien et l'espagnol.
 - **Les PDF scannés aussi,** grâce à l'OCR.
@@ -71,7 +74,7 @@ flowchart LR
 
 ## Points techniques
 
-- **220 tests automatiques** (pytest + PostgreSQL), plus des tests de rendu dans
+- **Plus de 240 tests automatiques** (pytest + PostgreSQL), plus des tests de rendu dans
   Chromium et un jeu d'évaluation de 5 PDF de référence (dont un scan en arabe).
 - **CI à chaque push** (GitHub Actions) : lint, vérification des migrations et tests du
   backend ; types, lint et build du web ; types et lint du mobile.
@@ -87,7 +90,7 @@ flowchart LR
 - **Prêt pour la production :** Docker Compose avec Caddy (HTTPS automatique), stockage
   privé sur Cloudflare R2, sauvegarde de la base chaque nuit — répétition complète
   réussie.
-- **16 décisions d'architecture** documentées dans [docs/decisions](docs/decisions/).
+- **17 décisions d'architecture** documentées dans [docs/decisions](docs/decisions/).
 
 ## Technologies
 

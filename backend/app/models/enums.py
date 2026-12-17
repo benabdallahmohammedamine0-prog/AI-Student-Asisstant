@@ -32,6 +32,14 @@ class SummaryStatus(StrEnum):
     FAILED = "failed"
 
 
+class TutorMode(StrEnum):
+    """What the student asked the tutor (spec §4.7)."""
+
+    ASK = "ask"  # a new question
+    SIMPLER = "simpler"  # explain the previous answer more simply
+    EXAMPLE = "example"  # give an example for the previous answer
+
+
 class ExtractionStatus(StrEnum):
     """State of the shared, content-addressed extraction of one stored file."""
 

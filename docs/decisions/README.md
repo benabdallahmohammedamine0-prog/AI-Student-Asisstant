@@ -21,3 +21,4 @@ n'est jamais modifiée : on en écrit une nouvelle qui la remplace.
 | [0014](0014-quiz-flashcards-server-checked.md) | Quiz et flashcards vérifiés et corrigés par le serveur | Acceptée |
 | [0015](0015-mobile-bearer-sessions.md) | Mobile : mêmes sessions serveur en jeton porteur | Acceptée |
 | [0016](0016-visual-identity-cahier.md) | Identité visuelle « Cahier » (remplace la palette du §7) | Acceptée |
+| [0017](0017-ai-tutor.md) | Tuteur IA : questions asynchrones, réponses sourcées | Acceptée |

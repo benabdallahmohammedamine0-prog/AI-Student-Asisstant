@@ -42,6 +42,8 @@ class MockAIProvider(AIProvider):
             text = json.dumps(self._visuals(request.prompt), ensure_ascii=False)
         elif request.task == "revision":
             text = json.dumps(self._revision(request.prompt), ensure_ascii=False)
+        elif request.task == "tutor":
+            text = json.dumps(self._tutor(request.prompt), ensure_ascii=False)
         elif request.task == "visuals_repair":
             text = json.dumps({"mermaid": 'flowchart TD\n  A["[Mock]"] --> B["OK"]'})
         else:
@@ -138,6 +140,23 @@ class MockAIProvider(AIProvider):
                 }
             )
         return {"quiz_title": "[Mock] Quiz", "questions": questions, "flashcards": cards}
+
+    @staticmethod
+    def _tutor(prompt: str) -> dict:
+        """Cites the best passage (listed first) and labels itself as a mock."""
+        passages = _PASSAGE.findall(prompt)
+        blocks = []
+        if passages:
+            label, body = passages[0]
+            blocks.append(
+                {
+                    "origin": "document",
+                    "text": _first_sentence(body),
+                    "citations": [{"chunk": label, "quote": _quote(body)}],
+                }
+            )
+        blocks.append({"origin": "ai_supplement", "text": MOCK_NOTE, "citations": []})
+        return {"in_course": bool(passages), "blocks": blocks}
 
     @staticmethod
     def _summary(prompt: str) -> dict:

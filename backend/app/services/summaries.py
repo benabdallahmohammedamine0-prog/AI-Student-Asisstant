@@ -30,7 +30,7 @@ from app.models.enums import (
     SummaryMode,
     SummaryStatus,
 )
-from app.models.learning import Summary
+from app.models.learning import Summary, TutorTurn
 from app.models.operations import AIGenerationCache, AIUsageLog, ContentReport
 from app.models.user import User
 from app.services.documents import NotFound
@@ -97,11 +97,17 @@ def generations_used_today(db: Session, user_id: uuid.UUID) -> int:
         .select_from(Summary)
         .where(Summary.user_id == user_id, Summary.revision_status.in_(running))
     )
+    tutor_in_flight = db.scalar(
+        select(func.count())
+        .select_from(TutorTurn)
+        .where(TutorTurn.user_id == user_id, TutorTurn.status.in_(running))
+    )
     return (
         int(logged or 0)
         + int(in_flight or 0)
         + int(visuals_in_flight or 0)
         + int(revision_in_flight or 0)
+        + int(tutor_in_flight or 0)
     )
 
 
