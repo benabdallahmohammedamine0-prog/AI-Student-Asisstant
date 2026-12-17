@@ -96,8 +96,12 @@ flowchart LR
 
 - **Plus de 240 tests automatiques** (pytest + PostgreSQL), plus des tests de rendu dans
   Chromium et un jeu d'évaluation de 5 PDF de référence (dont un scan en arabe).
+- **Tests de bout en bout** (Playwright) sur toute la pile dans la CI : inscription,
+  import d'un PDF lu par Docling, résumé dont « p. 1 » surligne bien le passage, quiz,
+  révision d'une flashcard, question au tuteur ; plus l'arabe de droite à gauche et la
+  connexion.
 - **CI à chaque push** (GitHub Actions) : lint, vérification des migrations et tests du
-  backend ; types, lint et build du web ; types et lint du mobile.
+  backend ; types, lint et build du web ; types et lint du mobile ; tests de bout en bout.
 - **Sécurité par défaut :** sessions côté serveur dans des cookies `HttpOnly`, contrôle
   de l'origine contre les requêtes venant d'autres sites, limite de tentatives de
   connexion, en-têtes de sécurité stricts, et un garde-fou qui empêche la production de

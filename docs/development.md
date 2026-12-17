@@ -63,7 +63,7 @@ Tout lancer dans Docker, API et worker compris : `docker compose --profile full 
 
 La CI GitHub Actions (`.github/workflows/ci.yml`) lance les mêmes contrôles à chaque push
 sur `main` et à chaque pull request : backend (ruff, migrations, tests avec PostgreSQL,
-rendu Chromium), web (types, lint, build) et mobile (types, lint).
+rendu Chromium), web (types, lint, build), mobile (types, lint) et tests de bout en bout.
 
 ```powershell
 npm run test:backend          # pytest (PostgreSQL doit tourner)
@@ -74,6 +74,24 @@ npm run typecheck             # TypeScript (web + shared)
 npm run lint:web
 npm run build:web
 ```
+
+### Tests de bout en bout (Playwright)
+
+`apps/web/e2e` pilote un vrai navigateur sur toute l'application : inscription, import
+d'un PDF (lu par Docling), résumé dont la page « p. 1 » surligne le passage, quiz,
+flashcards (FSRS), révision du jour et tuteur ; plus la redirection vers la connexion,
+l'arabe de droite à gauche et un mauvais mot de passe. L'IA et les embeddings sont en
+mode `mock` : aucune clé, et le même résultat à chaque fois.
+
+```powershell
+$env:AI_PROVIDER = "mock"; $env:EMBEDDING_PROVIDER = "mock"
+.\scripts\demo.ps1 -Local          # toute la pile, avec l'IA de test
+cd apps/web; npx playwright install chromium; npx playwright test; cd ../..
+```
+
+Chaque test crée son propre compte. En cas d'échec, `npx playwright show-report` ouvre
+le rapport, avec la trace pas à pas. Relance ensuite `demo.ps1` sans ces variables pour
+revenir à Gemini.
 
 Disponibilité des services : `GET http://localhost:8000/api/v1/health/ready`. Il indique
 l'état de PostgreSQL (et de pgvector) et de Redis, et rapporte l'IA comme `mock`,

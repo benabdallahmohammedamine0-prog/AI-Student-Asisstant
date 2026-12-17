@@ -18,6 +18,10 @@ out/
 !.env.example
 !.env.production.example
 
+# End-to-end test output (Playwright)
+test-results/
+playwright-report/
+
 # Local data
 data/
 *.log

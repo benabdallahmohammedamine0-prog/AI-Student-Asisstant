@@ -112,6 +112,7 @@ export function PdfViewer({
                   <div
                     ref={mark}
                     aria-hidden="true"
+                    data-testid="pdf-highlight"
                     className="pointer-events-none absolute rounded-[2px] bg-highlight/55 mix-blend-multiply ring-1 ring-highlight motion-safe:animate-in motion-safe:fade-in"
                     style={{
                       left: box[0] * scale - 3,

@@ -93,8 +93,11 @@ flowchart LR
 
 - **240+ automated tests** (pytest + PostgreSQL), plus rendering tests in Chromium and an
   evaluation set of 5 reference PDFs (including an Arabic scan).
+- **End-to-end tests** (Playwright) on the whole stack in CI: sign up, import a PDF read
+  by Docling, generate a summary and check that "p. 1" highlights the passage, take the
+  quiz, review a flashcard, ask the tutor; plus Arabic right-to-left and sign-in checks.
 - **CI on every push** (GitHub Actions): backend lint, migrations check, tests; web
-  types, lint and build; mobile types and lint.
+  types, lint and build; mobile types and lint; the end-to-end tests.
 - **Security by default:** server-side sessions in `HttpOnly` cookies, origin checks
   against cross-site requests, login rate limiting, strict security headers, and a
   production guard that refuses to start with unsafe settings (plain HTTP, dev

@@ -1,0 +1,112 @@
+import path from "node:path";
+import { type Locator, type Page, expect, test } from "@playwright/test";
+
+/**
+ * The main promise of the app, end to end in a real browser: a student imports a course
+ * PDF, gets a summary whose "From the course" blocks open the PDF on the cited passage,
+ * practises with the quiz and spaced-repetition flashcards, and asks the tutor.
+ */
+
+// A two-page French course with a text layer (same file as the backend tests).
+const COURSE_PDF = path.resolve(__dirname, "../../../backend/tests/fixtures/fr_text.pdf");
+const PASSWORD = "e2e-correct-horse-battery";
+
+async function register(page: Page): Promise<string> {
+  const email = `e2e-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
+  await page.goto("/en/register");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Create my account" }).click();
+  await expect(page).toHaveURL(/\/en$/);
+  return email;
+}
+
+/** Ticks the data-use consent when the server asks for it (AI_PROVIDER_MAY_USE_DATA). */
+async function acceptIfAsked(scope: Page | Locator) {
+  const consent = scope.getByRole("checkbox", { name: /contains nothing personal/ });
+  if (await consent.isVisible()) await consent.check();
+}
+
+test("PDF to sourced summary, quiz, flashcards and tutor", async ({ page }) => {
+  // Docling reads the PDF on the worker: allow for its first model load.
+  test.setTimeout(6 * 60_000);
+  await register(page);
+
+  // 1. Import the PDF; the app opens the document while the worker analyses it.
+  // Through the file picker, as a student would (it only opens once the page is live).
+  await page.goto("/en/courses");
+  const [chooser] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    page.getByRole("button", { name: "Upload a course" }).first().click(),
+  ]);
+  await chooser.setFiles(COURSE_PDF);
+  await expect(page).toHaveURL(/\/en\/documents\/[0-9a-f-]+$/);
+  const documentId = page.url().split("/").pop()!;
+  const generate = page.getByRole("button", { name: "Generate summary" });
+  await expect(generate).toBeVisible({ timeout: 4 * 60_000 });
+
+  // 2. Summary: every "From the course" block cites a page; one click highlights it.
+  await acceptIfAsked(page);
+  await generate.click();
+  await expect(page).toHaveURL(/\/en\/summaries\/[0-9a-f-]+$/);
+  await expect(page.getByText("From the course").first()).toBeVisible({ timeout: 90_000 });
+  await page.getByRole("button", { name: /Show page \d+ of the PDF/ }).first().click();
+  await expect(page.getByTestId("pdf-highlight")).toBeVisible({ timeout: 30_000 });
+
+  // 3. Quiz: the correction shows at once.
+  const revision = page.getByRole("region", { name: "Quiz and flashcards" });
+  await acceptIfAsked(revision);
+  await revision.getByRole("button", { name: "Create the quiz and flashcards" }).click();
+  const firstQuestion = page.locator("ol li").first();
+  await expect(firstQuestion).toBeVisible({ timeout: 90_000 });
+  await firstQuestion.getByRole("button").first().click();
+  await expect(firstQuestion.getByText(/^(Correct|Incorrect)/).first()).toBeVisible();
+
+  // 4. Flashcards (FSRS): every new card is due; "Easy" schedules it days away.
+  await page.getByRole("tab", { name: /Flashcards/ }).click();
+  const status = page.getByText(/^Due now: \d+\./);
+  const before = Number((await status.textContent())!.match(/Due now: (\d+)/)![1]);
+  expect(before).toBeGreaterThan(0);
+  await page.getByRole("button", { name: "Show the answer" }).click();
+  const easy = page.getByRole("button", { name: /^Easy/ });
+  await expect(easy).toContainText(/\d/); // the interval it gives, e.g. "8 days"
+  await easy.click();
+  await expect(status).toHaveText(new RegExp(`^Due now: ${before - 1}\\.`));
+
+  // 5. Today's review gathers due cards from every course.
+  await page.goto("/en/practice");
+  await expect(page.getByText(`${before - 1} card(s) to review today`, { exact: false })).toBeVisible();
+
+  // 6. Tutor: the answer is built from the course passages.
+  await page.goto(`/en/tutor/${documentId}`);
+  await page.getByPlaceholder(/Ask a question about this course/).fill("What does TCP do?");
+  await acceptIfAsked(page);
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByText("What does TCP do?")).toBeVisible();
+  await expect(
+    page.getByText("From the course").or(page.getByText(/The course does not answer/)).first(),
+  ).toBeVisible({ timeout: 90_000 });
+});
+
+test("signed-out visitors are sent to sign in", async ({ page }) => {
+  await page.goto("/en/courses");
+  await expect(page).toHaveURL(/\/en\/login/);
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+});
+
+test("the Arabic interface is right to left", async ({ page }) => {
+  await page.goto("/ar/login");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.locator("html")).toHaveAttribute("lang", "ar");
+});
+
+test("a wrong password is refused without saying which part was wrong", async ({ page }) => {
+  const email = await register(page);
+  await page.context().clearCookies();
+  await page.goto("/en/login");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill("not-the-password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page).toHaveURL(/\/en\/login/);
+});

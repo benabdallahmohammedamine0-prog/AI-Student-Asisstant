@@ -102,3 +102,82 @@ jobs:
         run: npx tsc --noEmit
       - name: Lint
         run: npx expo lint
+
+  # The whole app in a real browser (apps/web/e2e): production web build, API, Celery
+  # worker, PostgreSQL, Redis and Docling. AI and embeddings use the mock providers.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: study
+          POSTGRES_PASSWORD: study
+          POSTGRES_DB: study
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U study -d study"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql+psycopg://study:study@localhost:5432/study
+      REDIS_URL: redis://localhost:6379/0
+      AI_PROVIDER: mock
+      EMBEDDING_PROVIDER: mock
+      EMAIL_BACKEND: memory
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      # Docling downloads its layout models on first use.
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/huggingface
+          key: hf-${{ hashFiles('backend/uv.lock') }}
+          restore-keys: hf-
+      - name: Install
+        run: |
+          (cd backend && uv sync --frozen)
+          npm ci
+          npx --workspace apps/web playwright install --with-deps chromium
+      - name: Build the web app
+        run: npm run build:web
+      - name: Start the API, the worker and the web app
+        run: |
+          mkdir -p logs
+          (cd backend && uv run alembic upgrade head)
+          (cd backend && nohup uv run uvicorn app.main:app --port 8000 > ../logs/api.log 2>&1 &)
+          (cd backend && nohup uv run celery -A app.workers.celery_app worker \
+            -Q default,pdf,ai,render --pool=solo --loglevel=INFO > ../logs/worker.log 2>&1 &)
+          (nohup npm run start --workspace apps/web > logs/web.log 2>&1 &)
+          for url in http://localhost:8000/api/v1/health http://localhost:3000/en/login; do
+            for i in $(seq 1 60); do curl -fsS -o /dev/null "$url" && break; sleep 2; done
+            curl -fsS -o /dev/null "$url"
+          done
+      - name: End-to-end tests
+        working-directory: apps/web
+        run: npx playwright test
+      - name: Keep the report and server logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-report
+          path: |
+            apps/web/playwright-report
+            apps/web/test-results
+            logs
+          retention-days: 7
