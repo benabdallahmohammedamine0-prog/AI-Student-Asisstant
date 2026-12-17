@@ -3,12 +3,24 @@ import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { colors } from "@/constants/theme";
-import { Button, Card, ErrorText, Loading, Muted, Pill, Screen, T, Title } from "@/components/ui";
+import {
+  blockSide,
+  Button,
+  Card,
+  ContentText,
+  ErrorText,
+  Loading,
+  Muted,
+  Pill,
+  Screen,
+  T,
+  Title,
+} from "@/components/ui";
 import { errorText, fill } from "@/i18n/strings";
 import { apiGet, apiPost } from "@/lib/api";
 import { WEB_URL } from "@/lib/config";
 import { useSession } from "@/lib/session";
-import { pagesOf, type SummaryBlock, type SummaryDetail } from "@/lib/types";
+import { type Lang, pagesOf, type SummaryBlock, type SummaryDetail } from "@/lib/types";
 import { useLoad, usePoll } from "@/lib/use-poll";
 
 /**
@@ -65,7 +77,7 @@ export default function SummaryScreen() {
             <View key={section.key} style={{ gap: 10, marginTop: 8 }}>
               <T style={styles.section}>{section.title}</T>
               {section.blocks.map((block) => (
-                <BlockView key={block.id} block={block} />
+                <BlockView key={block.id} block={block} lang={summary.language} />
               ))}
             </View>
           ))}
@@ -93,7 +105,8 @@ export default function SummaryScreen() {
   );
 }
 
-function BlockView({ block }: { block: SummaryBlock }) {
+function BlockView({ block, lang }: { block: SummaryBlock; lang: Lang }) {
+  const rtl = lang === "ar";
   const { t } = useSession();
   const fromCourse = block.origin === "document";
   const pages = fromCourse ? pagesOf(block.citations) : [];
@@ -101,8 +114,9 @@ function BlockView({ block }: { block: SummaryBlock }) {
     <View
       style={[
         styles.block,
+        fromCourse ? blockSide(rtl, 3, colors.course) : blockSide(rtl, 2, colors.ai),
         !fromCourse && styles.ai,
-        fromCourse && block.type === "key_point" && styles.keyPoint,
+        fromCourse && block.type === "key_point" && [styles.keyPoint, rtl ? { paddingLeft: 8 } : { paddingRight: 8 }],
       ]}
     >
       <View style={{ flexDirection: "row", gap: 6, flexWrap: "wrap" }}>
@@ -114,18 +128,20 @@ function BlockView({ block }: { block: SummaryBlock }) {
       {block.type === "formula" ? (
         <T style={styles.formula}>{block.text}</T>
       ) : block.text ? (
-        <T>
+        <ContentText lang={lang}>
           {block.term ? <T style={{ fontWeight: "700" }}>{block.term} : </T> : null}
           {block.text}
-        </T>
+        </ContentText>
       ) : null}
       {block.items?.map((item, i) => (
-        <T key={i}>• {item}</T>
+        <ContentText key={i} lang={lang}>
+          • {item}
+        </ContentText>
       ))}
       {block.rows?.map((row, i) => (
-        <T key={i} style={i === 0 ? { fontWeight: "700" } : undefined}>
+        <ContentText key={i} lang={lang} style={i === 0 ? { fontWeight: "700" } : undefined}>
           {row.join("  |  ")}
-        </T>
+        </ContentText>
       ))}
     </View>
   );
@@ -133,17 +149,12 @@ function BlockView({ block }: { block: SummaryBlock }) {
 
 const styles = StyleSheet.create({
   section: { fontSize: 20, fontWeight: "700", color: colors.ink, letterSpacing: -0.3 },
-  block: {
-    borderStartWidth: 3,
-    borderStartColor: colors.course,
-    paddingStart: 12,
-    paddingVertical: 4,
-    gap: 6,
-  },
+  // Ink rule for "from the course"; its side comes from blockSide (language of the text).
+  block: { paddingVertical: 4, gap: 6 },
   // Pencil: thinner grey rule and a light wash (React Native has no one-sided dashes).
-  ai: { borderStartWidth: 2, borderStartColor: colors.ai, backgroundColor: colors.aiBg, paddingVertical: 8 },
+  ai: { backgroundColor: colors.aiBg, paddingVertical: 8 },
   // Key point: highlighter wash, like a line marked in the notebook.
-  keyPoint: { backgroundColor: colors.highlightSoft, paddingVertical: 8, paddingEnd: 8 },
+  keyPoint: { backgroundColor: colors.highlightSoft, paddingVertical: 8 },
   formula: {
     textAlign: "center",
     fontSize: 17,

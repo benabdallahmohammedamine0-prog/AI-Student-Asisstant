@@ -3,7 +3,19 @@ import { Stack, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Platform, StyleSheet, Switch, TextInput, View } from "react-native";
 import { colors } from "@/constants/theme";
-import { Button, Card, ErrorText, Loading, Muted, Pill, Screen, T, Title } from "@/components/ui";
+import {
+  blockSide,
+  Button,
+  Card,
+  ContentText,
+  ErrorText,
+  Loading,
+  Muted,
+  Pill,
+  Screen,
+  T,
+  Title,
+} from "@/components/ui";
 import { errorText, fill } from "@/i18n/strings";
 import { apiDelete, apiGet, apiPost } from "@/lib/api";
 import { WEB_URL } from "@/lib/config";
@@ -11,6 +23,7 @@ import { useSession } from "@/lib/session";
 import {
   type AIStatus,
   type DocumentSummary,
+  type Lang,
   pagesOf,
   type TutorBlock,
   type TutorMode,
@@ -139,7 +152,7 @@ export default function TutorScreen() {
             <>
               {turn.in_course === false && <T style={styles.notInCourse}>{t.notInCourse}</T>}
               {turn.blocks.map((block) => (
-                <AnswerBlock key={block.id} block={block} />
+                <AnswerBlock key={block.id} block={block} lang={turn.language} />
               ))}
               {i === turns.length - 1 && canSend && (
                 <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
@@ -203,19 +216,26 @@ export default function TutorScreen() {
   );
 }
 
-function AnswerBlock({ block }: { block: TutorBlock }) {
+function AnswerBlock({ block, lang }: { block: TutorBlock; lang: Lang }) {
+  const rtl = lang === "ar";
   const { t } = useSession();
   const fromCourse = block.origin === "document";
   const pages = fromCourse ? pagesOf(block.citations) : [];
   return (
-    <View style={[styles.block, !fromCourse && styles.ai]}>
+    <View
+      style={[
+        styles.block,
+        fromCourse ? blockSide(rtl, 3, colors.course) : blockSide(rtl, 2, colors.ai),
+        !fromCourse && styles.ai,
+      ]}
+    >
       <View style={{ flexDirection: "row", gap: 6, flexWrap: "wrap" }}>
         <Pill label={fromCourse ? t.fromCourse : t.aiSupplement} tone={fromCourse ? "course" : "ai"} />
         {pages.map((p) => (
           <Pill key={p} label={fill(t.page, { n: p })} tone="page" />
         ))}
       </View>
-      <T>{block.text}</T>
+      <ContentText lang={lang}>{block.text}</ContentText>
     </View>
   );
 }
@@ -232,15 +252,10 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     overflow: "hidden",
   },
-  block: {
-    borderStartWidth: 3,
-    borderStartColor: colors.course,
-    paddingStart: 12,
-    paddingVertical: 4,
-    gap: 6,
-  },
+  // Ink rule for "from the course"; its side comes from blockSide (language of the text).
+  block: { paddingVertical: 4, gap: 6 },
   // Pencil: thinner grey rule and a light wash (React Native has no one-sided dashes).
-  ai: { borderStartWidth: 2, borderStartColor: colors.ai, backgroundColor: colors.aiBg, paddingVertical: 8 },
+  ai: { backgroundColor: colors.aiBg, paddingVertical: 8 },
   notInCourse: { backgroundColor: colors.warningBg, padding: 12, borderRadius: 8, fontSize: 14 },
   consent: { backgroundColor: colors.warningBg, borderRadius: 12, padding: 12, gap: 8 },
   input: {

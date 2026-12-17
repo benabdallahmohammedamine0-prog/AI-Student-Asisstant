@@ -14,6 +14,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { colors, fonts } from "@/constants/theme";
 import { useSession } from "@/lib/session";
+import type { Lang } from "@/lib/types";
 
 /** A scrolling page whose layout follows the app language (RTL for Arabic). */
 export function Screen({ children, scroll = true }: { children: ReactNode; scroll?: boolean }) {
@@ -90,6 +91,30 @@ export function Button({
       {busy && <ActivityIndicator color={variant === "primary" ? colors.white : colors.primary} />}
       <Text style={[styles.buttonText, variant !== "primary" && { color: colors.primary }]}>{label}</Text>
     </Pressable>
+  );
+}
+
+/**
+ * Layout of a content block (summary or tutor answer) by the language of its text, not
+ * the app: the rule sits where its lines start (the right in Arabic). Physical sides,
+ * because react-native-web does not flip "start" for a style-level direction.
+ */
+export function blockSide(rtl: boolean, rule: number, color: string): ViewStyle {
+  return rtl
+    ? { direction: "rtl", borderRightWidth: rule, borderRightColor: color, paddingRight: 12 }
+    : { direction: "ltr", borderLeftWidth: rule, borderLeftColor: color, paddingLeft: 12 };
+}
+
+/**
+ * Text of generated content, written in `lang` whatever the app language. Without it the
+ * browser guesses the direction from the first letter, so an Arabic sentence starting
+ * with "TCP" was laid out left to right. react-native-web sets `dir` from `lang` (a prop
+ * missing from React Native's types); native apps use `writingDirection`.
+ */
+export function ContentText({ lang, style, ...props }: TextProps & { lang: Lang }) {
+  const web = { lang } as object;
+  return (
+    <T {...props} {...web} style={[{ writingDirection: lang === "ar" ? "rtl" : "ltr" }, style]} />
   );
 }
 
