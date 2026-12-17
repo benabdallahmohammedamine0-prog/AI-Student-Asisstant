@@ -5,6 +5,7 @@ import {
 } from "@expo-google-fonts/bricolage-grotesque";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { View } from "react-native";
 import { colors, fonts } from "@/constants/theme";
 import { Loading } from "@/components/ui";
@@ -12,10 +13,13 @@ import { SessionProvider, useSession } from "@/lib/session";
 
 export default function RootLayout() {
   return (
-    <SessionProvider>
-      <StatusBar style="dark" />
-      <Navigator />
-    </SessionProvider>
+    // Gestures (pinch to zoom in the PDF viewer) need this root.
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SessionProvider>
+        <StatusBar style="dark" />
+        <Navigator />
+      </SessionProvider>
+    </GestureHandlerRootView>
   );
 }
 

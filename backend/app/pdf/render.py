@@ -15,8 +15,9 @@ import pypdfium2 as pdfium
 
 PDFIUM_LOCK = threading.Lock()
 
-# A few fixed widths, so the browser and HTTP caches see the same few images.
-WIDTHS = (480, 720, 960, 1280)
+# A few fixed widths, so the browser and HTTP caches see the same few images. The largest
+# keeps text sharp when the student zooms in (the app mirrors this list).
+WIDTHS = (480, 720, 960, 1280, 1920)
 # A very tall, narrow page must not become a huge bitmap.
 MAX_HEIGHT_PX = 4096
 

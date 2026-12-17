@@ -94,6 +94,9 @@ const fr = {
   pageOf: "Page {n} / {total}",
   pdfError: "Impossible d'afficher cette page. Réessaie.",
   pageLink: "Voir la page {n} du PDF, passage surligné",
+  zoomIn: "Agrandir",
+  zoomOut: "Réduire",
+  zoomLevel: "Zoom {n} %",
   errors: {
     invalid_credentials: "Email ou mot de passe incorrect.",
     email_taken: "Un compte existe déjà avec cet email.",
@@ -214,6 +217,9 @@ const en: Strings = {
   pageOf: "Page {n} / {total}",
   pdfError: "This page cannot be shown. Try again.",
   pageLink: "See page {n} of the PDF, passage highlighted",
+  zoomIn: "Zoom in",
+  zoomOut: "Zoom out",
+  zoomLevel: "Zoom {n}%",
   errors: {
     invalid_credentials: "Wrong email or password.",
     email_taken: "An account already uses this email.",
@@ -332,6 +338,9 @@ const ar: Strings = {
   pageOf: "الصفحة {n} / {total}",
   pdfError: "تعذّر عرض هذه الصفحة. أعد المحاولة.",
   pageLink: "عرض الصفحة {n} من ملف PDF مع تظليل المقطع",
+  zoomIn: "تكبير",
+  zoomOut: "تصغير",
+  zoomLevel: "التكبير {n}٪",
   errors: {
     invalid_credentials: "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
     email_taken: "يوجد حساب بهذا البريد الإلكتروني.",
@@ -447,6 +456,9 @@ const es: Strings = {
   pageOf: "Página {n} / {total}",
   pdfError: "No se puede mostrar esta página. Inténtalo de nuevo.",
   pageLink: "Ver la página {n} del PDF, pasaje resaltado",
+  zoomIn: "Ampliar",
+  zoomOut: "Reducir",
+  zoomLevel: "Zoom {n} %",
   errors: {
     invalid_credentials: "Correo o contraseña incorrectos.",
     email_taken: "Ya existe una cuenta con este correo.",
@@ -563,6 +575,9 @@ const de: Strings = {
   pageOf: "Seite {n} / {total}",
   pdfError: "Diese Seite kann nicht angezeigt werden. Versuche es erneut.",
   pageLink: "Seite {n} des PDFs ansehen, Stelle markiert",
+  zoomIn: "Vergrößern",
+  zoomOut: "Verkleinern",
+  zoomLevel: "Zoom {n} %",
   errors: {
     invalid_credentials: "E-Mail oder Passwort falsch.",
     email_taken: "Für diese E-Mail gibt es schon ein Konto.",
@@ -678,6 +693,9 @@ const it: Strings = {
   pageOf: "Pagina {n} / {total}",
   pdfError: "Impossibile mostrare questa pagina. Riprova.",
   pageLink: "Vedi la pagina {n} del PDF, passaggio evidenziato",
+  zoomIn: "Ingrandisci",
+  zoomOut: "Riduci",
+  zoomLevel: "Zoom {n}%",
   errors: {
     invalid_credentials: "Email o password errati.",
     email_taken: "Esiste già un account con questa email.",
