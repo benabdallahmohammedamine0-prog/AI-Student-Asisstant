@@ -52,6 +52,7 @@ function Navigator() {
         <Stack.Screen name="summary/[id]" options={{ title: "" }} />
         <Stack.Screen name="revise/[id]" options={{ title: t.revise }} />
         <Stack.Screen name="tutor/[id]" options={{ title: t.tutor }} />
+        <Stack.Screen name="pdf/[id]" options={{ title: t.pdf }} />
         <Stack.Screen name="settings" options={{ title: t.settings }} />
       </Stack.Protected>
     </Stack>

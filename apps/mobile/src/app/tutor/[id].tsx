@@ -1,5 +1,4 @@
-import * as WebBrowser from "expo-web-browser";
-import { Stack, useLocalSearchParams } from "expo-router";
+import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Platform, StyleSheet, Switch, TextInput, View } from "react-native";
 import { colors } from "@/constants/theme";
@@ -18,13 +17,12 @@ import {
 } from "@/components/ui";
 import { errorText, fill } from "@/i18n/strings";
 import { apiDelete, apiGet, apiPost } from "@/lib/api";
-import { WEB_URL } from "@/lib/config";
 import { useSession } from "@/lib/session";
 import {
   type AIStatus,
   type DocumentSummary,
   type Lang,
-  pagesOf,
+  pageTargets,
   type TutorBlock,
   type TutorMode,
   type TutorTurn,
@@ -152,7 +150,7 @@ export default function TutorScreen() {
             <>
               {turn.in_course === false && <T style={styles.notInCourse}>{t.notInCourse}</T>}
               {turn.blocks.map((block) => (
-                <AnswerBlock key={block.id} block={block} lang={turn.language} />
+                <AnswerBlock key={block.id} block={block} lang={turn.language} documentId={id} />
               ))}
               {i === turns.length - 1 && canSend && (
                 <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
@@ -207,20 +205,23 @@ export default function TutorScreen() {
       </Card>
 
       {!!turns?.length && <Button variant="ghost" label={t.clearChat} onPress={confirmClear} />}
-      <Button
-        variant="ghost"
-        label={t.openOnWeb}
-        onPress={() => void WebBrowser.openBrowserAsync(`${WEB_URL}/${lang}/tutor/${id}`)}
-      />
     </Screen>
   );
 }
 
-function AnswerBlock({ block, lang }: { block: TutorBlock; lang: Lang }) {
+function AnswerBlock({
+  block,
+  lang,
+  documentId,
+}: {
+  block: TutorBlock;
+  lang: Lang;
+  documentId: string;
+}) {
   const rtl = lang === "ar";
   const { t } = useSession();
   const fromCourse = block.origin === "document";
-  const pages = fromCourse ? pagesOf(block.citations) : [];
+  const targets = fromCourse ? pageTargets(block.citations) : [];
   return (
     <View
       style={[
@@ -231,8 +232,19 @@ function AnswerBlock({ block, lang }: { block: TutorBlock; lang: Lang }) {
     >
       <View style={{ flexDirection: "row", gap: 6, flexWrap: "wrap" }}>
         <Pill label={fromCourse ? t.fromCourse : t.aiSupplement} tone={fromCourse ? "course" : "ai"} />
-        {pages.map((p) => (
-          <Pill key={p} label={fill(t.page, { n: p })} tone="page" />
+        {targets.map(({ page, bbox }) => (
+          <Pill
+            key={page}
+            label={fill(t.page, { n: page })}
+            tone="page"
+            accessibilityLabel={fill(t.pageLink, { n: page })}
+            onPress={() =>
+              router.push({
+                pathname: "/pdf/[id]",
+                params: { id: documentId, page: String(page), ...(bbox ? { bbox: bbox.join(",") } : {}) },
+              })
+            }
+          />
         ))}
       </View>
       <ContentText lang={lang}>{block.text}</ContentText>

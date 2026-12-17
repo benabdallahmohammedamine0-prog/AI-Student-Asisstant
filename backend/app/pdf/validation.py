@@ -9,6 +9,8 @@ from dataclasses import dataclass
 
 import pypdfium2 as pdfium
 
+from app.pdf.render import PDFIUM_LOCK
+
 PDF_MAGIC = b"%PDF-"
 
 
@@ -37,23 +39,25 @@ def inspect_pdf(data: bytes, *, max_bytes: int, max_pages: int) -> PdfInfo:
     if PDF_MAGIC not in data[:1024]:
         raise PdfRejected("not_a_pdf")
 
-    try:
-        pdf = pdfium.PdfDocument(data)
-    except pdfium.PdfiumError as exc:
-        # pdfium reports a password-protected file with this message.
-        if "password" in str(exc).lower():
-            raise PdfRejected("pdf_encrypted") from exc
-        raise PdfRejected("pdf_damaged") from exc
+    # pdfium is not thread-safe; uploads are validated in the API's thread pool.
+    with PDFIUM_LOCK:
+        try:
+            pdf = pdfium.PdfDocument(data)
+        except pdfium.PdfiumError as exc:
+            # pdfium reports a password-protected file with this message.
+            if "password" in str(exc).lower():
+                raise PdfRejected("pdf_encrypted") from exc
+            raise PdfRejected("pdf_damaged") from exc
 
-    try:
-        page_count = len(pdf)
-        if page_count == 0:
-            raise PdfRejected("pdf_damaged")
-        if page_count > max_pages:
-            raise PdfRejected("too_many_pages")
-        title = (pdf.get_metadata_dict().get("Title") or "").strip() or None
-    finally:
-        pdf.close()
+        try:
+            page_count = len(pdf)
+            if page_count == 0:
+                raise PdfRejected("pdf_damaged")
+            if page_count > max_pages:
+                raise PdfRejected("too_many_pages")
+            title = (pdf.get_metadata_dict().get("Title") or "").strip() or None
+        finally:
+            pdf.close()
 
     return PdfInfo(
         sha256=hashlib.sha256(data).hexdigest(),

@@ -57,4 +57,29 @@ export async function api<T = unknown>(
 export const apiGet = <T>(path: string) => api<T>("GET", path);
 export const apiPost = <T>(path: string, body?: unknown) => api<T>("POST", path, body ?? {});
 export const apiPut = <T>(path: string, body?: unknown) => api<T>("PUT", path, body ?? {});
+/**
+ * An authenticated image (a PDF page) as a data URI: <Image> cannot send the session
+ * token itself on the web. Null when it cannot be loaded.
+ */
+export async function apiImage(path: string): Promise<string | null> {
+  const headers: Record<string, string> = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+  try {
+    const response = await fetch(`${API_URL}${path}`, { headers });
+    if (!response.ok) {
+      if (response.status === 401 && token) onUnauthorized?.();
+      return null;
+    }
+    const blob = await response.blob();
+    return await new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : null);
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(blob);
+    });
+  } catch {
+    return null;
+  }
+}
+
 export const apiDelete = <T = void>(path: string) => api<T>("DELETE", path);

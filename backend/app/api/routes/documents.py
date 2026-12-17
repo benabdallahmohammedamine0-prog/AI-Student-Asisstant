@@ -8,7 +8,7 @@ import uuid
 from typing import Annotated
 from urllib.parse import quote
 
-from fastapi import APIRouter, File, Form, HTTPException, Query, Response, UploadFile, status
+from fastapi import APIRouter, File, Form, HTTPException, Path, Query, Response, UploadFile, status
 
 from app.api.deps import (
     AppSettings,
@@ -23,6 +23,7 @@ from app.api.deps import (
 from app.models.course import Course, Document
 from app.models.enums import ExtractionStatus
 from app.models.operations import ProcessingJob
+from app.pdf.render import pick_width, render_page
 from app.pdf.validation import PdfRejected, inspect_pdf
 from app.schemas.documents import (
     CourseOut,
@@ -230,6 +231,30 @@ def get_document_file(
             "Cache-Control": "private, max-age=3600",
             "X-Content-Type-Options": "nosniff",
         },
+    )
+
+
+@router.get("/documents/{document_id}/pages/{number}/image")
+def get_page_image(
+    document_id: uuid.UUID,
+    number: Annotated[int, Path(ge=1)],
+    db: DbSession,
+    storage: Storage,
+    user: CurrentUserDep,
+    width: Annotated[int, Query(ge=1, le=4000)] = 720,
+) -> Response:
+    """One page as a JPEG, for the mobile viewer (the website renders the PDF itself)."""
+    try:
+        _document, data = service.read_document_file(db, storage, user, document_id)
+    except service.NotFound:
+        raise NOT_FOUND from None
+    image = render_page(data, number, pick_width(width))
+    if image is None:
+        raise NOT_FOUND
+    return Response(
+        content=image,
+        media_type="image/jpeg",
+        headers={"Cache-Control": "private, max-age=3600", "X-Content-Type-Options": "nosniff"},
     )
 
 

@@ -52,6 +52,8 @@ export type Length = "short" | "medium" | "complete";
 export interface Citation {
   page: number;
   quote: string;
+  /** Box of the cited passage in PDF points, top-left origin (null when unknown). */
+  bbox?: number[] | null;
 }
 
 export interface SummaryBlock {
@@ -130,6 +132,16 @@ export const pagesOf = (citations: { page: number | null }[]) =>
   [...new Set(citations.map((c) => c.page).filter((p): p is number => typeof p === "number"))].sort(
     (a, b) => a - b,
   );
+
+/** One link per cited page, with the first passage box found on it. */
+export function pageTargets(citations: Citation[]): { page: number; bbox: number[] | null }[] {
+  const byPage = new Map<number, number[] | null>();
+  for (const c of citations) {
+    if (typeof c.page !== "number") continue;
+    if (!byPage.has(c.page) || (!byPage.get(c.page) && c.bbox)) byPage.set(c.page, c.bbox ?? null);
+  }
+  return [...byPage.entries()].sort((a, b) => a[0] - b[0]).map(([page, bbox]) => ({ page, bbox }));
+}
 
 export type TutorMode = "ask" | "simpler" | "example";
 

@@ -20,7 +20,7 @@ import { errorText, fill } from "@/i18n/strings";
 import { apiGet, apiPost } from "@/lib/api";
 import { WEB_URL } from "@/lib/config";
 import { useSession } from "@/lib/session";
-import { type Lang, pagesOf, type SummaryBlock, type SummaryDetail } from "@/lib/types";
+import { type Lang, pageTargets, type SummaryBlock, type SummaryDetail } from "@/lib/types";
 import { useLoad, usePoll } from "@/lib/use-poll";
 
 /**
@@ -77,7 +77,12 @@ export default function SummaryScreen() {
             <View key={section.key} style={{ gap: 10, marginTop: 8 }}>
               <T style={styles.section}>{section.title}</T>
               {section.blocks.map((block) => (
-                <BlockView key={block.id} block={block} lang={summary.language} />
+                <BlockView
+                  key={block.id}
+                  block={block}
+                  lang={summary.language}
+                  documentId={summary.document_id}
+                />
               ))}
             </View>
           ))}
@@ -105,11 +110,19 @@ export default function SummaryScreen() {
   );
 }
 
-function BlockView({ block, lang }: { block: SummaryBlock; lang: Lang }) {
+function BlockView({
+  block,
+  lang,
+  documentId,
+}: {
+  block: SummaryBlock;
+  lang: Lang;
+  documentId: string;
+}) {
   const rtl = lang === "ar";
   const { t } = useSession();
   const fromCourse = block.origin === "document";
-  const pages = fromCourse ? pagesOf(block.citations) : [];
+  const targets = fromCourse ? pageTargets(block.citations) : [];
   return (
     <View
       style={[
@@ -121,8 +134,19 @@ function BlockView({ block, lang }: { block: SummaryBlock; lang: Lang }) {
     >
       <View style={{ flexDirection: "row", gap: 6, flexWrap: "wrap" }}>
         <Pill label={fromCourse ? t.fromCourse : t.aiSupplement} tone={fromCourse ? "course" : "ai"} />
-        {pages.map((p) => (
-          <Pill key={p} label={fill(t.page, { n: p })} tone="page" />
+        {targets.map(({ page, bbox }) => (
+          <Pill
+            key={page}
+            label={fill(t.page, { n: page })}
+            tone="page"
+            accessibilityLabel={fill(t.pageLink, { n: page })}
+            onPress={() =>
+              router.push({
+                pathname: "/pdf/[id]",
+                params: { id: documentId, page: String(page), ...(bbox ? { bbox: bbox.join(",") } : {}) },
+              })
+            }
+          />
         ))}
       </View>
       {block.type === "formula" ? (

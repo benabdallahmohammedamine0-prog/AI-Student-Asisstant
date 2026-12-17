@@ -126,7 +126,18 @@ export function Card({ children, style }: { children: ReactNode; style?: ViewSty
  * Small label. course = ink (from the PDF), ai = pencil (AI supplement),
  * page = a page reference boxed in ink, neutral = plain metadata.
  */
-export function Pill({ label, tone }: { label: string; tone: "course" | "ai" | "page" | "neutral" }) {
+export function Pill({
+  label,
+  tone,
+  onPress,
+  accessibilityLabel,
+}: {
+  label: string;
+  tone: "course" | "ai" | "page" | "neutral";
+  /** Makes the pill a link (a cited page opens the PDF at the passage). */
+  onPress?: () => void;
+  accessibilityLabel?: string;
+}) {
   const palette =
     tone === "course"
       ? { color: colors.course, backgroundColor: colors.courseBg, borderColor: colors.courseBg }
@@ -135,7 +146,19 @@ export function Pill({ label, tone }: { label: string; tone: "course" | "ai" | "
         : tone === "page"
           ? { color: colors.course, backgroundColor: colors.white, borderColor: colors.course }
           : { color: colors.muted, backgroundColor: colors.aiBg, borderColor: colors.aiBg };
-  return <Text style={[styles.pill, palette]}>{label}</Text>;
+  const pill = <Text style={[styles.pill, palette]}>{label}</Text>;
+  if (!onPress) return pill;
+  return (
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={accessibilityLabel ?? label}
+      onPress={onPress}
+      hitSlop={8}
+      style={({ pressed }) => pressed && { opacity: 0.6 }}
+    >
+      {pill}
+    </Pressable>
+  );
 }
 
 export function ErrorText({ children }: { children: ReactNode }) {

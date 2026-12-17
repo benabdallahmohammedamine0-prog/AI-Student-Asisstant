@@ -9,7 +9,9 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+import pypdfium2 as pdfium
 import pytest
+from PIL import Image
 from sqlalchemy import func, select, update
 
 from app.models.course import Document, DocumentChunk, DocumentPage, StoredFile
@@ -17,6 +19,7 @@ from app.models.enums import ExtractionStatus, Language
 from app.models.operations import ProcessingJob
 from app.models.user import User
 from app.pdf.extraction import ChunkResult, ExtractionFailed, ExtractionResult, PageResult
+from app.pdf.render import WIDTHS, pick_width
 from app.services.extraction import run_extraction
 from tests.test_auth import PASSWORD, register
 
@@ -252,6 +255,7 @@ def test_other_accounts_cannot_see_or_touch_my_documents(student, auth_client, d
         ("get", f"/api/v1/documents/{doc['id']}"),
         ("get", f"/api/v1/documents/{doc['id']}/pages"),
         ("get", f"/api/v1/documents/{doc['id']}/file"),
+        ("get", f"/api/v1/documents/{doc['id']}/pages/1/image"),
         ("post", f"/api/v1/documents/{doc['id']}/retry"),
         ("delete", f"/api/v1/documents/{doc['id']}"),
         ("get", f"/api/v1/courses/{doc['course_id']}"),
@@ -295,6 +299,26 @@ def test_file_is_served_inline_with_safe_headers(student):
     assert r.headers["content-type"] == "application/pdf"
     assert r.headers["x-content-type-options"] == "nosniff"
     assert r.headers["content-disposition"].startswith("inline; filename*=UTF-8''")
+
+
+def test_page_image_for_the_mobile_viewer(student):
+    """One page as a JPEG at a standard width, with the page's own proportions."""
+    doc = upload(student).json()
+    r = student.get(f"/api/v1/documents/{doc['id']}/pages/1/image?width=700")
+    assert r.status_code == 200
+    assert r.headers["content-type"] == "image/jpeg"
+    assert r.headers["cache-control"] == "private, max-age=3600"
+    image = Image.open(io.BytesIO(r.content))
+    assert image.width == 720  # rounded up to a standard width
+    page_w, page_h = pdfium.PdfDocument(FR_PDF)[0].get_size()
+    assert abs(image.height - round(720 * page_h / page_w)) <= 1
+
+    assert student.get(f"/api/v1/documents/{doc['id']}/pages/99/image").status_code == 404
+    assert student.get(f"/api/v1/documents/{doc['id']}/pages/0/image").status_code == 422
+
+
+def test_page_image_widths_are_bounded():
+    assert [pick_width(w) for w in (1, 480, 481, 2000)] == [480, 480, 720, WIDTHS[-1]]
 
 
 def test_filename_cannot_carry_a_path(student):

@@ -76,11 +76,18 @@ export default function DocumentScreen() {
       )}
 
       {doc?.status === "ready" && (
-        <Button
-          variant="outline"
-          label={t.askTutor}
-          onPress={() => router.push({ pathname: "/tutor/[id]", params: { id: doc.id } })}
-        />
+        <>
+          <Button
+            variant="outline"
+            label={t.openPdf}
+            onPress={() => router.push({ pathname: "/pdf/[id]", params: { id: doc.id } })}
+          />
+          <Button
+            variant="outline"
+            label={t.askTutor}
+            onPress={() => router.push({ pathname: "/tutor/[id]", params: { id: doc.id } })}
+          />
+        </>
       )}
 
       <T style={{ fontSize: 20, fontWeight: "600", marginTop: 8 }}>{t.summaries}</T>
