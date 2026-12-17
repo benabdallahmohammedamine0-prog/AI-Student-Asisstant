@@ -130,3 +130,29 @@ export const pagesOf = (citations: { page: number | null }[]) =>
   [...new Set(citations.map((c) => c.page).filter((p): p is number => typeof p === "number"))].sort(
     (a, b) => a - b,
   );
+
+export type TutorMode = "ask" | "simpler" | "example";
+
+/** One tutor answer block: same provenance rules as summary blocks (spec §6.4). */
+export interface TutorBlock {
+  id: string;
+  origin: "document" | "ai_supplement";
+  text: string;
+  citations: Citation[];
+}
+
+/** One question and its answer (spec §4.7), answered by a worker and polled. */
+export interface TutorTurn {
+  id: string;
+  document_id: string;
+  follow_up_of: string | null;
+  mode: TutorMode;
+  question: string;
+  language: Lang;
+  status: SummaryStatus;
+  error_code: string | null;
+  /** null until answered; false = the course does not answer the question. */
+  in_course: boolean | null;
+  blocks: TutorBlock[];
+  is_mock: boolean;
+}

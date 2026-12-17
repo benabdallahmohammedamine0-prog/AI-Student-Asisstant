@@ -75,6 +75,14 @@ export default function DocumentScreen() {
         </View>
       )}
 
+      {doc?.status === "ready" && (
+        <Button
+          variant="outline"
+          label={t.askTutor}
+          onPress={() => router.push({ pathname: "/tutor/[id]", params: { id: doc.id } })}
+        />
+      )}
+
       <T style={{ fontSize: 20, fontWeight: "600", marginTop: 8 }}>{t.summaries}</T>
       {summaries.length === 0 && doc && <Muted>{t.noSummaries}</Muted>}
       {summaries.map((s) => (

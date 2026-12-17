@@ -30,4 +30,5 @@ pas du PDF. Les passages du cours sont déjà indexés (BGE-M3, pgvector) pour l
   PDF les efface (clé étrangère en cascade).
 - Pas de réponse en flux (streaming) : la réponse s'affiche d'un bloc, après
   vérification des citations. C'est le prix de la vérification serveur.
-- L'application mobile n'a pas encore d'écran tuteur.
+- L'application mobile a le même tuteur (mêmes routes d'API). Le PDF avec le passage
+  surligné reste sur le site : l'écran mobile y renvoie par un lien.
