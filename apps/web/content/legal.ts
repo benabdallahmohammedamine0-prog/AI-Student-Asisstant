@@ -53,7 +53,7 @@ const fr: LegalTexts = {
         heading: "Le cache partagé",
         paragraphs: [
           "Si deux personnes importent exactement le même PDF et demandent le même type de résultat, le résultat déjà calculé est réutilisé au lieu de refaire un appel à l'IA. Cela économise les quotas gratuits.",
-          "Ce résultat partagé ne contient ni ton identité ni tes modifications. Tes modifications, tes scores et tes cartes « sues » restent privés.",
+          "Ce résultat partagé ne contient ni ton identité ni tes modifications. Tes modifications, tes scores et tes cartes « sues » restent privés.",
         ],
       },
       {
@@ -114,7 +114,7 @@ const fr: LegalTexts = {
       {
         heading: "L'IA peut se tromper",
         paragraphs: [
-          "Les contenus sont produits par une IA. Les passages marqués « Du cours » renvoient à leur page : vérifie-les dans ton cours. Les « Compléments IA » ne viennent pas de ton document. Le service ne remplace ni ton cours ni tes enseignants.",
+          "Les contenus sont produits par une IA. Les passages marqués « Du cours » renvoient à leur page : vérifie-les dans ton cours. Les « Compléments IA » ne viennent pas de ton document. Le service ne remplace ni ton cours ni tes enseignants.",
         ],
       },
       {

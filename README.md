@@ -8,7 +8,7 @@ Upload a course PDF, get a clear summary, diagrams, a quiz and flashcards — in
 languages — where **every idea points back to the page it came from**. Click a page
 number and the exact passage lights up in the PDF.
 
-![Summary with sources: clicking "p. 1" highlights the passage in the PDF](docs/screenshots/summary-sources.png)
+![A summary block cites "p. 1": one click and the passage lights up in the PDF; the AI tutor's answers work the same way](docs/screenshots/demo.gif)
 
 ## Why it is different
 
@@ -38,8 +38,25 @@ a student can check every line:
 |---|---|
 | ![TCP three-way handshake sequence diagram, based on page 1](docs/screenshots/diagram.png) | ![The same summary page with the Arabic interface](docs/screenshots/summary-arabic.png) |
 
-Also included: an **iOS/Android app** (Expo) on the same API, **PDF export** of
-summaries, inline editing and error reporting on each block.
+**AI tutor.** Answers from the course cite their page; the explanation the AI adds is
+marked apart. Click a page and the PDF opens on the passage.
+
+![AI tutor: a question about TCP and UDP, answer blocks from the course with their page, an AI supplement, and the PDF with the passage highlighted](docs/screenshots/tutor.png)
+
+### Mobile app
+
+The iOS/Android app (Expo) uses the same API: courses, summaries, quiz, flashcards and
+the tutor. Every page number opens the built-in PDF viewer on the highlighted passage,
+with pinch and button zoom.
+
+<p>
+  <img src="docs/screenshots/mobile-tutor.png" width="280" alt="Mobile tutor: answer blocks from the course with their page, and an AI supplement">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/mobile-pdf.png" width="280" alt="Mobile PDF viewer: page 1 with the cited passage highlighted, page and zoom controls">
+</p>
+
+Also included: **PDF export** of summaries, inline editing and error reporting on each
+block.
 
 ## How it works
 

@@ -8,7 +8,7 @@ Importe un cours en PDF et obtiens un résumé clair, des schémas, un quiz et d
 flashcards, en six langues, où **chaque idée renvoie à la page d'où elle vient**. Un clic
 sur un numéro de page, et le passage exact s'allume dans le PDF.
 
-![Résumé avec sources : un clic sur « p. 1 » surligne le passage dans le PDF](docs/screenshots/summary-sources.png)
+![Un bloc du résumé cite « p. 1 » : un clic et le passage s'allume dans le PDF ; les réponses du tuteur IA fonctionnent pareil](docs/screenshots/demo.gif)
 
 ## Ce qui le rend différent
 
@@ -39,8 +39,25 @@ fasse confiance. Celui-ci est conçu pour que l'élève puisse tout vérifier :
 |---|---|
 | ![Diagramme de séquence de la poignée de main TCP, d'après la page 1](docs/screenshots/diagram.png) | ![La même page de résumé avec l'interface en arabe](docs/screenshots/summary-arabic.png) |
 
-Aussi : une **app iOS/Android** (Expo) sur la même API, l'**export PDF** des résumés, la
-modification et le signalement d'erreur sur chaque bloc.
+**Tuteur IA.** Les réponses tirées du cours citent leur page ; l'explication ajoutée par
+l'IA est marquée à part. Un clic sur une page ouvre le PDF sur le passage.
+
+![Tuteur IA : une question sur TCP et UDP, des blocs « Du cours » avec leur page, un complément IA, et le PDF avec le passage surligné](docs/screenshots/tutor.png)
+
+### Application mobile
+
+L'app iOS/Android (Expo) utilise la même API : cours, résumés, quiz, flashcards et
+tuteur. Chaque numéro de page ouvre le lecteur PDF intégré sur le passage surligné, avec
+zoom au pincement et par boutons.
+
+<p>
+  <img src="docs/screenshots/mobile-tutor.png" width="280" alt="Tuteur sur mobile : blocs « Du cours » avec leur page, et un complément IA">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/mobile-pdf.png" width="280" alt="Lecteur PDF sur mobile : la page 1 avec le passage cité surligné, boutons de page et de zoom">
+</p>
+
+Aussi : l'**export PDF** des résumés, la modification et le signalement d'erreur sur
+chaque bloc.
 
 ## Comment ça marche
 
