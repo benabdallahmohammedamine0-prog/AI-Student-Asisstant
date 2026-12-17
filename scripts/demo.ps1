@@ -9,6 +9,11 @@
      autorisée par l'API (protection CSRF).
   Tout s'arrête avec : .\scripts\demo-stop.ps1
 
+.PARAMETER Mobile
+  Lance aussi l'application mobile dans le navigateur : http://localhost:8081
+  (sur ce PC seulement). L'API accepte toujours cette adresse, donc on peut aussi
+  lancer l'app à part avec "npx expo start --web" dans apps\mobile.
+
 .PARAMETER Local
   Sans tunnel : seulement http://localhost:3000 (pour essayer seul).
 
@@ -18,10 +23,12 @@
 .EXAMPLE
   .\scripts\demo.ps1
   .\scripts\demo.ps1 -Local -SkipBuild
+  .\scripts\demo.ps1 -Local -Mobile
 #>
 param(
     [switch]$Local,
-    [switch]$SkipBuild
+    [switch]$SkipBuild,
+    [switch]$Mobile
 )
 
 # Native tools (docker, npm, uv) write progress to stderr; Windows PowerShell 5.1 would
@@ -29,6 +36,8 @@ param(
 $ErrorActionPreference = "Continue"
 $Root = Split-Path -Parent $PSScriptRoot
 $Backend = Join-Path $Root "backend"
+$MobileApp = Join-Path $Root "apps\mobile"
+$MobileUrl = "http://localhost:8081"
 $State = Join-Path $Root ".demo"
 $PidFile = Join-Path $State "pids.txt"
 
@@ -74,11 +83,17 @@ if (Test-Path $PidFile) {
 New-Item -ItemType Directory -Force -Path $State | Out-Null
 Get-ChildItem $State -Filter *.log -ErrorAction SilentlyContinue | Remove-Item -Force
 
-foreach ($port in 3000, 8000) {
+$ports = @(3000, 8000)
+if ($Mobile) { $ports += 8081 }
+foreach ($port in $ports) {
     if (-not (Test-PortFree $port)) {
         Write-Host "Le port $port est déjà utilisé (un 'npm run dev:web' ou un uvicorn déjà lancé ?). Ferme-le puis relance." -ForegroundColor Red
         exit 1
     }
+}
+if ($Mobile -and -not (Test-Path (Join-Path $MobileApp "node_modules"))) {
+    Write-Host "L'app mobile n'est pas installée. Lance une fois : cd apps\mobile ; npm install" -ForegroundColor Red
+    exit 1
 }
 if (-not (Test-Path (Join-Path $Backend ".env"))) {
     Write-Host "backend\.env manquant : copie .env.example vers backend\.env (voir README)." -ForegroundColor Red
@@ -125,8 +140,9 @@ if (-not $Local) {
 # --- 3. Backend --------------------------------------------------------------------
 Write-Step "Base de données (migrations)"
 $env:PYTHONIOENCODING = "utf-8"
-# The API refuses browser requests from unknown sites: allow the tunnel address.
-$env:CORS_ORIGINS = "[`"http://localhost:3000`",`"$PublicUrl`"]"
+# The API refuses browser requests from unknown sites: allow the tunnel address and
+# the mobile app's browser preview (a phone app sends no Origin, so it needs nothing).
+$env:CORS_ORIGINS = "[`"http://localhost:3000`",`"$MobileUrl`",`"$PublicUrl`"]"
 # Links in emails (password reset) must point to the address friends use.
 $env:WEB_URL = $PublicUrl
 Push-Location $Backend
@@ -152,10 +168,22 @@ if (-not $SkipBuild -or -not (Test-Path $buildId)) {
 Write-Step "Site web"
 Start-Logged "web" "npm.cmd" "run start --workspace apps/web -- -p 3000" $Root | Out-Null
 
+if ($Mobile) {
+    Write-Step "Application mobile (version navigateur)"
+    # Its links (forgot password, open on the web) go to the same site as friends use.
+    $env:EXPO_PUBLIC_WEB_URL = $PublicUrl
+    # CI=1: Expo must not stop to ask questions in a hidden window.
+    $previousCi = $env:CI
+    $env:CI = "1"
+    Start-Logged "mobile" "npx.cmd" "expo start --web --port 8081" $MobileApp | Out-Null
+    $env:CI = $previousCi
+}
+
 # --- 5. Attente --------------------------------------------------------------------
 Write-Step "Démarrage (l'API charge le modèle de recherche : jusqu'à 1 minute)"
 if (-not (Wait-Url "http://localhost:8000/api/v1/health" 180)) { Stop-Demo "L'API ne répond pas (voir .demo\api.err.log)." }
 if (-not (Wait-Url "http://localhost:3000/fr/login" 120)) { Stop-Demo "Le site ne répond pas (voir .demo\web.log)." }
+if ($Mobile -and -not (Wait-Url $MobileUrl 180)) { Stop-Demo "L'app mobile ne répond pas (voir .demo\mobile.log)." }
 if (-not $Local) {
     if (-not (Wait-Url "$PublicUrl/fr/login" 60)) { Stop-Demo "Le tunnel ne répond pas (voir .demo\tunnel.err.log)." }
 }
@@ -164,6 +192,9 @@ Write-Host ""
 Write-Host "==========================================================" -ForegroundColor Green
 Write-Host " AI Study Assistant est en ligne" -ForegroundColor Green
 Write-Host "   Lien à partager : $PublicUrl" -ForegroundColor Green
+if ($Mobile) {
+    Write-Host "   App mobile (sur ce PC) : $MobileUrl  (premier chargement : ~30 s)"
+}
 Write-Host "   Emails (mot de passe oublié) : http://localhost:8025"
 Write-Host "   Journaux : .demo\*.log"
 Write-Host ""

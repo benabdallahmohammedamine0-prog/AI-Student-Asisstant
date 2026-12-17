@@ -123,7 +123,9 @@ gratuit donne un lien `https://….trycloudflare.com` à partager.
    ```
 
 Le lien marche tant que ton PC est allumé, et change à chaque lancement. `-Local` lance
-sans tunnel (seulement `http://localhost:3000`), `-SkipBuild` réutilise le dernier build.
+sans tunnel (seulement `http://localhost:3000`), `-SkipBuild` réutilise le dernier build,
+et `-Mobile` ouvre aussi l'app mobile dans le navigateur sur `http://localhost:8081`
+(sur ton PC seulement).
 Avec l'offre gratuite de Gemini, le quota d'IA du jour est partagé entre tous ceux qui
 utilisent ton lien.
 

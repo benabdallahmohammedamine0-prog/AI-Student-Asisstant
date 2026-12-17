@@ -117,7 +117,8 @@ gives you an `https://….trycloudflare.com` link to share.
    ```
 
 The link works while your PC is on, and changes at each start. `-Local` skips the tunnel
-(just `http://localhost:3000`), `-SkipBuild` reuses the last build. With the free
+(just `http://localhost:3000`), `-SkipBuild` reuses the last build, and `-Mobile` also
+opens the mobile app in the browser at `http://localhost:8081` (on your PC only). With the free
 Gemini tier, the daily AI quota is shared by everyone using your link.
 
 ## Project status

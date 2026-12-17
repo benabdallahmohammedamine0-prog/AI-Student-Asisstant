@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-  Arrête la démo lancée par .\scripts\demo.ps1 (tunnel, API, worker, site).
+  Arrête la démo lancée par .\scripts\demo.ps1 (tunnel, API, worker, site, app mobile).
 
 .PARAMETER Docker
   Arrête aussi les conteneurs Docker (les données sont gardées).
