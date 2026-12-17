@@ -1,15 +1,18 @@
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, StyleSheet, Switch, View } from "react-native";
 import { colors } from "@/constants/theme";
-import { Button, Card, Choice, ErrorText, Loading, Muted, Screen, T } from "@/components/ui";
+import { Button, Card, Choice, ErrorText, Loading, Muted, Pill, Screen, T } from "@/components/ui";
 import { errorText, fill } from "@/i18n/strings";
 import { apiGet, apiPost, apiPut } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import {
   type AIStatus,
   type Flashcard,
+  type Citation,
+  type ItemCitation,
   pagesOf,
+  type SummaryDetail,
   type QuizResult,
   type RevisionState,
 } from "@/lib/types";
@@ -36,6 +39,19 @@ export default function ReviseScreen() {
     void apiGet<AIStatus>("/ai/status").then((r) => r.ok && setStatus(r.data));
   }, []);
   usePoll(state?.status === "pending" || state?.status === "running", load);
+
+  // Questions and cards cite summary blocks; the summary gives the PDF and the passage boxes.
+  const [source, setSource] = useState<Source | null>(null);
+  useEffect(() => {
+    void apiGet<SummaryDetail>(`/summaries/${id}`).then((r) => {
+      if (!r.ok) return;
+      const blocks = new Map<string, Citation[]>();
+      for (const section of r.data.content.sections ?? []) {
+        for (const block of section.blocks) blocks.set(block.id, block.citations);
+      }
+      setSource({ documentId: r.data.document_id, blocks });
+    });
+  }, [id]);
 
   async function generate(path: string, body?: unknown) {
     setBusy(true);
@@ -98,9 +114,10 @@ export default function ReviseScreen() {
             onChange={setTab}
           />
           {tab === "quiz" ? (
-            <QuizView key={state.quiz.id} state={state} onScored={load} />
+            <QuizView key={state.quiz.id} state={state} source={source} onScored={load} />
           ) : (
             <CardsView
+              source={source}
               cards={state.flashcards}
               onChange={(card) =>
                 setState((s) =>
@@ -115,7 +132,15 @@ export default function ReviseScreen() {
   );
 }
 
-function QuizView({ state, onScored }: { state: RevisionState; onScored: () => void }) {
+function QuizView({
+  state,
+  source,
+  onScored,
+}: {
+  state: RevisionState;
+  source: Source | null;
+  onScored: () => void;
+}) {
   const { t } = useSession();
   const quiz = state.quiz!;
   const [answers, setAnswers] = useState<(number | null)[]>(() => quiz.questions.map(() => null));
@@ -138,7 +163,6 @@ function QuizView({ state, onScored }: { state: RevisionState; onScored: () => v
       {quiz.questions.map((q, i) => {
         const chosen = answers[i];
         const shown = chosen !== null;
-        const pages = pagesOf(q.citations);
         return (
           <Card key={q.id}>
             <T style={{ fontWeight: "600" }}>
@@ -168,9 +192,7 @@ function QuizView({ state, onScored }: { state: RevisionState; onScored: () => v
               <View style={{ gap: 4 }}>
                 <T style={{ fontWeight: "600" }}>{chosen === q.answer ? t.correct : t.incorrect}</T>
                 {q.explanation ? <Muted>{q.explanation}</Muted> : null}
-                {pages.length > 0 && (
-                  <Muted>{fill(t.answerIn, { pages: pages.map((p) => fill(t.page, { n: p })).join(", ") })}</Muted>
-                )}
+                <PageLinks citations={q.citations} source={source} />
               </View>
             )}
           </Card>
@@ -200,13 +222,20 @@ function QuizView({ state, onScored }: { state: RevisionState; onScored: () => v
   );
 }
 
-function CardsView({ cards, onChange }: { cards: Flashcard[]; onChange: (c: Flashcard) => void }) {
+function CardsView({
+  cards,
+  source,
+  onChange,
+}: {
+  cards: Flashcard[];
+  source: Source | null;
+  onChange: (c: Flashcard) => void;
+}) {
   const { t } = useSession();
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const card = cards[Math.min(index, cards.length - 1)];
   if (!card) return null;
-  const pages = pagesOf(card.citations);
 
   async function mark(known: boolean) {
     const r = await apiPut<Flashcard>(`/flashcards/${card.id}/known`, { known });
@@ -234,9 +263,7 @@ function CardsView({ cards, onChange }: { cards: Flashcard[]; onChange: (c: Flas
           {flipped ? card.back : card.front}
         </T>
         {!flipped && <Muted>{t.tapToFlip}</Muted>}
-        {flipped && pages.length > 0 && (
-          <Muted>{fill(t.answerIn, { pages: pages.map((p) => fill(t.page, { n: p })).join(", ") })}</Muted>
-        )}
+        {flipped && <PageLinks citations={card.citations} source={source} />}
       </Pressable>
       <View style={{ flexDirection: "row", gap: 10 }}>
         <View style={{ flex: 1 }}>
@@ -246,6 +273,45 @@ function CardsView({ cards, onChange }: { cards: Flashcard[]; onChange: (c: Flas
           <Button label={t.iKnew} onPress={() => mark(true)} />
         </View>
       </View>
+    </View>
+  );
+}
+
+interface Source {
+  documentId: string;
+  /** Citations (with passage boxes) of each summary block. */
+  blocks: Map<string, Citation[]>;
+}
+
+/** "Answer in the course: p. 2": each page opens the PDF at the passage, when known. */
+function PageLinks({ citations, source }: { citations: ItemCitation[]; source: Source | null }) {
+  const { t } = useSession();
+  const pages = pagesOf(citations);
+  if (pages.length === 0) return null;
+  function open(page: number) {
+    if (!source) return;
+    // The box of a cited block's passage on that page, if the summary has one.
+    const bbox = citations
+      .filter((c) => c.page === page)
+      .flatMap((c) => source.blocks.get(c.block_id) ?? [])
+      .find((c) => c.page === page && c.bbox)?.bbox;
+    router.push({
+      pathname: "/pdf/[id]",
+      params: { id: source.documentId, page: String(page), ...(bbox ? { bbox: bbox.join(",") } : {}) },
+    });
+  }
+  return (
+    <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6 }}>
+      <Muted>{t.answerIn}</Muted>
+      {pages.map((page) => (
+        <Pill
+          key={page}
+          label={fill(t.page, { n: page })}
+          tone="page"
+          accessibilityLabel={fill(t.pageLink, { n: page })}
+          onPress={source ? () => open(page) : undefined}
+        />
+      ))}
     </View>
   );
 }
