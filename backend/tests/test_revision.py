@@ -270,7 +270,8 @@ def test_other_students_cannot_see_or_answer(auth_client, ready_doc, session_fac
     r = other.post(f"/api/v1/flashcards/{card_id}/reviews", json={"rating": "good"})
     assert r.status_code == 404
     assert other.get("/api/v1/revision").json() == []
-    assert other.get("/api/v1/revision/due").json() == {"total": 0, "cards": []}
+    due = other.get("/api/v1/revision/due").json()
+    assert (due["total"], due["cards"]) == (0, [])
 
 
 # --- spaced repetition (FSRS) ---------------------------------------------------------
@@ -312,12 +313,12 @@ def test_a_forgotten_card_comes_back_soon_and_a_known_one_later(
 
     # Easy twice, a few days apart: the interval grows.
     # (one ORM object: keep the dates, not the card)
-    due1 = review_card(db, user, card_id, "easy", start).due_at
-    due2 = review_card(db, user, card_id, "easy", due1).due_at
+    due1 = review_card(db, user, card_id, "easy", start)[0].due_at
+    due2 = review_card(db, user, card_id, "easy", due1)[0].due_at
     assert timedelta(days=1) <= due1 - start < due2 - due1
 
     # Forgotten: back within minutes, and no longer "known".
-    lapse = review_card(db, user, card_id, "again", due2)
+    lapse, _ = review_card(db, user, card_id, "again", due2)
     assert lapse.due_at - due2 <= timedelta(minutes=10)
     assert lapse.known is False and lapse.reviews == 3
 

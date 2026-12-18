@@ -17,6 +17,8 @@ EXPECTED_TABLES = {
     "visual_content",
     "quizzes",
     "flashcards",
+    "flashcard_reviews",
+    "fsrs_profiles",
     "summary_exports",  # phase 6
     "tutor_turns",  # AI tutor (spec §4.7)
     "processing_jobs",
@@ -51,6 +53,6 @@ def test_enum_columns_get_uniquely_named_check_constraints():
         ddl = str(CreateTable(table).compile(dialect=postgresql.dialect()))
         names += [part.split()[0] for part in ddl.split("CONSTRAINT ck_")[1:]]
     # +2 in phase 3, +2 in phase 4, +1 in phase 5, +2 in phase 6, +3 for the tutor,
-    # +1 for the course-wide tutor (one target: a PDF or a course)
-    assert len(names) == 25
+    # +1 for the course-wide tutor (one target: a PDF or a course), +1 for the answers
+    assert len(names) == 26
     assert len(names) == len(set(names))

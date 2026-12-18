@@ -36,8 +36,7 @@ espacée comme le principal avantage possible face à NotebookLM, et nomme FSRS
 ## Conséquences
 - Le calendrier est personnel, comme les scores : il n'entre jamais dans le cache
   partagé. Régénérer le quiz et les flashcards d'un résumé repart de cartes neuves.
-- On ne garde pas l'historique des réponses, seulement l'état FSRS. Optimiser les
-  paramètres de FSRS pour chaque étudiant demanderait cet historique : ce sera une table
-  à ajouter si on le veut un jour.
+- L'historique des réponses et les paramètres propres à chaque étudiant sont venus ensuite
+  ([ADR 0020](0020-personal-fsrs-parameters.md)).
 - Les intervalles sont affichés par le web avec `Intl.NumberFormat` ; le mobile utilise
   ses propres textes, car Hermes ne garantit pas les unités d'`Intl` sur Android.

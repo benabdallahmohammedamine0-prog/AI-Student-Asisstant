@@ -25,7 +25,8 @@ a student can check every line:
   that holds the answer.
 - **Spaced repetition.** Flashcards are scheduled with FSRS: answer "again", "hard",
   "good" or "easy" and each card comes back when you are about to forget it. "Today's
-  review" gathers the due cards from every course. Decks also export to Anki.
+  review" gathers the due cards from every course. With enough reviews, the schedule
+  adapts to your own memory. Decks also export to Anki.
 - **An AI tutor that shows its sources.** Ask a question about a course: each answer
   block from the course links to its page, and the tutor says plainly when the course
   does not answer. "Simpler" and "An example" rework the same passages. Ask about one

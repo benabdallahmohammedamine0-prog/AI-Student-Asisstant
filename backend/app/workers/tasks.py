@@ -223,6 +223,14 @@ def generate_revision(self, summary_id: str, provider_attempt: int = 1) -> str:
     return outcome
 
 
+@celery_app.task(name="revision.fit_schedule")  # "default" queue, no provider call
+def fit_schedule(user_id: str) -> str:
+    """Fit the FSRS parameters to one student's own reviews. Skips if not due any more."""
+    from app.services.schedule import run_fit
+
+    return run_fit(SessionLocal, uuid.UUID(user_id), datetime.now(UTC))
+
+
 @celery_app.task(name="ai.tutor", bind=True, max_retries=400)
 def answer_tutor(self, turn_id: str, provider_attempt: int = 1) -> str:
     """One tutor answer: search the course (BGE-M3), one AI call, checked citations."""

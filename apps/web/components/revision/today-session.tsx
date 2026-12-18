@@ -46,6 +46,15 @@ export function TodaySession({
       {more > 0 && (
         <p className="text-sm text-muted-foreground">{format(t.todayMore, { n: more })}</p>
       )}
+      {initial.personal_schedule ? (
+        <p className="text-sm text-muted-foreground">{t.schedulePersonal}</p>
+      ) : (
+        initial.reviews_until_personal > 0 && (
+          <p className="max-w-[70ch] text-sm text-muted-foreground">
+            {format(t.scheduleAverage, { n: initial.reviews_until_personal })}
+          </p>
+        )
+      )}
     </div>
   );
 }

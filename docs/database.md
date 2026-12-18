@@ -18,7 +18,7 @@ PostgreSQL 17 + pgvector (image `pgvector/pgvector:pg17`). Schéma géré par Al
 |---|---|
 | Comptes | `users`, `user_preferences`, `password_reset_tokens`, `user_sessions` (phase 2) |
 | Cours et fichiers | `courses`, `documents`, `stored_files`, `document_pages`, `document_chunks` |
-| Apprentissage | `summaries`, `chapters`, `visual_content`, `quizzes`, `flashcards`, `summary_exports` (phase 6) |
+| Apprentissage | `summaries`, `chapters`, `visual_content`, `quizzes`, `flashcards`, `flashcard_reviews`, `fsrs_profiles`, `summary_exports` (phase 6) |
 | Exploitation | `processing_jobs`, `ai_generation_cache`, `ai_usage_logs`, `content_reports` |
 
 ## Relations
@@ -29,7 +29,7 @@ users 1─N user_sessions
 users 1─N courses 1─N documents     users 1─N ai_usage_logs
 stored_files 1─N documents          stored_files 1─N document_pages
 stored_files 1─N document_chunks    documents 1─N processing_jobs
-documents 1─N summaries 1─N chapters | visual_content | quizzes | flashcards
+documents 1─N summaries 1─N chapters | visual_content | quizzes | flashcards 1─N flashcard_reviews
 summaries 1─N content_reports       users 1─N content_reports
 ```
 
@@ -78,6 +78,10 @@ summaries 1─N content_reports       users 1─N content_reports
   cache partagé. Nouvelle table `summary_exports` (statut, clé de stockage, taille, nombre
   de pages) : seul le dernier export d'un résumé est gardé ; son fichier est supprimé avec
   le résumé, le document, le cours ou le compte.
+- **Historique des révisions (migration `0010`).** `flashcard_reviews` : une ligne par
+  réponse (date, réponse de 1 à 4, numéro, jours écoulés), effacée avec la carte ou le
+  compte. `fsrs_profiles` : paramètres FSRS calculés pour un étudiant, `null` si ceux par
+  défaut prédisent aussi bien ([ADR 0020](decisions/0020-personal-fsrs-parameters.md)).
 - **Cache partagé.** `ai_generation_cache.cache_key` est unique ; la sortie y est copiée
   vers chaque résumé qui la demande ([ADR 0011](decisions/0011-shared-generation-cache.md)).
 

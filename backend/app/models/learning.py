@@ -3,7 +3,17 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -149,6 +159,41 @@ class Flashcard(UUIDPrimaryKey, Timestamps, Base):
     reviews: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     # Set by the scheduler: the card has left the learning steps (FSRS "Review" state).
     known: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class FlashcardReview(UUIDPrimaryKey, Base):
+    """One answer to a flashcard: what FSRS learns the student's memory from (ADR 0020).
+
+    No course content, only dates and answers. Goes away with its card, like the scores.
+    """
+
+    __tablename__ = "flashcard_reviews"
+    __table_args__ = (
+        UniqueConstraint("flashcard_id", "number", name="uq_flashcard_reviews_flashcard_id"),
+        CheckConstraint("rating BETWEEN 1 AND 4", name="rating"),
+        Index("ix_flashcard_reviews_user_id_reviewed_at", "user_id", "reviewed_at"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    flashcard_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("flashcards.id", ondelete="CASCADE"))
+    number: Mapped[int] = mapped_column(Integer)  # 1 = the card's first review
+    rating: Mapped[int] = mapped_column(Integer)  # FSRS: 1 again, 2 hard, 3 good, 4 easy
+    days_since_last: Mapped[int | None] = mapped_column(Integer)
+    reviewed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class FsrsProfile(Base):
+    """FSRS parameters fitted to one student (ADR 0020)."""
+
+    __tablename__ = "fsrs_profiles"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    # None: the last fit did no better than the default parameters.
+    parameters: Mapped[list[float] | None] = mapped_column(JSONB(none_as_null=True))
+    reviews_used: Mapped[int] = mapped_column(Integer)
+    fitted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 class SummaryExport(UUIDPrimaryKey, CreatedAt, Base):

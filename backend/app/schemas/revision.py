@@ -82,6 +82,9 @@ class DueCard(FlashcardOut):
 class DueOut(BaseModel):
     total: int  # all cards due now; `cards` holds the first ones
     cards: list[DueCard]
+    # FSRS parameters fitted to this student, and what is missing until then (ADR 0020).
+    personal_schedule: bool
+    reviews_until_personal: int
 
 
 class RevisionListItem(BaseModel):

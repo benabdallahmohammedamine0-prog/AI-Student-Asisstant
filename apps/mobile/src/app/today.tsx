@@ -52,6 +52,10 @@ export default function TodayScreen() {
         />
       )}
       {more > 0 && <T>{fill(t.todayMore, { n: more })}</T>}
+      {due?.personal_schedule && <Muted>{t.schedulePersonal}</Muted>}
+      {due && !due.personal_schedule && due.reviews_until_personal > 0 && (
+        <Muted>{fill(t.scheduleAverage, { n: due.reviews_until_personal })}</Muted>
+      )}
     </Screen>
   );
 }

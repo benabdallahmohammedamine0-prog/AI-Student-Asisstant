@@ -429,6 +429,8 @@
     "todayStart": "Repasar ahora",
     "todayNone": "No hay tarjetas para repasar hoy.",
     "todayMore": "{n} tarjeta(s) más después de esta serie.",
+    "schedulePersonal": "Tu calendario está adaptado a tu memoria, según tus repasos anteriores.",
+    "scheduleAverage": "Por ahora, tu calendario sigue ajustes medios. Con {n} repasos más, hechos en un día distinto del anterior, podrá adaptarse a tu memoria.",
     "fromCourse": "Curso: {title}",
     "openSummary": "Abrir el resumen",
     "ankiExport": "Exportar a Anki",

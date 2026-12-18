@@ -429,6 +429,8 @@
     "todayStart": "Ripassa ora",
     "todayNone": "Nessuna carta da ripassare oggi.",
     "todayMore": "Ancora {n} carta/e dopo questa serie.",
+    "schedulePersonal": "Il tuo calendario è adattato alla tua memoria, in base ai ripassi precedenti.",
+    "scheduleAverage": "Per ora il tuo calendario segue impostazioni medie. Dopo altri {n} ripassi, fatti in un giorno diverso dal precedente, potrà adattarsi alla tua memoria.",
     "fromCourse": "Corso: {title}",
     "openSummary": "Apri il riassunto",
     "ankiExport": "Esporta in Anki",

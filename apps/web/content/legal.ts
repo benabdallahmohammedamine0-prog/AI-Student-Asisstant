@@ -19,7 +19,7 @@ export type LegalTexts = {
 };
 
 const fr: LegalTexts = {
-  updated: "Version du 17 décembre 2026",
+  updated: "Version du 18 décembre 2026",
   missing: "[à compléter par l'exploitant avant la mise en ligne]",
   draft: "Texte en attente de relecture juridique.",
   links: { privacy: "Politique de confidentialité", terms: "Conditions d'utilisation" },
@@ -38,6 +38,7 @@ const fr: LegalTexts = {
         paragraphs: [
           "Ton compte : adresse email, prénom si tu le donnes, mot de passe chiffré (Argon2, jamais en clair), langues et préférences.",
           "Tes cours : les PDF que tu importes, le texte extrait, et ce qui est créé à partir d'eux (résumés, schémas, cartes mentales, quiz, flashcards, exports, tes modifications et tes scores), ainsi que tes questions au tuteur IA et ses réponses. Tu peux effacer une conversation à tout moment.",
+          "Tes réponses aux flashcards : la date et la réponse choisie, pour calculer ton calendrier de révision, et seulement le tien. Elles sont effacées avec le cours.",
           "Le fonctionnement du service : nombre de générations par jour, erreurs techniques, adresse IP gardée peu de temps pour limiter les abus.",
         ],
       },
@@ -139,7 +140,7 @@ const fr: LegalTexts = {
 };
 
 const en: LegalTexts = {
-  updated: "Version of 17 December 2026",
+  updated: "Version of 18 December 2026",
   missing: "[to be completed by the operator before launch]",
   draft: "Text awaiting legal review.",
   links: { privacy: "Privacy policy", terms: "Terms of use" },
@@ -158,6 +159,7 @@ const en: LegalTexts = {
         paragraphs: [
           "Your account: email address, first name if you give it, encrypted password (Argon2, never in clear text), languages and preferences.",
           "Your courses: the PDFs you import, the extracted text, and what is made from them (summaries, diagrams, mind maps, quizzes, flashcards, exports, your edits and your scores), as well as your questions to the AI tutor and its answers. You can clear a conversation at any time.",
+          "Your answers to the flashcards: the date and the answer you chose, to work out your review schedule, and only yours. They are deleted with the course.",
           "How the service runs: generations per day, technical errors, IP address kept briefly to limit abuse.",
         ],
       },
@@ -259,7 +261,7 @@ const en: LegalTexts = {
 };
 
 const ar: LegalTexts = {
-  updated: "نسخة 17 ديسمبر 2026",
+  updated: "نسخة 18 ديسمبر 2026",
   missing: "[يُكمله المشغّل قبل الإطلاق]",
   draft: "نص في انتظار المراجعة القانونية.",
   links: { privacy: "سياسة الخصوصية", terms: "شروط الاستخدام" },
@@ -278,6 +280,7 @@ const ar: LegalTexts = {
         paragraphs: [
           "حسابك: البريد الإلكتروني، الاسم إن أدخلته، كلمة المرور مشفّرة (Argon2، لا تُحفظ أبدًا كما هي)، اللغات والتفضيلات.",
           "دروسك: ملفات PDF التي تستوردها، النص المستخرج، وما يُنشأ منها (ملخصات، مخططات، خرائط ذهنية، اختبارات، بطاقات، ملفات مُصدَّرة، تعديلاتك ونتائجك)، وكذلك أسئلتك للمعلم الذكي وأجوبته. يمكنك مسح أي محادثة في أي وقت.",
+          "إجاباتك على البطاقات: التاريخ والإجابة التي اخترتها، لحساب جدول مراجعتك أنت فقط. تُحذف مع الدرس.",
           "تشغيل الخدمة: عدد عمليات الإنشاء في اليوم، الأخطاء التقنية، عنوان IP يُحفظ لمدة قصيرة للحد من الإساءة.",
         ],
       },
@@ -379,7 +382,7 @@ const ar: LegalTexts = {
 };
 
 const es: LegalTexts = {
-  updated: "Versión del 17 de diciembre de 2026",
+  updated: "Versión del 18 de diciembre de 2026",
   missing: "[a completar por el operador antes del lanzamiento]",
   draft: "Texto pendiente de revisión jurídica.",
   links: { privacy: "Política de privacidad", terms: "Condiciones de uso" },
@@ -398,6 +401,7 @@ const es: LegalTexts = {
         paragraphs: [
           "Tu cuenta: correo, nombre si lo indicas, contraseña cifrada (Argon2, nunca en claro), idiomas y preferencias.",
           "Tus cursos: los PDF que importas, el texto extraído y lo que se crea a partir de ellos (resúmenes, esquemas, mapas mentales, tests, tarjetas, exportaciones, tus cambios y tus puntuaciones), así como tus preguntas al tutor IA y sus respuestas. Puedes borrar una conversación en cualquier momento.",
+          "Tus respuestas a las tarjetas: la fecha y la respuesta elegida, para calcular tu calendario de repaso, y solo el tuyo. Se borran con el curso.",
           "El funcionamiento del servicio: generaciones por día, errores técnicos, dirección IP guardada poco tiempo para limitar abusos.",
         ],
       },
@@ -499,7 +503,7 @@ const es: LegalTexts = {
 };
 
 const de: LegalTexts = {
-  updated: "Fassung vom 17. Dezember 2026",
+  updated: "Fassung vom 18. Dezember 2026",
   missing: "[vom Betreiber vor dem Start zu ergänzen]",
   draft: "Text wartet auf rechtliche Prüfung.",
   links: { privacy: "Datenschutzerklärung", terms: "Nutzungsbedingungen" },
@@ -518,6 +522,7 @@ const de: LegalTexts = {
         paragraphs: [
           "Dein Konto: E-Mail-Adresse, Vorname falls angegeben, verschlüsseltes Passwort (Argon2, nie im Klartext), Sprachen und Einstellungen.",
           "Deine Kurse: die importierten PDFs, der extrahierte Text und was daraus entsteht (Zusammenfassungen, Schaubilder, Mindmaps, Quiz, Lernkarten, Exporte, deine Änderungen und Ergebnisse) sowie deine Fragen an den KI-Tutor und seine Antworten. Du kannst eine Unterhaltung jederzeit löschen.",
+          "Deine Antworten auf die Lernkarten: Datum und gewählte Antwort, um deinen Wiederholungsplan zu berechnen, und nur deinen. Sie werden mit dem Kurs gelöscht.",
           "Der Betrieb: Erstellungen pro Tag, technische Fehler, IP-Adresse kurzzeitig zur Missbrauchsabwehr.",
         ],
       },
@@ -619,7 +624,7 @@ const de: LegalTexts = {
 };
 
 const it: LegalTexts = {
-  updated: "Versione del 17 dicembre 2026",
+  updated: "Versione del 18 dicembre 2026",
   missing: "[da completare a cura del gestore prima del lancio]",
   draft: "Testo in attesa di revisione legale.",
   links: { privacy: "Informativa sulla privacy", terms: "Condizioni d'uso" },
@@ -638,6 +643,7 @@ const it: LegalTexts = {
         paragraphs: [
           "Il tuo account: email, nome se lo indichi, password cifrata (Argon2, mai in chiaro), lingue e preferenze.",
           "I tuoi corsi: i PDF che importi, il testo estratto e ciò che ne deriva (riassunti, schemi, mappe mentali, quiz, flashcard, esportazioni, le tue modifiche e i tuoi punteggi), oltre alle tue domande al tutor IA e alle sue risposte. Puoi cancellare una conversazione in qualsiasi momento.",
+          "Le tue risposte alle flashcard: la data e la risposta scelta, per calcolare il tuo calendario di ripasso, e solo il tuo. Vengono cancellate insieme al corso.",
           "Il funzionamento del servizio: generazioni al giorno, errori tecnici, indirizzo IP conservato per poco tempo per limitare gli abusi.",
         ],
       },

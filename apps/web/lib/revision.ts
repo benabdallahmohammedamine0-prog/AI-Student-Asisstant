@@ -45,7 +45,13 @@ export type DueCard = Flashcard & {
   document_id: string;
 };
 
-export type DueOut = { total: number; cards: DueCard[] };
+export type DueOut = {
+  total: number;
+  cards: DueCard[];
+  /** FSRS fitted to this student's own answers (ADR 0020). */
+  personal_schedule: boolean;
+  reviews_until_personal: number;
+};
 
 /** "1 min", "10 min", "3 h", "8 j", "2 mois": the largest unit that fits, in the UI language. */
 export function formatInterval(seconds: number, locale: string): string {

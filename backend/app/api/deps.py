@@ -118,6 +118,18 @@ def _enqueue_revision() -> Callable[[uuid.UUID], None]:
 EnqueueRevision = Annotated[Callable[[uuid.UUID], None], Depends(_enqueue_revision)]
 
 
+def _enqueue_fit() -> Callable[[uuid.UUID], None]:
+    def enqueue(user_id: uuid.UUID) -> None:
+        from app.workers.tasks import fit_schedule
+
+        fit_schedule.delay(str(user_id))
+
+    return enqueue
+
+
+EnqueueFit = Annotated[Callable[[uuid.UUID], None], Depends(_enqueue_fit)]
+
+
 def _enqueue_tutor() -> Callable[[uuid.UUID], None]:
     def enqueue(turn_id: uuid.UUID) -> None:
         from app.workers.tasks import answer_tutor

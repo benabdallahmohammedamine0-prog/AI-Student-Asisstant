@@ -429,6 +429,8 @@
     "todayStart": "Review now",
     "todayNone": "No cards to review today.",
     "todayMore": "{n} more card(s) after this set.",
+    "schedulePersonal": "Your schedule is adapted to your memory, based on your past reviews.",
+    "scheduleAverage": "Your schedule follows average settings for now. After {n} more reviews, each on a later day than the card's last one, it can adapt to your memory.",
     "fromCourse": "Course: {title}",
     "openSummary": "Open the summary",
     "ankiExport": "Export to Anki",

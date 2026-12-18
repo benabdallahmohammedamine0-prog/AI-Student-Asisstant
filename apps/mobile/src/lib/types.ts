@@ -129,6 +129,9 @@ export interface DueCard extends Flashcard {
 export interface DueOut {
   total: number;
   cards: DueCard[];
+  /** FSRS fitted to this student's own answers (ADR 0020). */
+  personal_schedule: boolean;
+  reviews_until_personal: number;
 }
 
 export interface RevisionState {

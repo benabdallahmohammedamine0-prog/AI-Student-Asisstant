@@ -6,7 +6,8 @@ shared cache or queues `ai.revision`. The task makes one AI call; only checked i
 and review schedule are personal and never go into the shared cache.
 
 Flashcards follow FSRS (py-fsrs, ADR 0018): each answer (again, hard, good, easy)
-updates the card's memory state and its next review date, on the server clock.
+updates the card's memory state and its next review date, on the server clock, and is
+kept in the history the student's own parameters are fitted to (services/schedule.py).
 """
 
 from __future__ import annotations
@@ -15,7 +16,7 @@ import uuid
 from datetime import datetime, timedelta
 
 from fsrs import Card as FsrsCard
-from fsrs import Rating, Scheduler, State
+from fsrs import Scheduler, State
 from sqlalchemy import delete, or_, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session, sessionmaker
@@ -30,6 +31,7 @@ from app.models.enums import SummaryStatus
 from app.models.learning import Flashcard, Quiz, Summary
 from app.models.operations import AIGenerationCache
 from app.models.user import User
+from app.services import schedule
 from app.services.documents import NotFound
 from app.services.locks import Locks
 from app.services.summaries import (
@@ -227,9 +229,6 @@ def submit_quiz(
 
 # --- spaced repetition (FSRS) -----------------------------------------------------------
 
-# No fuzzing: the interval shown on a button is exactly the one the answer gives.
-SCHEDULER = Scheduler(enable_fuzzing=False)
-RATINGS = {"again": Rating.Again, "hard": Rating.Hard, "good": Rating.Good, "easy": Rating.Easy}
 DUE_PAGE = 50
 
 
@@ -241,18 +240,19 @@ def is_due(card: Flashcard, now: datetime) -> bool:
     return card.due_at is None or card.due_at <= now
 
 
-def next_intervals(card: Flashcard, now: datetime) -> dict[str, int]:
+def next_intervals(card: Flashcard, now: datetime, scheduler: Scheduler) -> dict[str, int]:
     """Seconds until the next review for each possible answer."""
     out = {}
-    for name, rating in RATINGS.items():
-        after, _ = SCHEDULER.review_card(_memory(card), rating, now)
+    for name, rating in schedule.RATINGS.items():
+        after, _ = scheduler.review_card(_memory(card), rating, now)
         out[name] = max(0, round((after.due - now).total_seconds()))
     return out
 
 
 def review_card(
     db: Session, user: User, card_id: uuid.UUID, rating: str, now: datetime | None = None
-) -> Flashcard:
+) -> tuple[Flashcard, bool]:
+    """Returns (card, whether enough new answers came in to refit the parameters)."""
     card = db.scalar(
         select(Flashcard)
         .join(Summary, Summary.id == Flashcard.summary_id)
@@ -262,14 +262,16 @@ def review_card(
     if card is None:
         raise NotFound
     now = now or _now()
-    after, _ = SCHEDULER.review_card(_memory(card), RATINGS[rating], now)
+    useful = schedule.record(db, card, user.id, rating, now)
+    scheduler = schedule.scheduler_for(db, user.id)
+    after, _ = scheduler.review_card(_memory(card), schedule.RATINGS[rating], now)
     card.fsrs_card = after.to_dict()
     card.due_at = after.due
     card.last_reviewed_at = now
     card.reviews = (card.reviews or 0) + 1
     card.known = after.state == State.Review
     db.commit()
-    return card
+    return card, useful and schedule.fit_is_due(db, user.id)
 
 
 def _due_filter(now: datetime):

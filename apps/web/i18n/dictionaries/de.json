@@ -429,6 +429,8 @@
     "todayStart": "Jetzt wiederholen",
     "todayNone": "Heute sind keine Karten fällig.",
     "todayMore": "Noch {n} Karte(n) nach dieser Runde.",
+    "schedulePersonal": "Dein Zeitplan ist anhand deiner bisherigen Wiederholungen an dein Gedächtnis angepasst.",
+    "scheduleAverage": "Dein Zeitplan nutzt vorerst Durchschnittswerte. Nach {n} weiteren Wiederholungen, jeweils an einem späteren Tag als die letzte, kann er sich an dein Gedächtnis anpassen.",
     "fromCourse": "Kurs: {title}",
     "openSummary": "Zusammenfassung öffnen",
     "ankiExport": "Nach Anki exportieren",

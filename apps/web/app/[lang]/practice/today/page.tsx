@@ -30,6 +30,11 @@ export default async function TodayPage() {
 
 // Fetched in its own component, like the other pages, so the shell streams first.
 async function Session({ dict, locale }: { dict: Dictionary; locale: LanguageCode }) {
-  const due = (await serverGet<DueOut>("/revision/due", locale)) ?? { total: 0, cards: [] };
+  const due = (await serverGet<DueOut>("/revision/due", locale)) ?? {
+    total: 0,
+    cards: [],
+    personal_schedule: false,
+    reviews_until_personal: 0,
+  };
   return <TodaySession dict={dict} locale={locale} initial={due} />;
 }

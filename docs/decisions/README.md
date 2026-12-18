@@ -24,3 +24,4 @@ n'est jamais modifiée : on en écrit une nouvelle qui la remplace.
 | [0017](0017-ai-tutor.md) | Tuteur IA : questions asynchrones, réponses sourcées | Acceptée |
 | [0018](0018-spaced-repetition-fsrs.md) | Répétition espacée des flashcards avec FSRS | Acceptée |
 | [0019](0019-content-security-policy.md) | Content-Security-Policy avec un nonce par page | Acceptée |
+| [0020](0020-personal-fsrs-parameters.md) | Historique des révisions et paramètres FSRS personnels | Acceptée |

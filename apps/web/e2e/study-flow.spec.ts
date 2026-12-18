@@ -115,6 +115,8 @@ test("PDF to sourced summary, quiz, flashcards and tutor", async ({ page }) => {
   await expect(
     page.getByText(`${before - 1} card(s) to review today`, { exact: false }),
   ).toBeVisible();
+  await page.getByRole("link", { name: "Review now" }).click();
+  await expect(page.getByText(/it can adapt to your memory/)).toBeVisible();
 
   // 7. Tutor: the answer is built from the course passages.
   await page.goto(`/en/tutor/${documentId}`);

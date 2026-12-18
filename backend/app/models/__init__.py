@@ -5,6 +5,8 @@ from app.models.course import Course, Document, DocumentChunk, DocumentPage, Sto
 from app.models.learning import (
     Chapter,
     Flashcard,
+    FlashcardReview,
+    FsrsProfile,
     Quiz,
     Summary,
     SummaryExport,
@@ -31,6 +33,8 @@ __all__ = [
     "VisualContent",
     "Quiz",
     "Flashcard",
+    "FlashcardReview",
+    "FsrsProfile",
     "TutorTurn",
     "ProcessingJob",
     "AIGenerationCache",
