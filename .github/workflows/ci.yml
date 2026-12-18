@@ -154,6 +154,7 @@ jobs:
           (cd backend && uv sync --frozen)
           npm ci
           npx --workspace apps/web playwright install --with-deps chromium
+          (cd backend && uv run playwright install chromium) # the worker checks diagrams
       - name: Build the web app
         run: npm run build:web
       - name: Start the API, the worker and the web app

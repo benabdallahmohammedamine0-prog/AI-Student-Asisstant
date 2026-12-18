@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Bricolage_Grotesque, IBM_Plex_Sans, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { directionOf } from "@ai-study/shared";
 import { locales } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
+import { NONCE_HEADER } from "@/lib/csp";
 import { themeInitScript } from "@/components/layout/theme-toggle";
 import "../globals.css";
 
@@ -27,6 +29,10 @@ const bricolage = Bricolage_Grotesque({
   variable: "--font-bricolage",
 });
 
+// Every page is rendered per request: the CSP nonce is new each time, so no HTML shell
+// can be prebuilt (its scripts would carry no nonce and be blocked). See ADR 0019.
+export const instant = false;
+
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }
@@ -39,6 +45,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const locale = await getLocale();
   const dir = directionOf(locale);
+  const nonce = (await headers()).get(NONCE_HEADER) ?? undefined;
 
   return (
     <html
@@ -48,7 +55,11 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
       suppressHydrationWarning // the theme script adds the "dark" class before hydration
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script
+          nonce={nonce}
+          suppressHydrationWarning // browsers hide the nonce from scripts
+          dangerouslySetInnerHTML={{ __html: themeInitScript }}
+        />
       </head>
       <body className="min-h-dvh">
         <DirectionProvider direction={dir}>{children}</DirectionProvider>

@@ -5,12 +5,15 @@ import type { NextConfig } from "next";
 // CORS setup is exposed to the client.
 const API_INTERNAL_URL = process.env.API_INTERNAL_URL ?? "http://localhost:8000";
 
-// Sent on every page (spec §10.1). A full Content-Security-Policy needs per-request
-// nonces for Next.js inline scripts; until then, framing is refused here.
+// Sent on every response (spec §10.1). Pages get a stricter Content-Security-Policy with
+// a nonce from proxy.ts; this one covers what the proxy skips (files, /api rewrites).
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
-  { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
+  {
+    key: "Content-Security-Policy",
+    value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'",
+  },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
   ...(process.env.NODE_ENV === "production"

@@ -128,6 +128,8 @@ Construire avec EAS en mettant `EXPO_PUBLIC_API_URL=https://<domaine>/api/v1` et
 
 - En-têtes de sécurité sur l'API (CSP stricte, `nosniff`, refus d'iframe, HSTS) et sur
   le web ; documentation de l'API masquée en production.
+- Sur le web, la CSP n'exécute que les scripts de l'application (nonce par page) et
+  interdit tout appel vers un autre site ([ADR 0019](decisions/0019-content-security-policy.md)).
 - Seul Caddy est exposé (ports 80 et 443) ; PostgreSQL, Redis, l'API et le web restent
   sur le réseau interne Docker.
 - TLS vérifié (certificat et nom d'hôte) pour l'envoi d'emails.

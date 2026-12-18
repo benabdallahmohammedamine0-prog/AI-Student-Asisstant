@@ -7,7 +7,7 @@ import { AppShell } from "./app-shell";
 import { UserMenu } from "./user-menu";
 
 /**
- * Frame of every signed-in page. The rail and top bar are prerendered; the avatar
+ * Frame of every signed-in page. The rail and top bar show at once; the avatar
  * and the page body depend on the session, so each streams in behind <Suspense>.
  */
 export function SignedInShell({

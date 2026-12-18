@@ -85,7 +85,8 @@ page /fr  ──► proxy.ts : cookie présent ? sinon → /fr/login?next=/fr
 - Le navigateur n'appelle que `/api/v1` sur le domaine du site ; l'URL interne de l'API
   (`API_INTERNAL_URL`) ne sert qu'au serveur Next.js.
 - Les parties de page qui dépendent de l'utilisateur sont rendues dans un `<Suspense>` :
-  le cadre reste pré-rendu (Partial Prerender).
+  le cadre s'affiche sans attendre. Chaque page est rendue à la demande, pour porter le
+  nonce de sa Content-Security-Policy ([ADR 0019](decisions/0019-content-security-policy.md)).
 - Détails et alternatives : [ADR 0007](decisions/0007-auth-server-sessions.md).
 
 ## Flux d'un PDF (phases 3 et 4 livrées)

@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { type Locator, type Page, expect, test } from "@playwright/test";
+import { type Locator, type Page, expect, test as base } from "@playwright/test";
 
 /**
  * The main promise of the app, end to end in a real browser: a student imports a course
@@ -13,6 +13,18 @@ const COURSE_PDF = path.resolve(__dirname, "../../../backend/tests/fixtures/fr_t
 // A second course file, in English: its page 1 must not be confused with the first one's.
 const SECOND_PDF = path.resolve(__dirname, "../../../backend/tests/eval/courses/physics_en.pdf");
 const PASSWORD = "e2e-correct-horse-battery";
+
+/** Every scenario also checks that the Content-Security-Policy blocks nothing we use. */
+const test = base.extend({
+  page: async ({ page }, runTest) => {
+    const violations: string[] = [];
+    page.on("console", (message) => {
+      if (/content security policy/i.test(message.text())) violations.push(message.text());
+    });
+    await runTest(page);
+    expect(violations).toEqual([]);
+  },
+});
 
 async function register(page: Page): Promise<string> {
   const email = `e2e-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
@@ -89,13 +101,22 @@ test("PDF to sourced summary, quiz, flashcards and tutor", async ({ page }) => {
   expect(deck).toContain("#deck:AI Study Assistant::");
   expect(deck.split("\n").filter((line) => line.startsWith('"'))).not.toHaveLength(0);
 
-  // 5. Today's review gathers due cards from every course.
+  // 5. Diagrams and mind map: the server checks them, the browser draws and edits them.
+  const visuals = page.getByRole("region", { name: "Diagrams and mind map" });
+  await acceptIfAsked(visuals);
+  await visuals.getByRole("button", { name: "Create diagrams and mind map" }).click();
+  await expect(visuals.locator("div[role=img] svg").first()).toBeVisible({ timeout: 90_000 });
+  await expect(visuals.locator("svg[role=img] foreignObject").first()).toBeVisible();
+  await visuals.getByRole("button", { name: "Edit" }).click();
+  await expect(visuals.locator(".react-flow__node").first()).toBeVisible();
+
+  // 6. Today's review gathers due cards from every course.
   await page.goto("/en/practice");
   await expect(
     page.getByText(`${before - 1} card(s) to review today`, { exact: false }),
   ).toBeVisible();
 
-  // 6. Tutor: the answer is built from the course passages.
+  // 7. Tutor: the answer is built from the course passages.
   await page.goto(`/en/tutor/${documentId}`);
   await page.getByPlaceholder(/Ask a question about this course/).fill("What does TCP do?");
   await acceptIfAsked(page);
@@ -200,6 +221,30 @@ test("the interface language follows the account", async ({ page, browser }) => 
   await second.goto("/");
   await expect(second).toHaveURL(/\/fr$/);
   await other.close();
+});
+
+test("code injected into a page does not run", async ({ browser }) => {
+  // Its own page: the violations are the point here.
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.goto("/en/login");
+  // What a hole in the rendering of a PDF or an AI answer would let in.
+  const blocked = await page.evaluate(async () => {
+    const seen = new Set<string>();
+    document.addEventListener("securitypolicyviolation", (e) => seen.add(e.effectiveDirective));
+    const div = document.createElement("div");
+    div.innerHTML = `<img src="x:" onerror="window.injected = true">
+      <iframe src="https://example.com"></iframe>`;
+    document.body.append(div);
+    await fetch("https://example.com/steal").catch(() => null);
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    return { ran: "injected" in window, directives: [...seen].sort() };
+  });
+  expect(blocked.ran).toBe(false);
+  expect(blocked.directives).toEqual(
+    expect.arrayContaining(["connect-src", "frame-src", "script-src-attr"]),
+  );
+  await context.close();
 });
 
 test("the Arabic interface is right to left", async ({ page }) => {

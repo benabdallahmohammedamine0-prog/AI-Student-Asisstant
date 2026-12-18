@@ -23,3 +23,4 @@ n'est jamais modifiée : on en écrit une nouvelle qui la remplace.
 | [0016](0016-visual-identity-cahier.md) | Identité visuelle « Cahier » (remplace la palette du §7) | Acceptée |
 | [0017](0017-ai-tutor.md) | Tuteur IA : questions asynchrones, réponses sourcées | Acceptée |
 | [0018](0018-spaced-repetition-fsrs.md) | Répétition espacée des flashcards avec FSRS | Acceptée |
+| [0019](0019-content-security-policy.md) | Content-Security-Policy avec un nonce par page | Acceptée |

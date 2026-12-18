@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { defaultLocale, isLocale, locales, LOCALE_COOKIE } from "./i18n/config";
+import { contentSecurityPolicy, NONCE_HEADER } from "./lib/csp";
 import { SESSION_COOKIE } from "./lib/session-cookie";
 
 /** Pages reachable without an account. Everything else under /{lang} needs one. */
@@ -69,6 +70,17 @@ export async function proxy(request: NextRequest) {
     login.searchParams.set("next", pathname);
     return NextResponse.redirect(login);
   }
+
+  // A fresh nonce per page. Next.js reads it from the request's CSP header and puts it
+  // on its own scripts; the root layout puts it on the theme script.
+  const nonce = crypto.randomUUID().replaceAll("-", "");
+  const policy = contentSecurityPolicy(nonce);
+  const headers = new Headers(request.headers);
+  headers.set(NONCE_HEADER, nonce);
+  headers.set("Content-Security-Policy", policy);
+  const response = NextResponse.next({ request: { headers } });
+  response.headers.set("Content-Security-Policy", policy);
+  return response;
 }
 
 export const config = {
