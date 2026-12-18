@@ -430,7 +430,9 @@
     "todayNone": "Aucune carte à réviser aujourd'hui.",
     "todayMore": "Encore {n} carte(s) après cette série.",
     "fromCourse": "Cours : {title}",
-    "openSummary": "Ouvrir le résumé"
+    "openSummary": "Ouvrir le résumé",
+    "ankiExport": "Exporter vers Anki",
+    "ankiHelp": "Fichier texte pour Anki : dans Anki, Fichier › Importer, puis choisis ce fichier."
   },
   "tutor": {
     "title": "Tuteur IA",

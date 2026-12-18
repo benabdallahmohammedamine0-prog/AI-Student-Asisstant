@@ -430,7 +430,9 @@
     "todayNone": "لا توجد بطاقات للمراجعة اليوم.",
     "todayMore": "بقيت {n} بطاقة بعد هذه المجموعة.",
     "fromCourse": "الدرس: {title}",
-    "openSummary": "فتح الملخص"
+    "openSummary": "فتح الملخص",
+    "ankiExport": "تصدير إلى Anki",
+    "ankiHelp": "ملف نصي لتطبيق Anki: في Anki اختر ملف › استيراد، ثم هذا الملف."
   },
   "tutor": {
     "title": "المعلم الذكي",

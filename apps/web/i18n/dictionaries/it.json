@@ -430,7 +430,9 @@
     "todayNone": "Nessuna carta da ripassare oggi.",
     "todayMore": "Ancora {n} carta/e dopo questa serie.",
     "fromCourse": "Corso: {title}",
-    "openSummary": "Apri il riassunto"
+    "openSummary": "Apri il riassunto",
+    "ankiExport": "Esporta in Anki",
+    "ankiHelp": "File di testo per Anki: in Anki scegli File › Importa, poi questo file."
   },
   "tutor": {
     "title": "Tutor IA",

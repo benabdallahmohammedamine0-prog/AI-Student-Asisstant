@@ -430,7 +430,9 @@
     "todayNone": "No cards to review today.",
     "todayMore": "{n} more card(s) after this set.",
     "fromCourse": "Course: {title}",
-    "openSummary": "Open the summary"
+    "openSummary": "Open the summary",
+    "ankiExport": "Export to Anki",
+    "ankiHelp": "A text file for Anki: in Anki, File › Import, then pick this file."
   },
   "tutor": {
     "title": "AI tutor",

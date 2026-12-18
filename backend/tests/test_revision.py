@@ -342,3 +342,46 @@ def test_review_rejects_unknown_answers(auth_client, ready_doc, session_factory,
     _, cards = _cards(auth_client, session_factory, settings, ready_doc)
     r = auth_client.post(f"/api/v1/flashcards/{cards[0]['id']}/reviews", json={"rating": "meh"})
     assert r.status_code == 422
+
+
+# --- Anki export ------------------------------------------------------------------------
+
+
+def test_flashcards_export_to_anki(auth_client, ready_doc, session_factory, settings, db):
+    sid, cards = _cards(auth_client, session_factory, settings, ready_doc)
+    # A tab, a quote and a line break must not break the columns.
+    card = db.get(Flashcard, uuid.UUID(cards[0]["id"]))
+    card.front = 'TCP\tou "UDP" ?\nChoisis'
+    db.commit()
+
+    r = auth_client.get(f"/api/v1/summaries/{sid}/flashcards/anki")
+    assert r.status_code == 200
+    assert r.headers["content-type"].startswith("text/plain")
+    disposition = r.headers["content-disposition"]
+    assert disposition.startswith("attachment;") and disposition.endswith('-anki.txt"')
+    lines = r.text.splitlines()
+    headers = [line for line in lines if line.startswith("#")]
+    assert headers[:3] == ["#separator:tab", "#html:false", "#notetype:Basic"]
+    assert any(h.startswith("#deck:AI Study Assistant::") for h in headers)
+    notes = [line for line in lines if not line.startswith("#")]
+    assert len(notes) == len(cards)
+    assert all(len(note.split("\t")) == 3 for note in notes)
+    assert notes[0].split("\t")[0] == '"TCP ou ""UDP"" ? Choisis"'
+    # An answer from a course block keeps its page, as in the app ("Complément IA"
+    # blocks have none).
+    for note, card in zip(notes, cards, strict=True):
+        pages = sorted({c["page"] for c in card["citations"] if c["page"] is not None})
+        if pages:
+            assert note.split("\t")[1].endswith(f'(p. {", ".join(map(str, pages))})"')
+        else:
+            assert "(p. " not in note.split("\t")[1]
+
+
+def test_anki_export_is_private_and_needs_cards(auth_client, ready_doc, session_factory, settings):
+    sid = done_summary(auth_client, session_factory, settings, ready_doc)
+    r = auth_client.get(f"/api/v1/summaries/{sid}/flashcards/anki")
+    assert (r.status_code, r.json()["detail"]) == (404, "no_flashcards")
+    auth_client.post(f"/api/v1/summaries/{sid}/revision", json={})
+    run(session_factory, settings, sid)
+    other = second_student(auth_client)
+    assert other.get(f"/api/v1/summaries/{sid}/flashcards/anki").status_code == 404

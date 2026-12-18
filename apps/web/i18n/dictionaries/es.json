@@ -430,7 +430,9 @@
     "todayNone": "No hay tarjetas para repasar hoy.",
     "todayMore": "{n} tarjeta(s) más después de esta serie.",
     "fromCourse": "Curso: {title}",
-    "openSummary": "Abrir el resumen"
+    "openSummary": "Abrir el resumen",
+    "ankiExport": "Exportar a Anki",
+    "ankiHelp": "Archivo de texto para Anki: en Anki, Archivo › Importar y elige este archivo."
   },
   "tutor": {
     "title": "Tutor IA",

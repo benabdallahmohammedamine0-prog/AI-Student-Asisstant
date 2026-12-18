@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import {
   Check,
+  Download,
   GraduationCap,
   Layers,
   ListChecks,
@@ -16,7 +17,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { format } from "@/i18n/format";
 import { apiGet, apiPost } from "@/lib/api";
 import type { AIStatus } from "@/lib/summaries";
-import type { Quiz, QuizResult, RevisionState } from "@/lib/revision";
+import { type Quiz, type QuizResult, type RevisionState, ankiFileUrl } from "@/lib/revision";
 import { CardDeck, type OnPage, Pages } from "@/components/revision/card-deck";
 import { usePoll } from "@/components/library/use-poll";
 import { Button } from "@/components/ui/button";
@@ -201,19 +202,32 @@ export function RevisionPanel({
               onScored={(q) => setState((s) => ({ ...s, quiz: q }))}
             />
           ) : (
-            <CardDeck
-              dict={dict}
-              locale={locale}
-              cards={state.flashcards}
-              language={() => language}
-              onPage={onPage}
-              onChange={(card) =>
-                setState((s) => ({
-                  ...s,
-                  flashcards: s.flashcards.map((c) => (c.id === card.id ? card : c)),
-                }))
-              }
-            />
+            <div className="space-y-4">
+              <CardDeck
+                dict={dict}
+                locale={locale}
+                cards={state.flashcards}
+                language={() => language}
+                onPage={onPage}
+                onChange={(card) =>
+                  setState((s) => ({
+                    ...s,
+                    flashcards: s.flashcards.map((c) => (c.id === card.id ? card : c)),
+                  }))
+                }
+              />
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t pt-3 text-xs text-muted-foreground">
+                <a
+                  href={ankiFileUrl(summaryId)}
+                  download
+                  className="inline-flex items-center gap-1.5 font-medium text-foreground underline-offset-4 hover:underline"
+                >
+                  <Download className="size-3.5" aria-hidden="true" />
+                  {t.ankiExport}
+                </a>
+                <span>{t.ankiHelp}</span>
+              </p>
+            </div>
           )}
         </div>
       )}

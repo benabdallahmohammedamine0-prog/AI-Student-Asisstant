@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { type Locator, type Page, expect, test } from "@playwright/test";
 
@@ -72,6 +73,16 @@ test("PDF to sourced summary, quiz, flashcards and tutor", async ({ page }) => {
   await expect(easy).toContainText(/\d/); // the interval it gives, e.g. "8 days"
   await easy.click();
   await expect(status).toHaveText(new RegExp(`^Due now: ${before - 1}\\.`));
+
+  // The same cards download as a file Anki can import.
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("link", { name: "Export to Anki" }).click(),
+  ]);
+  expect(download.suggestedFilename()).toMatch(/-anki\.txt$/);
+  const deck = await readFile(await download.path(), "utf8");
+  expect(deck).toContain("#deck:AI Study Assistant::");
+  expect(deck.split("\n").filter((line) => line.startsWith('"'))).not.toHaveLength(0);
 
   // 5. Today's review gathers due cards from every course.
   await page.goto("/en/practice");

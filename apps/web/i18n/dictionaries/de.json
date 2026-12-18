@@ -430,7 +430,9 @@
     "todayNone": "Heute sind keine Karten fällig.",
     "todayMore": "Noch {n} Karte(n) nach dieser Runde.",
     "fromCourse": "Kurs: {title}",
-    "openSummary": "Zusammenfassung öffnen"
+    "openSummary": "Zusammenfassung öffnen",
+    "ankiExport": "Nach Anki exportieren",
+    "ankiHelp": "Textdatei für Anki: in Anki Datei › Importieren wählen, dann diese Datei."
   },
   "tutor": {
     "title": "KI-Tutor",

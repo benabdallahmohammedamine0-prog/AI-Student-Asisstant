@@ -89,3 +89,6 @@ export type RevisionListItem = {
   due_cards: number;
   created_at: string;
 };
+
+/** The summary's flashcards as an Anki text file (same-origin, the session cookie goes along). */
+export const ankiFileUrl = (summaryId: string) => `/api/v1/summaries/${summaryId}/flashcards/anki`;

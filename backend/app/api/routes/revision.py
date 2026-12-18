@@ -3,7 +3,7 @@
 import uuid
 from datetime import datetime
 
-from fastapi import APIRouter, Response, status
+from fastapi import APIRouter, HTTPException, Response, status
 
 from app.api.deps import (
     AppSettings,
@@ -28,6 +28,7 @@ from app.schemas.revision import (
     RevisionListItem,
     RevisionOut,
 )
+from app.services import anki
 from app.services import revision as service
 from app.services.documents import NotFound
 from app.services.rate_limit import QUIZ_PER_USER, SUMMARY_PER_USER
@@ -127,6 +128,26 @@ def retry_revision(
         raise _refused(exc) from None
     enqueue(summary_id)
     return _out(*service.get_revision(db, user, summary_id))
+
+
+@router.get("/summaries/{summary_id}/flashcards/anki")
+def export_anki(summary_id: uuid.UUID, db: DbSession, user: CurrentUserDep) -> Response:
+    """The summary's flashcards as an Anki text file (Fichier > Importer)."""
+    try:
+        summary, _quiz, cards = service.get_revision(db, user, summary_id)
+    except NotFound:
+        raise NOT_FOUND from None
+    if not cards:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="no_flashcards")
+    return Response(
+        content=anki.anki_text(summary, cards).encode("utf-8"),
+        media_type="text/plain; charset=utf-8",
+        headers={
+            "Content-Disposition": f'attachment; filename="{anki.file_name(summary)}"',
+            "Cache-Control": "private, no-store",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
 
 
 @router.get("/revision", response_model=list[RevisionListItem])

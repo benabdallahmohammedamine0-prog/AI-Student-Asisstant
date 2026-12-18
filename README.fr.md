@@ -27,6 +27,7 @@ fasse confiance. Celui-ci est conçu pour que l'élève puisse tout vérifier :
 - **Répétition espacée.** Les flashcards suivent FSRS : réponds « À revoir »,
   « Difficile », « Bien » ou « Facile », et chaque carte revient au moment où tu risques
   de l'oublier. La « Révision du jour » rassemble les cartes dues de tous tes cours.
+  Les cartes s'exportent aussi vers Anki.
 - **Un tuteur IA qui montre ses sources.** Pose une question sur un cours : chaque bloc
   tiré du cours renvoie à sa page, et le tuteur dit clairement quand le cours ne répond
   pas. « Plus simple » et « Un exemple » retravaillent les mêmes passages.
