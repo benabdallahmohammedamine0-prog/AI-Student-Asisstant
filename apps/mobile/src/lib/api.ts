@@ -19,7 +19,7 @@ export function setUnauthorizedHandler(handler: (() => void) | null) {
 }
 
 export async function api<T = unknown>(
-  method: "GET" | "POST" | "PUT" | "DELETE",
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
   path: string,
   body?: unknown,
 ): Promise<ApiResult<T>> {
@@ -82,4 +82,5 @@ export async function apiImage(path: string): Promise<string | null> {
   }
 }
 
+export const apiPatch = <T>(path: string, body: unknown) => api<T>("PATCH", path, body);
 export const apiDelete = <T = void>(path: string) => api<T>("DELETE", path);

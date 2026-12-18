@@ -7,6 +7,8 @@ import type { LanguageCode } from "@ai-study/shared";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { format } from "@/i18n/format";
 import { apiPost, safeNextPath } from "@/lib/api";
+import type { CurrentUser } from "@/lib/auth";
+import { inLanguage, languageAtSignIn } from "@/lib/language-choice";
 import { Button } from "@/components/ui/button";
 import { authErrorMessage } from "./auth-error";
 import { Field, FormAlert, PasswordField } from "./form-parts";
@@ -57,12 +59,12 @@ function useSubmit(t: AuthDict) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function run<T>(path: string, body: unknown, onSuccess: (data: T) => void) {
+  async function run<T>(path: string, body: unknown, onSuccess: (data: T) => void | Promise<void>) {
     setPending(true);
     setError(null);
     const result = await apiPost<T>(path, body);
     if (result.ok) {
-      onSuccess(result.data);
+      await onSuccess(result.data);
     } else {
       setError(authErrorMessage(t.errors, result.code, result.retryAfter));
       setPending(false);
@@ -79,8 +81,11 @@ export function LoginForm({ t, locale }: FormProps) {
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    run("/auth/login", { email: form.get("email"), password: form.get("password") }, () => {
-      router.replace(safeNextPath(searchParams.get("next"), `/${locale}`));
+    const body = { email: form.get("email"), password: form.get("password") };
+    void run<CurrentUser>("/auth/login", body, async (user) => {
+      const language = await languageAtSignIn(user, locale);
+      const next = safeNextPath(searchParams.get("next"), `/${locale}`);
+      router.replace(inLanguage(next, language));
       router.refresh();
     });
   }
@@ -121,7 +126,7 @@ export function RegisterForm({ t, locale }: FormProps) {
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    run(
+    void run<CurrentUser>(
       "/auth/register",
       {
         email: form.get("email"),
@@ -129,8 +134,8 @@ export function RegisterForm({ t, locale }: FormProps) {
         display_name: form.get("display_name") || null,
         language: locale, // the interface language becomes the account's language
       },
-      () => {
-        router.replace(`/${locale}`);
+      async (user) => {
+        router.replace(`/${await languageAtSignIn(user, locale)}`);
         router.refresh();
       },
     );

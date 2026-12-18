@@ -54,6 +54,26 @@ def test_register_stores_argon2_hash_and_language_preferences(auth_client, db):
     assert user.preferences.summary_language == "ar"
 
 
+def test_interface_language_is_kept_on_the_account(auth_client, db):
+    register(auth_client, language="fr")
+    r = auth_client.patch("/api/v1/auth/me", json={"ui_language": "ar"})
+    assert r.status_code == 200 and r.json()["ui_language"] == "ar"
+    # Another device, signing in later, gets it; the summary language does not move.
+    auth_client.cookies.clear()
+    login = auth_client.post(
+        "/api/v1/auth/login", json={"email": "amin@example.com", "password": PASSWORD}
+    )
+    assert login.json()["ui_language"] == "ar" and login.json()["summary_language"] == "fr"
+
+
+def test_interface_language_must_be_supported_and_signed_in(auth_client):
+    body = {"ui_language": "ar"}
+    assert auth_client.patch("/api/v1/auth/me", json=body).status_code == 401
+    register(auth_client)
+    assert auth_client.patch("/api/v1/auth/me", json={"ui_language": "xx"}).status_code == 422
+    assert auth_client.get("/api/v1/auth/me").json()["ui_language"] == "fr"
+
+
 def test_email_is_case_insensitive_and_unique(auth_client):
     assert register(auth_client, email="Amin@Example.com").status_code == 201
     again = register(auth_client, email="amin@example.COM")

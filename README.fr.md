@@ -33,7 +33,8 @@ fasse confiance. Celui-ci est conçu pour que l'élève puisse tout vérifier :
   pas. « Plus simple » et « Un exemple » retravaillent les mêmes passages. La question
   porte sur un PDF ou sur tout le cours : chaque page indique alors son PDF.
 - **Six langues,** dont l'arabe avec une interface entièrement de droite à gauche ; aussi
-  le français, l'anglais, l'allemand, l'italien et l'espagnol.
+  le français, l'anglais, l'allemand, l'italien et l'espagnol. Le choix suit ton compte
+  d'un appareil à l'autre.
 - **Les PDF scannés aussi,** grâce à l'OCR.
 
 | Quiz avec correction et page source | Flashcards |

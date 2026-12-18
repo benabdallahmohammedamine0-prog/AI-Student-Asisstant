@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { Check, Languages } from "lucide-react";
 import { LANGUAGES, type LanguageCode } from "@ai-study/shared";
-import { LOCALE_COOKIE } from "@/i18n/config";
+import { chooseLanguage } from "@/lib/language-choice";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,18 +11,22 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-/** Remember an explicit choice so proxy.ts prefers it over Accept-Language. */
-function rememberLocale(code: LanguageCode) {
-  document.cookie = `${LOCALE_COOKIE}=${code}; path=/; max-age=31536000; samesite=lax`;
-}
-
 /** Interface language only — the summary language is chosen separately (spec §3.2). */
-export function LanguageSelector({ locale, label }: { locale: LanguageCode; label: string }) {
+export function LanguageSelector({
+  locale,
+  label,
+  signedIn = false,
+}: {
+  locale: LanguageCode;
+  label: string;
+  /** Also keep the choice on the account. */
+  signedIn?: boolean;
+}) {
   const router = useRouter();
   const current = LANGUAGES.find((l) => l.code === locale)!;
 
   function choose(code: LanguageCode) {
-    rememberLocale(code);
+    chooseLanguage(code, signedIn);
     // Read the URL only when clicked: reading it during render would make every
     // page with a dynamic segment wait for runtime data (Cache Components).
     const { pathname, search } = window.location;

@@ -26,6 +26,7 @@ export function SignedInShell({
       dict={dict}
       locale={locale}
       activeKey={activeKey}
+      signedIn
       account={
         <Suspense fallback={<span className="block size-9 animate-pulse rounded-full bg-muted" />}>
           <Account dict={dict} locale={locale} />

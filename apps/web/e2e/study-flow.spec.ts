@@ -172,6 +172,36 @@ test("signed-out visitors are sent to sign in", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
 });
 
+test("the interface language follows the account", async ({ page, browser }) => {
+  const email = await register(page);
+  const saved = page.waitForResponse(
+    (r) => r.url().endsWith("/auth/me") && r.request().method() === "PATCH",
+  );
+  await page.getByRole("button", { name: "Interface language" }).click();
+  await page.getByRole("menuitem", { name: "Français" }).click();
+  await expect(page).toHaveURL(/\/fr$/);
+  expect((await saved).status()).toBe(200);
+
+  // Another browser, opened in English, switches to the account's language at sign-in.
+  const other = await browser.newContext({ locale: "en-US" });
+  const second = await other.newPage();
+  const signIn = async () => {
+    await second.getByLabel(/^(Email|Adresse email)$/).fill(email);
+    await second.getByLabel(/^(Password|Mot de passe)$/).fill(PASSWORD);
+    await second.getByRole("button", { name: /^(Sign in|Se connecter)$/ }).click();
+  };
+  await second.goto("/en/courses");
+  await expect(second).toHaveURL(/\/en\/login/);
+  await signIn();
+  await expect(second).toHaveURL(/\/fr\/courses$/);
+
+  // An address without a language follows the account, not this browser's cookie.
+  await other.clearCookies({ name: "NEXT_LOCALE" });
+  await second.goto("/");
+  await expect(second).toHaveURL(/\/fr$/);
+  await other.close();
+});
+
 test("the Arabic interface is right to left", async ({ page }) => {
   await page.goto("/ar/login");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");

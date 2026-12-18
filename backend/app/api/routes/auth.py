@@ -26,6 +26,7 @@ from app.schemas.auth import (
     ForgotPasswordRequest,
     LoginRequest,
     MessageResponse,
+    PreferencesUpdate,
     RegisterRequest,
     ResetPasswordRequest,
     TokenOut,
@@ -188,6 +189,14 @@ def logout(request: Request, response: Response, db: DbSession, settings: AppSet
 
 @router.get("/me", response_model=CurrentUser)
 def me(user: CurrentUserDep) -> CurrentUser:
+    return _current_user_view(user)
+
+
+@router.patch("/me", response_model=CurrentUser)
+def update_me(body: PreferencesUpdate, db: DbSession, user: CurrentUserDep) -> CurrentUser:
+    """Keep the interface language on the account, so every device follows it."""
+    user.preferences.ui_language = body.ui_language
+    db.commit()
     return _current_user_view(user)
 
 

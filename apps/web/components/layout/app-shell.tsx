@@ -13,6 +13,7 @@ export function AppShell({
   account,
   quota,
   activeKey,
+  signedIn = false,
   children,
 }: {
   dict: Dictionary;
@@ -20,6 +21,8 @@ export function AppShell({
   account: ReactNode;
   quota?: { used: number; limit: number };
   activeKey?: string;
+  /** False on the public preview, which uses the same frame without an account. */
+  signedIn?: boolean;
   children: ReactNode;
 }) {
   const sidebar = <SidebarNav dict={dict} locale={locale} quota={quota} activeKey={activeKey} />;
@@ -30,7 +33,7 @@ export function AppShell({
         <div className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b-2 border-foreground/85 bg-background/90 px-4 backdrop-blur sm:px-8">
           <MobileNav label={dict.topbar.openMenu}>{sidebar}</MobileNav>
           <div className="flex-1" />
-          <LanguageSelector locale={locale} label={dict.topbar.language} />
+          <LanguageSelector locale={locale} label={dict.topbar.language} signedIn={signedIn} />
           <ThemeToggle labelLight={dict.topbar.themeLight} labelDark={dict.topbar.themeDark} />
           <div className="ms-1">{account}</div>
         </div>

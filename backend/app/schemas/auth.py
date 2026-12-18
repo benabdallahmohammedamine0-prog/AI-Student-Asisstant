@@ -39,6 +39,12 @@ class CurrentUser(BaseModel):
     theme: Theme
 
 
+class PreferencesUpdate(BaseModel):
+    """Interface language only: each summary picks its own language (spec §3.2)."""
+
+    ui_language: Language
+
+
 class MessageResponse(BaseModel):
     detail: str
 

@@ -31,7 +31,8 @@ a student can check every line:
   does not answer. "Simpler" and "An example" rework the same passages. Ask about one
   PDF or the whole course: each page then names the PDF it comes from.
 - **Six languages,** including Arabic with a full right-to-left interface; French,
-  English, German, Italian and Spanish.
+  English, German, Italian and Spanish. The choice follows your account from one device
+  to the next.
 - **Scanned PDFs work too,** thanks to OCR.
 
 | Quiz with correction and source page | Flashcards |

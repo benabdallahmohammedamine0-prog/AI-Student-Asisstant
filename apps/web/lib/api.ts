@@ -26,6 +26,8 @@ export async function apiRequest<T = unknown>(
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
   path: string,
   body?: unknown,
+  /** keepalive: let the request finish even if the page is left meanwhile. */
+  { keepalive = false }: { keepalive?: boolean } = {},
 ): Promise<ApiResult<T>> {
   try {
     const response = await fetch(`/api/v1${path}`, {
@@ -34,6 +36,7 @@ export async function apiRequest<T = unknown>(
       body: body === undefined ? undefined : JSON.stringify(body),
       credentials: "same-origin",
       cache: "no-store",
+      keepalive,
     });
     return await toResult<T>(response);
   } catch {
