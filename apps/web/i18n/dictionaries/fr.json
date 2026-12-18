@@ -462,7 +462,13 @@
     "openTutor": "Poser une question au tuteur",
     "backToCourse": "Voir le cours",
     "mockNotice": "Mode test sans IA : les réponses sont assemblées à partir du cours, sans vraie compréhension.",
-    "quota": "{used} génération(s) sur {limit} aujourd'hui. Chaque question compte pour une."
+    "quota": "{used} génération(s) sur {limit} aujourd'hui. Chaque question compte pour une.",
+    "wholeCourse": "Tout le cours",
+    "wholeCourseCount": "{n} PDF ensemble",
+    "introCourse": "Pose une question sur tout le cours : le tuteur cherche dans ces PDF et indique, pour chaque phrase, le PDF et la page.",
+    "citationIn": "{file}, p. {n}",
+    "citationInLabel": "Voir la page {n} de {file}, passage surligné",
+    "openCourseTutor": "Poser une question sur tout le cours"
   },
   "exports": {
     "export": "Exporter en PDF",

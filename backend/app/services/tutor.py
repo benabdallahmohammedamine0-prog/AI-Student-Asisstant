@@ -1,4 +1,4 @@
-"""AI tutor (spec §4.7): questions on one course, answers proven with its pages.
+"""AI tutor (spec §4.7): questions on one PDF or a whole course, proven with its pages.
 
 Flow, like the other generations: the API checks access, readiness, consent and the
 daily quota, stores a pending turn and queues `ai.tutor`. The task finds the passages
@@ -9,9 +9,10 @@ citations. Tutor answers are personal: never written to the shared generation ca
 from __future__ import annotations
 
 import uuid
+from dataclasses import dataclass
 from datetime import timedelta
 
-from sqlalchemy import or_, select, update
+from sqlalchemy import ColumnElement, Row, or_, select, tuple_, update
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.ai import tutor as spec
@@ -19,7 +20,7 @@ from app.ai.base import AIProvider, AIProviderError, EmbeddingProvider
 from app.ai.factory import ai_is_configured
 from app.ai.summary import PageInfo, Passage
 from app.core.config import Settings
-from app.models.course import Document, DocumentChunk, DocumentPage, StoredFile
+from app.models.course import Course, Document, DocumentChunk, DocumentPage, StoredFile
 from app.models.enums import ExtractionStatus, Language, SummaryStatus, TutorMode
 from app.models.learning import TutorTurn
 from app.models.user import User
@@ -27,6 +28,7 @@ from app.services.documents import NotFound
 from app.services.summaries import SummaryRefused, _log_usage, _now, generations_used_today
 
 PASSAGES = 6  # closest passages given to the AI
+COURSE_PASSAGES = 10  # more room when the answer may be spread over several PDFs
 HISTORY = 2  # earlier answers of the same course reminded to the AI
 LIST_LIMIT = 50
 STALE_AFTER = timedelta(minutes=10)
@@ -42,10 +44,63 @@ def _owned_document(db: Session, user: User, document_id: uuid.UUID) -> Document
     return document
 
 
+def _owned_course(db: Session, user: User, course_id: uuid.UUID) -> Course:
+    course = db.scalar(select(Course).where(Course.id == course_id, Course.user_id == user.id))
+    if course is None:
+        raise NotFound
+    return course
+
+
+@dataclass(frozen=True)
+class Scope:
+    """What a conversation is about: one PDF, or every PDF of a course."""
+
+    document_id: uuid.UUID | None = None
+    course_id: uuid.UUID | None = None
+
+    def check_owner(self, db: Session, user: User) -> None:
+        if self.course_id is not None:
+            _owned_course(db, user, self.course_id)
+        else:
+            _owned_document(db, user, self.document_id)
+
+    @property
+    def turns(self) -> ColumnElement[bool]:
+        if self.course_id is not None:
+            return TutorTurn.course_id == self.course_id
+        return TutorTurn.document_id == self.document_id
+
+    def files(self, db: Session, user_id: uuid.UUID) -> dict[uuid.UUID, uuid.UUID]:
+        """Searchable files of this scope: {stored_file_id: document_id}.
+
+        Goes through the student's own documents (access rule, spec §9). A file imported
+        twice in a course is read once, under its first document.
+        """
+        wanted = (
+            Document.course_id == self.course_id
+            if self.course_id is not None
+            else Document.id == self.document_id
+        )
+        rows = db.execute(
+            select(Document.stored_file_id, Document.id)
+            .join(StoredFile, StoredFile.id == Document.stored_file_id)
+            .where(
+                wanted,
+                Document.user_id == user_id,
+                StoredFile.embedding_status == ExtractionStatus.DONE,
+            )
+            .order_by(Document.created_at, Document.id)
+        ).all()
+        files: dict[uuid.UUID, uuid.UUID] = {}
+        for stored_file_id, document_id in rows:
+            files.setdefault(stored_file_id, document_id)
+        return files
+
+
 def ask(
     db: Session,
     user: User,
-    document_id: uuid.UUID,
+    scope: Scope,
     *,
     question: str,
     mode: TutorMode,
@@ -55,9 +110,8 @@ def ask(
     settings: Settings,
 ) -> TutorTurn:
     """Store a pending turn. Raises NotFound or SummaryRefused (code for the UI)."""
-    document = _owned_document(db, user, document_id)
-    stored = db.get(StoredFile, document.stored_file_id)
-    if stored is None or stored.embedding_status != ExtractionStatus.DONE:
+    scope.check_owner(db, user)
+    if not scope.files(db, user.id):
         raise SummaryRefused("search_not_ready")
     if not ai_is_configured(settings):
         raise SummaryRefused("ai_not_configured")
@@ -76,7 +130,7 @@ def ask(
             select(TutorTurn).where(
                 TutorTurn.id == follow_up_of,
                 TutorTurn.user_id == user.id,
-                TutorTurn.document_id == document.id,
+                scope.turns,
             )
         )
         if parent is None:
@@ -96,7 +150,8 @@ def ask(
         raise SummaryRefused("ai_quota_reached")
 
     turn = TutorTurn(
-        document_id=document.id,
+        document_id=scope.document_id,
+        course_id=scope.course_id,
         user_id=user.id,
         follow_up_of=parent.id if parent else None,
         mode=mode,
@@ -113,11 +168,11 @@ def ask(
     return turn
 
 
-def list_turns(db: Session, user: User, document_id: uuid.UUID) -> list[TutorTurn]:
-    document = _owned_document(db, user, document_id)
+def list_turns(db: Session, user: User, scope: Scope) -> list[TutorTurn]:
+    scope.check_owner(db, user)
     rows = db.scalars(
         select(TutorTurn)
-        .where(TutorTurn.document_id == document.id, TutorTurn.user_id == user.id)
+        .where(scope.turns, TutorTurn.user_id == user.id)
         .order_by(TutorTurn.created_at.desc())
         .limit(LIST_LIMIT)
     ).all()
@@ -143,12 +198,12 @@ def retry_turn(db: Session, user: User, turn_id: uuid.UUID, settings: Settings) 
     return turn
 
 
-def clear_turns(db: Session, user: User, document_id: uuid.UUID) -> None:
-    """Forget the conversation of one course (questions are personal data)."""
-    document = _owned_document(db, user, document_id)
+def clear_turns(db: Session, user: User, scope: Scope) -> None:
+    """Forget one conversation (questions are personal data)."""
+    scope.check_owner(db, user)
     for turn in db.scalars(
         select(TutorTurn).where(
-            TutorTurn.document_id == document.id,
+            scope.turns,
             TutorTurn.user_id == user.id,
             TutorTurn.status.not_in(RUNNING),
         )
@@ -169,39 +224,58 @@ def fail_turn(db: Session, turn_id: uuid.UUID, code: str) -> None:
     db.commit()
 
 
-def _chunk_rows(db: Session, stored_file_id: uuid.UUID, indexes: list[int]) -> list[tuple]:
+# A passage in the shared file layer: (stored_file_id, chunk_index).
+type ChunkKey = tuple[uuid.UUID, int]
+
+
+def _chunk_rows(db: Session, keys: list[ChunkKey]) -> list[Row]:
     rows = db.execute(
         select(
+            DocumentChunk.stored_file_id,
             DocumentChunk.chunk_index,
             DocumentChunk.page_start,
             DocumentChunk.page_end,
             DocumentChunk.text,
             DocumentChunk.bboxes,
-        ).where(
-            DocumentChunk.stored_file_id == stored_file_id,
-            DocumentChunk.chunk_index.in_(indexes),
-        )
+        ).where(tuple_(DocumentChunk.stored_file_id, DocumentChunk.chunk_index).in_(keys))
     ).all()
-    by_index = {r[0]: r for r in rows}
-    return [by_index[i] for i in indexes if i in by_index]  # best match first
+    by_key = {(r.stored_file_id, r.chunk_index): r for r in rows}
+    return [by_key[k] for k in keys if k in by_key]  # best match first
 
 
 def _closest(
-    db: Session, stored_file_id: uuid.UUID, question: str, embedder: EmbeddingProvider
-) -> list[int]:
+    db: Session,
+    stored_file_ids: list[uuid.UUID],
+    question: str,
+    embedder: EmbeddingProvider,
+    limit: int,
+) -> list[ChunkKey]:
     distance = DocumentChunk.embedding.cosine_distance(embedder.embed_query(question))
-    return list(
-        db.scalars(
-            select(DocumentChunk.chunk_index)
-            .where(
-                DocumentChunk.stored_file_id == stored_file_id,
-                DocumentChunk.embedding.is_not(None),
-                DocumentChunk.embedding_model == embedder.model,
-            )
-            .order_by(distance)
-            .limit(PASSAGES)
+    rows = db.execute(
+        select(DocumentChunk.stored_file_id, DocumentChunk.chunk_index)
+        .where(
+            DocumentChunk.stored_file_id.in_(stored_file_ids),
+            DocumentChunk.embedding.is_not(None),
+            DocumentChunk.embedding_model == embedder.model,
         )
+        .order_by(distance)
+        .limit(limit)
     )
+    return [(r.stored_file_id, r.chunk_index) for r in rows]
+
+
+def _same_passages(parent: TutorTurn, files: dict[uuid.UUID, uuid.UUID]) -> list[ChunkKey]:
+    """What the earlier answer read, minus PDFs that are gone since."""
+    by_document = {str(document_id): stored for stored, document_id in files.items()}
+    return [
+        (by_document[p["document_id"]], p["chunk"])
+        for p in parent.passages or []
+        if p["document_id"] in by_document
+    ]
+
+
+def _scope_of(turn: TutorTurn) -> Scope:
+    return Scope(document_id=turn.document_id, course_id=turn.course_id)
 
 
 def _history(db: Session, turn: TutorTurn) -> list[spec.PreviousTurn]:
@@ -213,7 +287,7 @@ def _history(db: Session, turn: TutorTurn) -> list[spec.PreviousTurn]:
             db.scalars(
                 select(TutorTurn)
                 .where(
-                    TutorTurn.document_id == turn.document_id,
+                    _scope_of(turn).turns,
                     TutorTurn.user_id == turn.user_id,
                     TutorTurn.status == SummaryStatus.DONE,
                     TutorTurn.created_at < turn.created_at,
@@ -254,33 +328,43 @@ def run_turn(
             return "skipped"
 
         turn = db.get(TutorTurn, turn_id)
-        stored_file_id = db.scalar(
-            select(Document.stored_file_id).where(Document.id == turn.document_id)
-        )
+        files = _scope_of(turn).files(db, turn.user_id)
         parent = db.get(TutorTurn, turn.follow_up_of) if turn.follow_up_of else None
         try:
-            if parent is not None and parent.passages:
-                indexes = list(parent.passages)
-            else:
-                indexes = _closest(db, stored_file_id, turn.question, embedder)
+            found = _same_passages(parent, files) if parent is not None else []
+            if not found and files:
+                limit = COURSE_PASSAGES if turn.course_id is not None else PASSAGES
+                found = _closest(db, list(files), turn.question, embedder, limit)
         except Exception:  # model loading or inference failure: keep the code, not the trace
             fail_turn(db, turn_id, "search_failed")
             return "failed:search_failed"
-        rows = _chunk_rows(db, stored_file_id, indexes)
+        rows = _chunk_rows(db, found)
         if not rows:
             fail_turn(db, turn_id, "no_text")
             return "failed:no_text"
         passages = [
-            Passage(label=f"c{i + 1}", index=idx, page_start=ps, page_end=pe, text=t, bboxes=b)
-            for i, (idx, ps, pe, t, b) in enumerate(rows)
+            Passage(
+                label=f"c{i + 1}",
+                index=r.chunk_index,
+                page_start=r.page_start,
+                page_end=r.page_end,
+                text=r.text,
+                bboxes=r.bboxes,
+                source=str(files[r.stored_file_id]),
+            )
+            for i, r in enumerate(rows)
         ]
-        wanted = {n for p in passages for n in range(p.page_start, p.page_end + 1)}
+        wanted = {(r.stored_file_id, n) for r in rows for n in range(r.page_start, r.page_end + 1)}
         pages = [
-            PageInfo(number=pg.page_number, blocks=pg.blocks or [], is_unreadable=pg.is_unreadable)
+            PageInfo(
+                number=pg.page_number,
+                blocks=pg.blocks or [],
+                is_unreadable=pg.is_unreadable,
+                source=str(files[pg.stored_file_id]),
+            )
             for pg in db.scalars(
                 select(DocumentPage).where(
-                    DocumentPage.stored_file_id == stored_file_id,
-                    DocumentPage.page_number.in_(wanted),
+                    tuple_(DocumentPage.stored_file_id, DocumentPage.page_number).in_(wanted)
                 )
             )
         ]
@@ -295,7 +379,7 @@ def run_turn(
         db.execute(
             update(TutorTurn)
             .where(TutorTurn.id == turn_id)
-            .values(passages=[p.index for p in passages])
+            .values(passages=[{"document_id": p.source, "chunk": p.index} for p in passages])
         )
         db.commit()
 

@@ -1,9 +1,17 @@
+import { Fragment } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight, FileText, MessageCircleQuestion } from "lucide-react";
+import {
+  ChevronRight,
+  Files,
+  FileText,
+  type LucideIcon,
+  MessageCircleQuestion,
+} from "lucide-react";
 import type { LanguageCode } from "@ai-study/shared";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
+import { format } from "@/i18n/format";
 import type { Course } from "@/lib/library";
 import { serverGet } from "@/lib/server-api";
 import { PageBody, SignedInShell } from "@/components/layout/signed-in-shell";
@@ -30,7 +38,7 @@ export default async function TutorPage() {
   );
 }
 
-/** Every analysed PDF, grouped by course: the tutor answers about one PDF at a time. */
+/** Every analysed PDF, grouped by course: about one PDF, or all of them at once. */
 async function Documents({ dict, locale }: { dict: Dictionary; locale: LanguageCode }) {
   const t = dict.tutor;
   const courses = (await serverGet<Course[]>("/courses", locale)) ?? [];
@@ -55,31 +63,60 @@ async function Documents({ dict, locale }: { dict: Dictionary; locale: LanguageC
     <section className="flex flex-col gap-3">
       <h2 className="text-lg font-semibold">{t.pickCourse}</h2>
       <ul className="flex flex-col divide-y rounded-xl border bg-card">
-        {ready.flatMap((course) =>
-          course.documents.map((doc) => (
-            <li key={doc.id}>
-              <Link
+        {ready.map((course) => (
+          <Fragment key={course.id}>
+            {course.documents.length > 1 && (
+              <Row
+                href={`/${locale}/tutor/course/${course.id}`}
+                icon={Files}
+                title={course.title}
+                detail={`${t.wholeCourse}, ${format(t.wholeCourseCount, { n: course.documents.length })}`}
+              />
+            )}
+            {course.documents.map((doc) => (
+              <Row
+                key={doc.id}
                 href={`/${locale}/tutor/${doc.id}`}
-                className="flex items-center gap-4 px-5 py-4 hover:bg-muted/40"
-              >
-                <FileText className="size-5 shrink-0 text-primary" aria-hidden="true" />
-                <div className="min-w-0 flex-1">
-                  <p dir="auto" className="truncate font-medium">
-                    {course.title}
-                  </p>
-                  <p dir="auto" className="truncate text-sm text-muted-foreground">
-                    {doc.filename}
-                  </p>
-                </div>
-                <ChevronRight
-                  className="size-4 shrink-0 text-muted-foreground rtl:rotate-180"
-                  aria-hidden="true"
-                />
-              </Link>
-            </li>
-          )),
-        )}
+                icon={FileText}
+                title={course.title}
+                detail={doc.filename}
+              />
+            ))}
+          </Fragment>
+        ))}
       </ul>
     </section>
+  );
+}
+
+function Row({
+  href,
+  icon: Icon,
+  title,
+  detail,
+}: {
+  href: string;
+  icon: LucideIcon;
+  title: string;
+  detail: string;
+}) {
+  return (
+    <li>
+      <Link href={href} className="flex items-center gap-4 px-5 py-4 hover:bg-muted/40">
+        <Icon className="size-5 shrink-0 text-primary" aria-hidden="true" />
+        <div className="min-w-0 flex-1">
+          <p dir="auto" className="truncate font-medium">
+            {title}
+          </p>
+          <p dir="auto" className="truncate text-sm text-muted-foreground">
+            {detail}
+          </p>
+        </div>
+        <ChevronRight
+          className="size-4 shrink-0 text-muted-foreground rtl:rotate-180"
+          aria-hidden="true"
+        />
+      </Link>
+    </li>
   );
 }

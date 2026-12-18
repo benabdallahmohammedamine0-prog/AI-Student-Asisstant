@@ -3,7 +3,14 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ExternalLink, FileText, Pencil, RotateCcw, Trash2 } from "lucide-react";
+import {
+  ExternalLink,
+  FileText,
+  MessageCircleQuestion,
+  Pencil,
+  RotateCcw,
+  Trash2,
+} from "lucide-react";
 import type { LanguageCode } from "@ai-study/shared";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { format } from "@/i18n/format";
@@ -21,10 +28,12 @@ import { usePoll } from "./use-poll";
 /** One course: rename, its PDFs with live status, add / retry / delete. */
 export function CourseDetail({
   labels,
+  tutorLabel,
   locale,
   initial,
 }: {
   labels: Dictionary["library"];
+  tutorLabel: string;
   locale: LanguageCode;
   initial: Course;
 }) {
@@ -147,6 +156,16 @@ export function CourseDetail({
           </p>
         )}
       </header>
+
+      {course.documents.filter((d) => d.status === "ready").length > 1 && (
+        <Link
+          href={`/${locale}/tutor/course/${course.id}`}
+          className={cn(buttonVariants({ variant: "outline" }), "w-fit")}
+        >
+          <MessageCircleQuestion aria-hidden="true" />
+          {tutorLabel}
+        </Link>
+      )}
 
       {course.documents.length === 0 ? (
         <p className="text-muted-foreground">{labels.emptyCourse}</p>

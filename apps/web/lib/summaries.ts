@@ -31,6 +31,8 @@ export interface AIStatus {
 export type Box = [number, number, number, number];
 
 export interface Citation {
+  /** Tutor only: the PDF cited (a course question can cite several). */
+  document_id?: string | null;
   page: number;
   chunk_index: number;
   bbox: Box | null;

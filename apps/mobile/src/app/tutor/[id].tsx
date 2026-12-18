@@ -20,6 +20,7 @@ import { apiDelete, apiGet, apiPost } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import {
   type AIStatus,
+  type Course,
   type DocumentSummary,
   type Lang,
   pageTargets,
@@ -31,15 +32,24 @@ import { useLoad, usePoll } from "@/lib/use-poll";
 
 const answering = (turn: TutorTurn) => turn.status === "pending" || turn.status === "running";
 
+/** Short name for a page pill: no ".pdf", cut when long (the full name is in its label). */
+function shortFileName(filename: string): string {
+  const name = filename.replace(/\.pdf$/i, "");
+  return name.length > 24 ? `${name.slice(0, 23).trimEnd()}…` : name;
+}
+
 /**
- * Questions on one PDF (spec §4.7), the same tutor as the website: every "from the
- * course" block shows its pages, checked by the server. The PDF viewer with the
- * highlighted passage stays on the website (link at the bottom).
+ * Questions on one PDF or, with `scope=course`, on every PDF of a course (spec §4.7), the
+ * same tutor as the website: every "from the course" block shows its pages, checked by
+ * the server, and opens the PDF on the highlighted passage.
  */
 export default function TutorScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, scope } = useLocalSearchParams<{ id: string; scope?: string }>();
   const { t, lang } = useSession();
-  const [doc, setDoc] = useState<DocumentSummary | null>(null);
+  const wholeCourse = scope === "course";
+  const base = `/${wholeCourse ? "courses" : "documents"}/${id}`;
+  const [name, setName] = useState<string | null>(null);
+  const [files, setFiles] = useState<DocumentSummary[]>([]);
   const [turns, setTurns] = useState<TutorTurn[] | null>(null);
   const [status, setStatus] = useState<AIStatus | null>(null);
   const [question, setQuestion] = useState("");
@@ -48,14 +58,18 @@ export default function TutorScreen() {
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const [d, list] = await Promise.all([
-      apiGet<DocumentSummary>(`/documents/${id}`),
-      apiGet<TutorTurn[]>(`/documents/${id}/tutor`),
+    const [subject, list] = await Promise.all([
+      apiGet<DocumentSummary | Course>(base),
+      apiGet<TutorTurn[]>(`${base}/tutor`),
     ]);
-    if (d.ok) setDoc(d.data);
+    if (subject.ok) {
+      const data = subject.data;
+      setName("documents" in data ? data.title : data.filename);
+      setFiles("documents" in data ? data.documents.filter((d) => d.status === "ready") : []);
+    }
     if (list.ok) setTurns(list.data);
     else setError(errorText(t, list.code));
-  }, [id, t]);
+  }, [base, t]);
   useLoad(load);
 
   const turnCount = turns?.length ?? 0;
@@ -78,7 +92,7 @@ export default function TutorScreen() {
     if (mode === "ask" && !question.trim()) return;
     setBusy(true);
     setError(null);
-    const r = await apiPost<TutorTurn>(`/documents/${id}/tutor`, {
+    const r = await apiPost<TutorTurn>(`${base}/tutor`, {
       question: mode === "ask" ? question.trim() : "",
       mode,
       follow_up_of: followUpOf,
@@ -102,7 +116,7 @@ export default function TutorScreen() {
   }
 
   async function clear() {
-    const r = await apiDelete(`/documents/${id}/tutor`);
+    const r = await apiDelete(`${base}/tutor`);
     if (r.ok) setTurns((all) => all?.filter(answering) ?? null);
     else setError(errorText(t, r.code));
   }
@@ -122,9 +136,10 @@ export default function TutorScreen() {
   return (
     <Screen>
       <Stack.Screen options={{ title: t.tutor }} />
-      {doc && <Muted>{doc.filename}</Muted>}
+      {name && <Muted>{name}</Muted>}
       <Title>{t.tutor}</Title>
-      <Muted>{t.tutorIntro}</Muted>
+      <Muted>{wholeCourse ? t.tutorCourseIntro : t.tutorIntro}</Muted>
+      {wholeCourse && files.map((f) => <T key={f.id}>{f.filename}</T>)}
       {status?.is_mock && <T style={styles.mock}>{t.mock}</T>}
 
       {!turns && !error && <Loading label={t.loading} />}
@@ -150,7 +165,13 @@ export default function TutorScreen() {
             <>
               {turn.in_course === false && <T style={styles.notInCourse}>{t.notInCourse}</T>}
               {turn.blocks.map((block) => (
-                <AnswerBlock key={block.id} block={block} lang={turn.language} documentId={id} />
+                <AnswerBlock
+                  key={block.id}
+                  block={block}
+                  lang={turn.language}
+                  documentId={wholeCourse ? null : id}
+                  files={files}
+                />
               ))}
               {i === turns.length - 1 && canSend && (
                 <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
@@ -213,15 +234,25 @@ function AnswerBlock({
   block,
   lang,
   documentId,
+  files,
 }: {
   block: TutorBlock;
   lang: Lang;
-  documentId: string;
+  /** null for a whole course: each citation then names its own PDF. */
+  documentId: string | null;
+  files: DocumentSummary[];
 }) {
   const rtl = lang === "ar";
   const { t } = useSession();
   const fromCourse = block.origin === "document";
-  const targets = fromCourse ? pageTargets(block.citations) : [];
+  const cited = fromCourse ? block.citations : [];
+  // Page numbers repeat from one PDF to the next: group the pages by PDF first.
+  const targets = [...new Set(cited.map((c) => documentId ?? c.document_id))].flatMap((pdf) => {
+    if (!pdf) return [];
+    const file = documentId ? null : (files.find((f) => f.id === pdf)?.filename ?? null);
+    const own = documentId ? cited : cited.filter((c) => c.document_id === pdf);
+    return pageTargets(own).map((target) => ({ ...target, pdf, file }));
+  });
   return (
     <View
       style={[
@@ -232,16 +263,20 @@ function AnswerBlock({
     >
       <View style={{ flexDirection: "row", gap: 6, flexWrap: "wrap" }}>
         <Pill label={fromCourse ? t.fromCourse : t.aiSupplement} tone={fromCourse ? "course" : "ai"} />
-        {targets.map(({ page, bbox }) => (
+        {targets.map(({ page, bbox, pdf, file }) => (
           <Pill
-            key={page}
-            label={fill(t.page, { n: page })}
+            key={`${pdf}-${page}`}
+            label={
+              file ? fill(t.pageIn, { file: shortFileName(file), n: page }) : fill(t.page, { n: page })
+            }
             tone="page"
-            accessibilityLabel={fill(t.pageLink, { n: page })}
+            accessibilityLabel={
+              file ? fill(t.pageInLink, { file, n: page }) : fill(t.pageLink, { n: page })
+            }
             onPress={() =>
               router.push({
                 pathname: "/pdf/[id]",
-                params: { id: documentId, page: String(page), ...(bbox ? { bbox: bbox.join(",") } : {}) },
+                params: { id: pdf, page: String(page), ...(bbox ? { bbox: bbox.join(",") } : {}) },
               })
             }
           />

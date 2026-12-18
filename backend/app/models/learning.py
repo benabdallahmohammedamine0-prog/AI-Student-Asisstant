@@ -3,7 +3,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -181,9 +181,16 @@ class TutorTurn(UUIDPrimaryKey, CreatedAt, Base):
     """
 
     __tablename__ = "tutor_turns"
+    __table_args__ = (
+        CheckConstraint("num_nonnulls(document_id, course_id) = 1", name="one_target"),
+    )
 
-    document_id: Mapped[uuid.UUID] = mapped_column(
+    # What the question is about: one PDF, or every PDF of a course. Never both.
+    document_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("documents.id", ondelete="CASCADE"), index=True
+    )
+    course_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("courses.id", ondelete="CASCADE"), index=True
     )
     user_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), index=True
@@ -199,8 +206,8 @@ class TutorTurn(UUIDPrimaryKey, CreatedAt, Base):
         enum_column(SummaryStatus), default=SummaryStatus.PENDING
     )
     error_code: Mapped[str | None] = mapped_column(String(60))
-    # chunk_index of the passages given to the AI, best match first.
-    passages: Mapped[list[int]] = mapped_column(JSONB, default=list)
+    # Passages given to the AI, best match first: [{"document_id": "...", "chunk": 4}, ...]
+    passages: Mapped[list[dict]] = mapped_column(JSONB, default=list)
     # {"in_course": bool, "blocks": [...]} — same block and citation shape as summaries.
     answer: Mapped[dict] = mapped_column(JSONB, default=dict)
     provider: Mapped[str | None] = mapped_column(String(60))

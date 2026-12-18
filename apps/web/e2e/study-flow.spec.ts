@@ -10,6 +10,8 @@ import { type Locator, type Page, expect, test } from "@playwright/test";
 
 // A two-page French course with a text layer (same file as the backend tests).
 const COURSE_PDF = path.resolve(__dirname, "../../../backend/tests/fixtures/fr_text.pdf");
+// A second course file, in English: its page 1 must not be confused with the first one's.
+const SECOND_PDF = path.resolve(__dirname, "../../../backend/tests/eval/courses/physics_en.pdf");
 const PASSWORD = "e2e-correct-horse-battery";
 
 async function register(page: Page): Promise<string> {
@@ -51,7 +53,10 @@ test("PDF to sourced summary, quiz, flashcards and tutor", async ({ page }) => {
   await generate.click();
   await expect(page).toHaveURL(/\/en\/summaries\/[0-9a-f-]+$/);
   await expect(page.getByText("From the course").first()).toBeVisible({ timeout: 90_000 });
-  await page.getByRole("button", { name: /Show page \d+ of the PDF/ }).first().click();
+  await page
+    .getByRole("button", { name: /Show page \d+ of the PDF/ })
+    .first()
+    .click();
   await expect(page.getByTestId("pdf-highlight")).toBeVisible({ timeout: 30_000 });
 
   // 3. Quiz: the correction shows at once.
@@ -86,7 +91,9 @@ test("PDF to sourced summary, quiz, flashcards and tutor", async ({ page }) => {
 
   // 5. Today's review gathers due cards from every course.
   await page.goto("/en/practice");
-  await expect(page.getByText(`${before - 1} card(s) to review today`, { exact: false })).toBeVisible();
+  await expect(
+    page.getByText(`${before - 1} card(s) to review today`, { exact: false }),
+  ).toBeVisible();
 
   // 6. Tutor: the answer is built from the course passages.
   await page.goto(`/en/tutor/${documentId}`);
@@ -95,8 +102,66 @@ test("PDF to sourced summary, quiz, flashcards and tutor", async ({ page }) => {
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page.getByText("What does TCP do?")).toBeVisible();
   await expect(
-    page.getByText("From the course").or(page.getByText(/The course does not answer/)).first(),
+    page
+      .getByText("From the course")
+      .or(page.getByText(/The course does not answer/))
+      .first(),
   ).toBeVisible({ timeout: 90_000 });
+});
+
+test("the tutor answers on a whole course and opens the right PDF", async ({ page }) => {
+  test.setTimeout(8 * 60_000);
+  await register(page);
+
+  // Two PDFs in one course, imported through the API as the page would.
+  const upload = async (file: string, courseId?: string) => {
+    const r = await page.request.post("/api/v1/documents", {
+      headers: { Origin: new URL(page.url()).origin },
+      multipart: {
+        file: {
+          name: path.basename(file),
+          mimeType: "application/pdf",
+          buffer: await readFile(file),
+        },
+        ...(courseId ? { course_id: courseId } : {}),
+      },
+    });
+    expect(r.status(), await r.text()).toBe(201);
+    return (await r.json()) as { id: string; course_id: string };
+  };
+  const first = await upload(COURSE_PDF);
+  const second = await upload(SECOND_PDF, first.course_id);
+  for (const { id } of [first, second]) {
+    await expect
+      .poll(
+        async () => (await (await page.request.get(`/api/v1/documents/${id}`)).json()).search_ready,
+        { timeout: 4 * 60_000, intervals: [2000] },
+      )
+      .toBe(true);
+  }
+
+  // From the course page to the tutor, which lists both PDFs.
+  await page.goto(`/en/courses/${first.course_id}`);
+  await page.getByRole("link", { name: "Ask about the whole course" }).click();
+  await expect(page).toHaveURL(new RegExp(`/en/tutor/course/${first.course_id}$`));
+  await expect(page.getByText("fr_text.pdf")).toBeVisible();
+  await expect(page.getByText("physics_en.pdf")).toBeVisible();
+
+  await page.getByPlaceholder(/Ask a question about this course/).fill("What does TCP do?");
+  await acceptIfAsked(page);
+  await page.getByRole("button", { name: "Send" }).click();
+  const chip = page.getByRole("button", { name: /Show page \d+ of .+\.pdf/ }).first();
+  await expect(chip).toBeVisible({ timeout: 90_000 });
+
+  // The viewer loads the cited PDF, not just the first one of the course.
+  const name = (await chip.getAttribute("aria-label"))!;
+  const cited = name.includes("physics_en.pdf") ? second.id : first.id;
+  await chip.click();
+  await expect(page.getByTestId("pdf-highlight")).toBeVisible({ timeout: 30_000 });
+  const files = await page.evaluate(() =>
+    performance.getEntriesByType("resource").map((e) => new URL(e.name).pathname),
+  );
+  expect(files.filter((f) => f.endsWith("/file")).at(-1)).toBe(`/api/v1/documents/${cited}/file`);
 });
 
 test("signed-out visitors are sent to sign in", async ({ page }) => {

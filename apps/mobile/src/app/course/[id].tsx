@@ -1,7 +1,7 @@
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import { Pressable } from "react-native";
-import { Card, ErrorText, Loading, Muted, Pill, Screen, T } from "@/components/ui";
+import { Button, Card, ErrorText, Loading, Muted, Pill, Screen, T } from "@/components/ui";
 import { errorText, fill } from "@/i18n/strings";
 import { apiGet } from "@/lib/api";
 import { useSession } from "@/lib/session";
@@ -27,6 +27,15 @@ export default function CourseScreen() {
       <Stack.Screen options={{ title: course?.title ?? "" }} />
       {error && <ErrorText>{error}</ErrorText>}
       {!course && !error && <Loading label={t.loading} />}
+      {course && course.documents.filter((d) => d.status === "ready").length > 1 && (
+        <Button
+          variant="outline"
+          label={t.askCourseTutor}
+          onPress={() =>
+            router.push({ pathname: "/tutor/[id]", params: { id: course.id, scope: "course" } })
+          }
+        />
+      )}
       {course?.documents.map((doc) => (
         <Pressable
           key={doc.id}

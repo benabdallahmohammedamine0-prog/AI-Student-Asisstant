@@ -45,8 +45,9 @@ async function Chat({
     <TutorChat
       dict={dict}
       locale={locale}
-      documentId={doc.id}
-      filename={doc.filename}
+      scope={{ kind: "documents", id: doc.id }}
+      title={doc.filename}
+      files={[{ id: doc.id, filename: doc.filename }]}
       initial={turns ?? []}
     />
   );

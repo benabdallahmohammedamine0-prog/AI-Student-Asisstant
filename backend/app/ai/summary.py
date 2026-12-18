@@ -114,6 +114,7 @@ class Passage:
     page_end: int
     text: str
     bboxes: list[dict[str, Any]] = field(default_factory=list)
+    source: str = ""  # document id; needed when passages come from several PDFs
 
 
 @dataclass(frozen=True)
@@ -121,6 +122,7 @@ class PageInfo:
     number: int
     blocks: list[dict[str, Any]]
     is_unreadable: bool = False
+    source: str = ""  # document id, as in Passage
 
 
 @dataclass

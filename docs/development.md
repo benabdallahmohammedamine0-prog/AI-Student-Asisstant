@@ -79,7 +79,7 @@ npm run build:web
 
 `apps/web/e2e` pilote un vrai navigateur sur toute l'application : inscription, import
 d'un PDF (lu par Docling), résumé dont la page « p. 1 » surligne le passage, quiz,
-flashcards (FSRS), révision du jour et tuteur ; plus la redirection vers la connexion,
+flashcards (FSRS), révision du jour et tuteur (sur un PDF et sur un cours de deux PDF) ; plus la redirection vers la connexion,
 l'arabe de droite à gauche et un mauvais mot de passe. L'IA et les embeddings sont en
 mode `mock` : aucune clé, et le même résultat à chaque fois.
 

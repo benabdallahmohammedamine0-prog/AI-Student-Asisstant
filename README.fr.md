@@ -30,7 +30,8 @@ fasse confiance. Celui-ci est conçu pour que l'élève puisse tout vérifier :
   Les cartes s'exportent aussi vers Anki.
 - **Un tuteur IA qui montre ses sources.** Pose une question sur un cours : chaque bloc
   tiré du cours renvoie à sa page, et le tuteur dit clairement quand le cours ne répond
-  pas. « Plus simple » et « Un exemple » retravaillent les mêmes passages.
+  pas. « Plus simple » et « Un exemple » retravaillent les mêmes passages. La question
+  porte sur un PDF ou sur tout le cours : chaque page indique alors son PDF.
 - **Six langues,** dont l'arabe avec une interface entièrement de droite à gauche ; aussi
   le français, l'anglais, l'allemand, l'italien et l'espagnol.
 - **Les PDF scannés aussi,** grâce à l'OCR.

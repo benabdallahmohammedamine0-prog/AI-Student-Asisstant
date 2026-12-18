@@ -17,7 +17,7 @@ from typing import Any
 from app.ai.base import GenerationRequest
 from app.ai.summary import LANGUAGE_NAMES, PageInfo, Passage, locate, match_quote
 
-PROMPT_VERSION = "tutor-v1"
+PROMPT_VERSION = "tutor-v2"
 TASK = "tutor"
 MAX_QUESTION_CHARS = 1000
 MAX_OUTPUT_TOKENS = 4096
@@ -54,6 +54,15 @@ MODE_RULES = {
         "citation; an example you make up is an 'ai_supplement' block."
     ),
 }
+
+
+# Only when the passages come from more than one PDF. File names are never sent: the AI
+# sees "PDF 1", "PDF 2", and the app shows the real name next to each page.
+SEVERAL_PDFS = (
+    "The passages come from several PDFs of the same course, numbered PDF 1, PDF 2, and so "
+    "on. Combine them when it helps, and say so when they disagree. Never write these "
+    "numbers in your texts: the app shows the file next to each citation."
+)
 
 
 class TutorError(Exception):
@@ -116,9 +125,11 @@ def build_request(
 ) -> GenerationRequest:
     if not passages:
         raise TutorError("no_text")
+    sources = list(dict.fromkeys(p.source for p in passages))
     lines = ["<passages>"]
     for p in passages:
-        lines.append(f"[{p.label} | {_page_label(p)}]")
+        pdf = f"PDF {sources.index(p.source) + 1}, " if len(sources) > 1 else ""
+        lines.append(f"[{p.label} | {pdf}{_page_label(p)}]")
         lines.append(p.text.strip())
         lines.append("")
     lines.append("</passages>")
@@ -130,6 +141,7 @@ def build_request(
         lines.append("</conversation>")
     lines += [
         "",
+        *([SEVERAL_PDFS] if len(sources) > 1 else []),
         MODE_RULES[mode],
         f"Output language: {LANGUAGE_NAMES[language]}.",
         "<question>",
@@ -165,7 +177,10 @@ def validate(raw: str, passages: list[Passage], pages: list[PageInfo]) -> dict[s
         raise TutorError("ai_invalid_output")
 
     by_label = {p.label: p for p in passages}
-    page_map = {pg.number: pg for pg in pages}
+    # Page numbers repeat from one PDF to the next: pages are looked up per document.
+    page_maps: dict[str, dict[int, PageInfo]] = {}
+    for pg in pages:
+        page_maps.setdefault(pg.source, {})[pg.number] = pg
     stats = dict(document_blocks=0, supplement_blocks=0, reclassified=0, invalid_citations=0)
     blocks: list[dict[str, Any]] = []
     for block in data["blocks"][:12]:
@@ -187,13 +202,14 @@ def validate(raw: str, passages: list[Passage], pages: list[PageInfo]) -> dict[s
                 if passage is None or how is None:
                     stats["invalid_citations"] += 1
                     continue
-                page, bbox = locate(quote, passage, page_map)
-                key = (page, tuple(bbox) if bbox else None)
+                page, bbox = locate(quote, passage, page_maps.get(passage.source, {}))
+                key = (passage.source, page, tuple(bbox) if bbox else None)
                 if key in seen:
                     continue
                 seen.add(key)
                 citations.append(
                     {
+                        "document_id": passage.source or None,
                         "page": page,
                         "chunk_index": passage.index,
                         "bbox": bbox,

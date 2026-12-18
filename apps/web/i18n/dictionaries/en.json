@@ -462,7 +462,13 @@
     "openTutor": "Ask the tutor",
     "backToCourse": "See the course",
     "mockNotice": "Test mode without AI: answers are assembled from the course, with no real understanding.",
-    "quota": "{used} of {limit} generations used today. Each question counts as one."
+    "quota": "{used} of {limit} generations used today. Each question counts as one.",
+    "wholeCourse": "Whole course",
+    "wholeCourseCount": "{n} PDFs together",
+    "introCourse": "Ask about the whole course: the tutor searches these PDFs and shows, for each passage, the PDF and the page.",
+    "citationIn": "{file}, p. {n}",
+    "citationInLabel": "Show page {n} of {file} with the passage highlighted",
+    "openCourseTutor": "Ask about the whole course"
   },
   "exports": {
     "export": "Export as PDF",

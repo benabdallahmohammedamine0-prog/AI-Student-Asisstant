@@ -462,7 +462,13 @@
     "openTutor": "Den Tutor fragen",
     "backToCourse": "Kurs ansehen",
     "mockNotice": "Testmodus ohne KI: Die Antworten werden aus dem Kurs zusammengesetzt, ohne echtes Verständnis.",
-    "quota": "{used} von {limit} Generierungen heute. Jede Frage zählt als eine."
+    "quota": "{used} von {limit} Generierungen heute. Jede Frage zählt als eine.",
+    "wholeCourse": "Ganzer Kurs",
+    "wholeCourseCount": "{n} PDFs zusammen",
+    "introCourse": "Stelle eine Frage zum ganzen Kurs: Der Tutor durchsucht diese PDFs und nennt zu jeder Stelle PDF und Seite.",
+    "citationIn": "{file}, S. {n}",
+    "citationInLabel": "Seite {n} von {file} anzeigen, Stelle markiert",
+    "openCourseTutor": "Frage zum ganzen Kurs stellen"
   },
   "exports": {
     "export": "Als PDF exportieren",

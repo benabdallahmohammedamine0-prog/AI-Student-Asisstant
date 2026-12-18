@@ -15,7 +15,9 @@ export interface TutorBlock {
 /** One question and its answer (spec §4.7). Answered by a worker, then polled. */
 export interface TutorTurn {
   id: string;
-  document_id: string;
+  /** The question is about one PDF or a whole course: exactly one is set. */
+  document_id: string | null;
+  course_id: string | null;
   follow_up_of: string | null;
   mode: TutorMode;
   question: string;
@@ -31,3 +33,15 @@ export interface TutorTurn {
 
 export const isAnswering = (turn: TutorTurn) =>
   turn.status === "pending" || turn.status === "running";
+
+/** A PDF the tutor may cite. */
+export interface TutorFile {
+  id: string;
+  filename: string;
+}
+
+/** Short name for a page chip: no ".pdf", cut when long (the full name is in its label). */
+export function shortFileName(filename: string): string {
+  const name = filename.replace(/\.pdf$/i, "");
+  return name.length > 24 ? `${name.slice(0, 23).trimEnd()}…` : name;
+}

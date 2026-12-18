@@ -28,7 +28,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.core.security import verify_password
 from app.models.course import Course, Document, DocumentPage, StoredFile
 from app.models.enums import DocumentStatus, ExtractionStatus, JobStatus, JobType
-from app.models.learning import Summary, SummaryExport
+from app.models.learning import Summary, SummaryExport, TutorTurn
 from app.models.operations import ProcessingJob
 from app.models.user import User
 from app.pdf.extraction import EXTRACTOR_VERSION
@@ -312,6 +312,14 @@ def delete_document(
     document = get_document(db, user, document_id)
     file_id = document.stored_file_id
     delete_export_files(db, storage, Summary.document_id == document.id)
+    # Course-wide tutor answers that read this PDF quote it: they go with it. (Questions
+    # about this PDF alone are removed by the foreign key.)
+    db.execute(
+        delete(TutorTurn).where(
+            TutorTurn.course_id == document.course_id,
+            TutorTurn.passages.contains([{"document_id": str(document.id)}]),
+        )
+    )
     db.delete(document)
     db.flush()
     collect_orphan_files(db, storage, {file_id})

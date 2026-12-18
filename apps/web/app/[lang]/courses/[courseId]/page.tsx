@@ -44,5 +44,12 @@ async function Detail({
   const { courseId } = await params;
   const course = await serverGet<Course>(`/courses/${encodeURIComponent(courseId)}`, locale);
   if (!course) return <p className="text-muted-foreground">{dict.library.courseNotFound}</p>;
-  return <CourseDetail labels={dict.library} locale={locale} initial={course} />;
+  return (
+    <CourseDetail
+      labels={dict.library}
+      tutorLabel={dict.tutor.openCourseTutor}
+      locale={locale}
+      initial={course}
+    />
+  );
 }

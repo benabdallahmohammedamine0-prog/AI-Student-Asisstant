@@ -12,7 +12,7 @@ import re
 from app.ai.base import AIProvider, EmbeddingProvider, GenerationRequest, GenerationResult
 
 _PASSAGE = re.compile(
-    r"^\[(c\d+) \| pages? [\d-]+\]\n(.*?)(?=^\[c\d+ \||^</passages>)", re.M | re.S
+    r"^\[(c\d+) \| (?:PDF \d+, )?pages? [\d-]+\]\n(.*?)(?=^\[c\d+ \||^</passages>)", re.M | re.S
 )
 _SECTIONS = re.compile(r"^Required sections, in this order: (.+)\.$", re.M)
 MOCK_NOTE = "[Mock] Texte assemblé par le fournisseur de test, sans IA."

@@ -50,6 +50,8 @@ export type Level = "very_simple" | "normal" | "detailed";
 export type Length = "short" | "medium" | "complete";
 
 export interface Citation {
+  /** Tutor only: the PDF cited (a course question can cite several). */
+  document_id?: string | null;
   page: number;
   quote: string;
   /** Box of the cited passage in PDF points, top-left origin (null when unknown). */
@@ -178,7 +180,9 @@ export interface TutorBlock {
 /** One question and its answer (spec §4.7), answered by a worker and polled. */
 export interface TutorTurn {
   id: string;
-  document_id: string;
+  /** The question is about one PDF or a whole course: exactly one is set. */
+  document_id: string | null;
+  course_id: string | null;
   follow_up_of: string | null;
   mode: TutorMode;
   question: string;

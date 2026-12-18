@@ -28,7 +28,8 @@ a student can check every line:
   review" gathers the due cards from every course. Decks also export to Anki.
 - **An AI tutor that shows its sources.** Ask a question about a course: each answer
   block from the course links to its page, and the tutor says plainly when the course
-  does not answer. "Simpler" and "An example" rework the same passages.
+  does not answer. "Simpler" and "An example" rework the same passages. Ask about one
+  PDF or the whole course: each page then names the PDF it comes from.
 - **Six languages,** including Arabic with a full right-to-left interface; French,
   English, German, Italian and Spanish.
 - **Scanned PDFs work too,** thanks to OCR.

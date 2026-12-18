@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   Baby,
+  FileText,
   Lightbulb,
   LoaderCircle,
   RotateCcw,
@@ -21,7 +22,13 @@ import { format } from "@/i18n/format";
 import { apiDelete, apiGet, apiPost } from "@/lib/api";
 import { POLL_MS } from "@/lib/library";
 import type { AIStatus, Citation } from "@/lib/summaries";
-import { isAnswering, type TutorMode, type TutorTurn } from "@/lib/tutor";
+import {
+  isAnswering,
+  shortFileName,
+  type TutorFile,
+  type TutorMode,
+  type TutorTurn,
+} from "@/lib/tutor";
 import { OriginBadge } from "@/components/learning/origin-badge";
 import { CitationChip } from "@/components/learning/citation-chip";
 import { summaryError } from "@/components/summary/summary-view";
@@ -36,21 +43,25 @@ const PdfViewer = dynamic(
 );
 
 /**
- * Questions on one course (spec §4.7). Each answer is checked on the server: a
+ * Questions on one PDF or a whole course (spec §4.7). Each answer is checked on the server: a
  * "from the course" block always carries a page; a click opens the PDF with the
  * passage highlighted. Follow-ups ("simpler", "an example") reuse the same passages.
  */
 export function TutorChat({
   dict,
   locale,
-  documentId,
-  filename,
+  scope,
+  title,
+  files,
   initial,
 }: {
   dict: Dictionary;
   locale: LanguageCode;
-  documentId: string;
-  filename: string;
+  scope: { kind: "documents" | "courses"; id: string };
+  /** The PDF's or the course's name, linked back to its page. */
+  title: string;
+  /** The PDFs that can be cited: one, or every ready PDF of the course. */
+  files: TutorFile[];
   initial: TutorTurn[];
 }) {
   const t = dict.tutor;
@@ -62,10 +73,13 @@ export function TutorChat({
   const [status, setStatus] = useState<AIStatus | null>(null);
   const [consent, setConsent] = useState(false);
   const [target, setTarget] = useState<ViewerTarget>({ page: 1, bbox: null, nonce: 0 });
+  const [shownFile, setShownFile] = useState(files[0]?.id ?? null);
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const [mobileViewer, setMobileViewer] = useState(false);
   const bottom = useRef<HTMLDivElement>(null);
 
+  const wholeCourse = scope.kind === "courses";
+  const api = `/${scope.kind}/${scope.id}/tutor`;
   const pending = turns.find(isAnswering) ?? null;
   const needsConsent = !!status?.may_use_data;
 
@@ -97,7 +111,7 @@ export function TutorChat({
     if (mode === "ask" && !question.trim()) return;
     setBusy(true);
     setError(null);
-    const r = await apiPost<TutorTurn>(`/documents/${documentId}/tutor`, {
+    const r = await apiPost<TutorTurn>(api, {
       question: mode === "ask" ? question.trim() : "",
       mode,
       follow_up_of: followUpOf,
@@ -122,12 +136,13 @@ export function TutorChat({
 
   async function clear() {
     if (!window.confirm(t.clearConfirm)) return;
-    const r = await apiDelete(`/documents/${documentId}/tutor`);
+    const r = await apiDelete(api);
     if (r.ok) setTurns((all) => all.filter(isAnswering));
     else setError(summaryError(s, r.code));
   }
 
-  function openCitation(key: string, citation: Pick<Citation, "page" | "bbox">) {
+  function openCitation(key: string, citation: Citation) {
+    setShownFile(citation.document_id ?? files[0]?.id ?? null);
     setActiveKey(key);
     setTarget((prev) => ({ page: citation.page, bbox: citation.bbox, nonce: prev.nonce + 1 }));
     setMobileViewer(true);
@@ -139,14 +154,28 @@ export function TutorChat({
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
         <Link
-          href={`/${locale}/documents/${documentId}`}
+          href={`/${locale}/${scope.kind}/${scope.id}`}
           dir="auto"
           className="w-fit text-sm text-muted-foreground hover:text-foreground"
         >
-          {filename}
+          {title}
         </Link>
         <h1 className="text-3xl font-semibold tracking-tight">{t.title}</h1>
-        <p className="max-w-[70ch] text-sm text-muted-foreground">{t.intro}</p>
+        <p className="max-w-[70ch] text-sm text-muted-foreground">
+          {wholeCourse ? t.introCourse : t.intro}
+        </p>
+        {wholeCourse && (
+          <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+            {files.map((f) => (
+              <li key={f.id} className="flex min-w-0 items-center gap-1.5">
+                <FileText className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                <span dir="auto" className="truncate">
+                  {f.filename}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
       </header>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,42%)]">
@@ -168,6 +197,7 @@ export function TutorChat({
                 <Answer
                   turn={turn}
                   dict={dict}
+                  files={wholeCourse ? files : null}
                   activeKey={activeKey}
                   onCitation={openCitation}
                   onRetry={() => retry(turn)}
@@ -288,11 +318,15 @@ export function TutorChat({
             </p>
           )}
           <div className="min-h-0 flex-1">
-            <PdfViewer
-              fileUrl={`/api/v1/documents/${documentId}/file`}
-              target={target}
-              labels={s.viewer}
-            />
+            {shownFile && (
+              // A new viewer per PDF: page count and page size start afresh.
+              <PdfViewer
+                key={shownFile}
+                fileUrl={`/api/v1/documents/${shownFile}/file`}
+                target={target}
+                labels={s.viewer}
+              />
+            )}
           </div>
         </aside>
       </div>
@@ -323,6 +357,7 @@ function Question({ turn, labels }: { turn: TutorTurn; labels: Dictionary["tutor
 function Answer({
   turn,
   dict,
+  files,
   activeKey,
   onCitation,
   onRetry,
@@ -330,6 +365,8 @@ function Answer({
 }: {
   turn: TutorTurn;
   dict: Dictionary;
+  /** Set for a whole course: page chips then name their PDF. */
+  files: TutorFile[] | null;
   activeKey: string | null;
   onCitation: (key: string, citation: Citation) => void;
   onRetry: () => void;
@@ -391,11 +428,20 @@ function Answer({
               />
               {block.citations.map((c, i) => {
                 const key = `${turn.id}-${block.id}-${i}`;
+                const file = files?.find((f) => f.id === c.document_id);
                 return (
                   <CitationChip
                     key={key}
-                    label={format(s.citation, { n: c.page })}
-                    description={format(s.citationLabel, { n: c.page })}
+                    label={
+                      file
+                        ? format(t.citationIn, { file: shortFileName(file.filename), n: c.page })
+                        : format(s.citation, { n: c.page })
+                    }
+                    description={
+                      file
+                        ? format(t.citationInLabel, { file: file.filename, n: c.page })
+                        : format(s.citationLabel, { n: c.page })
+                    }
                     active={activeKey === key}
                     title={c.quote}
                     onClick={() => onCitation(key, c)}

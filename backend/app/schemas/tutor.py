@@ -21,7 +21,8 @@ class TutorAsk(BaseModel):
 
 class TutorTurnOut(BaseModel):
     id: uuid.UUID
-    document_id: uuid.UUID
+    document_id: uuid.UUID | None  # exactly one of the two is set
+    course_id: uuid.UUID | None
     follow_up_of: uuid.UUID | None
     mode: TutorMode
     question: str

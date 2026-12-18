@@ -1,6 +1,7 @@
 """AI tutor (spec §4.7): proven answers, follow-ups, consent, quota, access."""
 
 import json
+import re
 import uuid
 
 import pytest
@@ -10,11 +11,14 @@ from app.ai import tutor as spec
 from app.ai.base import AIProviderError
 from app.ai.mock import MockEmbeddingProvider
 from app.ai.summary import PageInfo, Passage
-from app.models.course import StoredFile
+from app.models.course import Document, StoredFile
+from app.models.enums import Language
 from app.models.learning import TutorTurn
 from app.models.operations import AIUsageLog
+from app.pdf.extraction import ChunkResult, ExtractionResult, PageResult
 from app.services.embeddings import run_embeddings
 from app.services.tutor import run_turn
+from tests.test_documents import AR_PDF, run_worker, upload
 from tests.test_summaries import (
     P2,
     Spy,
@@ -90,7 +94,8 @@ def test_the_ai_reads_the_closest_passages_and_they_are_kept(
     assert P2 in request.prompt and "<question>" in request.prompt
     stored = db.get(TutorTurn, uuid.UUID(turn_id))
     db.refresh(stored)
-    assert sorted(stored.passages) == [0, 1]  # both passages of the two-page course
+    assert {p["document_id"] for p in stored.passages} == {searchable}
+    assert sorted(p["chunk"] for p in stored.passages) == [0, 1]  # both pages of the PDF
 
 
 def test_follow_up_reuses_the_same_passages_and_question(
@@ -221,6 +226,155 @@ def test_unusable_output_fails_but_is_logged(
         select(func.count()).select_from(AIUsageLog).where(AIUsageLog.task == "tutor")
     )
     assert logged == 1  # the call happened and counts in the quota
+
+
+# --- a whole course: several PDFs -------------------------------------------------------
+
+MAIL = "SMTP envoie le courrier électronique d'un serveur à un autre."
+
+
+def mail_extractor(path, *, batch_pages, on_progress):
+    box = [10, 20, 300, 60]
+    return ExtractionResult(
+        pages=[
+            PageResult(
+                number=1,
+                width=612,
+                height=792,
+                has_text_layer=True,
+                ocr_used=False,
+                blocks=[{"type": "paragraph", "text": MAIL, "bbox": box}],
+                text=MAIL,
+            )
+        ],
+        chunks=[ChunkResult(0, MAIL, 1, 1, [{"page": 1, "bbox": box}], "mail0")],
+        language=Language.FR,
+        ocr_model="latin",
+    )
+
+
+@pytest.fixture
+def course(auth_client, searchable, session_factory, storage, db):
+    """(course id, transport PDF id, mail PDF id): both searchable, both have a page 1."""
+    course_id = auth_client.get(f"/api/v1/documents/{searchable}").json()["course_id"]
+    mail = upload(auth_client, data=AR_PDF, name="Secret_Amin.pdf", course_id=course_id)
+    assert mail.status_code == 201, mail.text
+    stored_id = db.scalar(
+        select(Document.stored_file_id).where(Document.id == uuid.UUID(mail.json()["id"]))
+    )
+    assert run_worker(session_factory, storage, stored_id, extractor=mail_extractor) == "done"
+    assert run_embeddings(session_factory, MockEmbeddingProvider(1024), stored_id) == "done"
+    return course_id, searchable, mail.json()["id"]
+
+
+def ask_course(client, course_id, **extra):
+    return client.post(f"/api/v1/courses/{course_id}/tutor", json={**ASK, **extra})
+
+
+class CitesEverything(Spy):
+    """Quotes every passage it is given, as an answer spread over several PDFs would."""
+
+    def generate(self, request):
+        self.prompt = request.prompt
+        found = re.findall(r"^\[(c\d+) \| ([^\]]+)\]\n(.+)$", request.prompt, re.M)
+        self.labels = {label: where for label, where, _ in found}
+        self.text = raw(
+            [
+                {
+                    "origin": "document",
+                    "text": "Réponse.",
+                    "citations": [{"chunk": c, "quote": text[:60]} for c, _, text in found],
+                }
+            ]
+        )
+        return super().generate(request)
+
+
+def test_a_course_question_reads_every_pdf_and_each_page_names_its_pdf(
+    auth_client, course, session_factory, settings
+):
+    course_id, transport, mail = course
+    r = ask_course(auth_client, course_id)
+    assert r.status_code == 202, r.text
+    assert r.json()["course_id"] == course_id and r.json()["document_id"] is None
+
+    ai = CitesEverything()
+    assert answer(session_factory, settings, r.json()["id"], ai) == "done"
+    turn = auth_client.get(f"/api/v1/tutor/{r.json()['id']}").json()
+    cited = {(c["document_id"], c["page"]): c["bbox"] for c in turn["blocks"][0]["citations"]}
+    # Both PDFs have a page 1: each keeps its own passage box.
+    assert cited == {
+        (transport, 1): [64, 100, 500, 140],
+        (transport, 2): [64, 100, 500, 140],
+        (mail, 1): [10, 20, 300, 60],
+    }
+    # The AI tells the PDFs apart by number; file names stay on the server.
+    assert {w.split(",")[0] for w in ai.labels.values()} == {"PDF 1", "PDF 2"}
+    assert "Secret_Amin" not in ai.prompt and "several PDFs" in ai.prompt
+
+
+def test_course_and_pdf_conversations_are_separate(auth_client, course, session_factory, settings):
+    course_id, transport, _ = course
+    about_course = ask_course(auth_client, course_id).json()["id"]
+    answer(session_factory, settings, about_course)
+    about_pdf = ask(auth_client, transport).json()["id"]
+    ai = CitesEverything()
+    answer(session_factory, settings, about_pdf, ai)
+    assert MAIL not in ai.prompt and "PDF 1" not in ai.prompt  # one PDF only, as before
+    assert "<conversation>" not in ai.prompt
+
+    def ids(path):
+        return [t["id"] for t in auth_client.get(f"/api/v1/{path}/tutor").json()]
+
+    assert ids(f"courses/{course_id}") == [about_course]
+    assert ids(f"documents/{transport}") == [about_pdf]
+    r = ask_course(auth_client, course_id, mode="simpler", follow_up_of=about_pdf)
+    assert r.status_code == 404
+    assert auth_client.delete(f"/api/v1/courses/{course_id}/tutor").status_code == 204
+    assert ids(f"courses/{course_id}") == [] and ids(f"documents/{transport}") == [about_pdf]
+
+
+def test_course_follow_up_reuses_the_same_passages(
+    auth_client, course, session_factory, settings, db
+):
+    first = ask_course(auth_client, course[0]).json()["id"]
+    answer(session_factory, settings, first)
+    follow = ask_course(auth_client, course[0], mode="example", follow_up_of=first).json()["id"]
+    assert answer(session_factory, settings, follow) == "done"
+    parent, child = (db.get(TutorTurn, uuid.UUID(i)) for i in (first, follow))
+    assert child.passages == parent.passages and len(child.passages) == 3
+
+
+def test_deleting_a_pdf_removes_the_course_answers_that_quote_it(
+    auth_client, course, session_factory, settings
+):
+    course_id, _, mail = course
+    turn_id = ask_course(auth_client, course_id).json()["id"]
+    answer(session_factory, settings, turn_id)
+    assert auth_client.delete(f"/api/v1/documents/{mail}").status_code == 204
+    assert auth_client.get(f"/api/v1/courses/{course_id}/tutor").json() == []
+    # The tutor goes on with the PDF that is left.
+    again = ask_course(auth_client, course_id).json()["id"]
+    ai = CitesEverything()
+    assert answer(session_factory, settings, again, ai) == "done"
+    assert MAIL not in ai.prompt
+
+
+def test_someone_elses_whole_course_is_invisible(auth_client, course, session_factory, settings):
+    course_id = course[0]
+    turn_id = ask_course(auth_client, course_id).json()["id"]
+    answer(session_factory, settings, turn_id)
+    second_student(auth_client)
+    url = f"/api/v1/courses/{course_id}/tutor"
+    assert auth_client.get(url).status_code == 404
+    assert ask_course(auth_client, course_id).status_code == 404
+    assert auth_client.delete(url).status_code == 404
+
+
+def test_a_course_without_searchable_pdf_is_refused(auth_client, ready_doc):  # noqa: F811
+    course_id = auth_client.get(f"/api/v1/documents/{ready_doc}").json()["course_id"]
+    r = ask_course(auth_client, course_id)
+    assert r.status_code == 409 and r.json()["detail"] == "search_not_ready"
 
 
 # --- pure checks ------------------------------------------------------------------------

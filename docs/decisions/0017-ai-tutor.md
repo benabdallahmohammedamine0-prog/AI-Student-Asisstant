@@ -32,3 +32,14 @@ pas du PDF. Les passages du cours sont déjà indexés (BGE-M3, pgvector) pour l
   vérification des citations. C'est le prix de la vérification serveur.
 - L'application mobile a le même tuteur (mêmes routes d'API). Ses pages citées ouvrent
   le lecteur PDF de l'application, passage surligné.
+
+## Complément du 18/12/2026 : le tuteur sur tout un cours
+- Une question porte sur **un PDF ou sur tous les PDF d'un cours** (`document_id` ou
+  `course_id`, jamais les deux : contrainte en base). Les deux conversations sont séparées.
+- Pour un cours, le worker prend les **10 passages les plus proches** parmi les PDF déjà
+  indexés. Un PDF encore en analyse est ignoré, il n'empêche pas de poser la question.
+- **Chaque citation indique son PDF**, car les numéros de page se répètent d'un fichier à
+  l'autre. Le serveur cherche la page et le cadre dans ce PDF-là.
+- Les **noms de fichiers ne sont pas envoyés à l'IA** (ils peuvent contenir un nom) : elle
+  voit « PDF 1 », « PDF 2 », et l'application affiche le vrai nom à côté de la page.
+- **Supprimer un PDF efface les réponses du cours qui l'ont lu**, puisqu'elles le citent.
