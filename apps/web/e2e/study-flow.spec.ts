@@ -144,8 +144,10 @@ test("the tutor answers on a whole course and opens the right PDF", async ({ pag
   await page.goto(`/en/courses/${first.course_id}`);
   await page.getByRole("link", { name: "Ask about the whole course" }).click();
   await expect(page).toHaveURL(new RegExp(`/en/tutor/course/${first.course_id}$`));
-  await expect(page.getByText("fr_text.pdf")).toBeVisible();
-  await expect(page.getByText("physics_en.pdf")).toBeVisible();
+  // By role: Next keeps the previous page in the DOM, hidden, with the same file names.
+  const main = page.getByRole("main");
+  await expect(main.getByText("fr_text.pdf", { exact: true })).toBeVisible();
+  await expect(main.getByText("physics_en.pdf", { exact: true })).toBeVisible();
 
   await page.getByPlaceholder(/Ask a question about this course/).fill("What does TCP do?");
   await acceptIfAsked(page);
