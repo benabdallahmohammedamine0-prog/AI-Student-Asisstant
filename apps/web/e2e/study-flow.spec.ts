@@ -65,11 +65,14 @@ test("PDF to sourced summary, quiz, flashcards and tutor", async ({ page }) => {
   await generate.click();
   await expect(page).toHaveURL(/\/en\/summaries\/[0-9a-f-]+$/);
   await expect(page.getByText("From the course").first()).toBeVisible({ timeout: 90_000 });
-  await page
-    .getByRole("button", { name: /Show page \d+ of the PDF/ })
+  //    Two passages of the same page share one button, which highlights both.
+  const pageButtons = page
+    .locator('[data-origin="document"]')
     .first()
-    .click();
-  await expect(page.getByTestId("pdf-highlight")).toBeVisible({ timeout: 30_000 });
+    .getByRole("button", { name: /Show page \d+ of the PDF/ });
+  await expect(pageButtons).toHaveCount(1);
+  await pageButtons.click();
+  await expect(page.getByTestId("pdf-highlight")).toHaveCount(2, { timeout: 30_000 });
 
   // 3. Quiz: the correction shows at once.
   const revision = page.getByRole("region", { name: "Quiz and flashcards" });

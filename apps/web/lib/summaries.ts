@@ -40,6 +40,30 @@ export interface Citation {
   match: "exact" | "approx";
 }
 
+/** One page cited by a block, with every passage the block takes from it. */
+export interface CitedPage {
+  document_id: string | null;
+  page: number;
+  boxes: Box[];
+  quotes: string[];
+}
+
+/** Groups a block's citations so that each page of each PDF appears once. */
+export function citedPages(citations: Citation[]): CitedPage[] {
+  const pages = new Map<string, CitedPage>();
+  for (const c of citations) {
+    const document_id = c.document_id ?? null;
+    const key = `${document_id}-${c.page}`;
+    const entry = pages.get(key) ?? { document_id, page: c.page, boxes: [], quotes: [] };
+    pages.set(key, entry);
+    if (c.bbox && !entry.boxes.some((b) => b.join() === c.bbox!.join())) entry.boxes.push(c.bbox);
+    if (!entry.quotes.includes(c.quote)) entry.quotes.push(c.quote);
+  }
+  // Top to bottom: the viewer scrolls to the first passage.
+  for (const entry of pages.values()) entry.boxes.sort((a, b) => a[1] - b[1]);
+  return [...pages.values()];
+}
+
 export interface SummaryBlock {
   id: string;
   type: "paragraph" | "definition" | "key_point" | "example" | "list" | "table" | "formula";

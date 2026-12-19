@@ -12,7 +12,7 @@ import {
   type Flashcard,
   type Citation,
   type ItemCitation,
-  pagesOf,
+  boxParam, pageTargets, pagesOf,
   type SummaryDetail,
   type QuizResult,
   type RevisionState,
@@ -254,14 +254,15 @@ function PageLinks({ citations, source }: { citations: ItemCitation[]; source: S
   if (pages.length === 0) return null;
   function open(page: number) {
     if (!source) return;
-    // The box of a cited block's passage on that page, if the summary has one.
-    const bbox = citations
+    // The cited blocks' passages on that page, if the summary has them.
+    const cited = citations
       .filter((c) => c.page === page)
       .flatMap((c) => source.blocks.get(c.block_id) ?? [])
-      .find((c) => c.page === page && c.bbox)?.bbox;
+      .filter((c) => c.page === page);
+    const boxes = pageTargets(cited)[0]?.boxes ?? [];
     router.push({
       pathname: "/pdf/[id]",
-      params: { id: source.documentId, page: String(page), ...(bbox ? { bbox: bbox.join(",") } : {}) },
+      params: { id: source.documentId, page: String(page), ...boxParam(boxes) },
     });
   }
   return (

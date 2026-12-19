@@ -16,13 +16,16 @@ pdfjs.GlobalWorkerOptions.workerSrc = new URL(
 
 export interface ViewerTarget {
   page: number;
-  bbox: Box | null;
+  /** Every cited passage of that page, from top to bottom. */
+  boxes: Box[];
   /** Changes on every click, so clicking the same citation again re-scrolls to it. */
   nonce: number;
 }
 
+const NO_BOXES: Box[] = [];
+
 /**
- * The course PDF, one page at a time, with the cited passage highlighted (spec §4.11).
+ * The course PDF, one page at a time, with the cited passages highlighted (spec §4.11).
  * Boxes come from the extraction in PDF points (top-left origin): on screen they are
  * only scaled by displayed width / page width.
  */
@@ -57,12 +60,13 @@ export function PdfViewer({
     return () => observer.disconnect();
   }, []);
 
-  const box = shown.page === page ? shown.bbox : null;
+  const boxes = shown.page === page ? shown.boxes : NO_BOXES;
   const scale = pointWidth && width ? width / pointWidth : 0;
 
   useEffect(() => {
-    if (box && scale) mark.current?.scrollIntoView({ block: "center", behavior: "smooth" });
-  }, [box, scale, shown.nonce]);
+    if (boxes.length && scale)
+      mark.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [boxes, scale, shown.nonce]);
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -108,20 +112,22 @@ export function PdfViewer({
                   loading={<div style={{ height: width * 1.3 }} />}
                   onLoadSuccess={(p) => setPointWidth(p.view[2] - p.view[0])}
                 />
-                {box && scale > 0 && (
-                  <div
-                    ref={mark}
-                    aria-hidden="true"
-                    data-testid="pdf-highlight"
-                    className="pointer-events-none absolute rounded-[2px] bg-highlight/55 mix-blend-multiply ring-1 ring-highlight motion-safe:animate-in motion-safe:fade-in"
-                    style={{
-                      left: box[0] * scale - 3,
-                      top: box[1] * scale - 3,
-                      width: (box[2] - box[0]) * scale + 6,
-                      height: (box[3] - box[1]) * scale + 6,
-                    }}
-                  />
-                )}
+                {scale > 0 &&
+                  boxes.map((box, i) => (
+                    <div
+                      key={box.join()}
+                      ref={i === 0 ? mark : undefined}
+                      aria-hidden="true"
+                      data-testid="pdf-highlight"
+                      className="pointer-events-none absolute rounded-[2px] bg-highlight/55 mix-blend-multiply ring-1 ring-highlight motion-safe:animate-in motion-safe:fade-in"
+                      style={{
+                        left: box[0] * scale - 3,
+                        top: box[1] * scale - 3,
+                        width: (box[2] - box[0]) * scale + 6,
+                        height: (box[3] - box[1]) * scale + 6,
+                      }}
+                    />
+                  ))}
               </div>
             )}
           </Document>

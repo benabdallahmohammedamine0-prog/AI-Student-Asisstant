@@ -20,7 +20,7 @@ import { errorText, fill } from "@/i18n/strings";
 import { apiGet, apiPost } from "@/lib/api";
 import { WEB_URL } from "@/lib/config";
 import { useSession } from "@/lib/session";
-import { type Lang, pageTargets, type SummaryBlock, type SummaryDetail } from "@/lib/types";
+import { type Lang, boxParam, pageTargets, type SummaryBlock, type SummaryDetail } from "@/lib/types";
 import { useLoad, usePoll } from "@/lib/use-poll";
 
 /**
@@ -134,7 +134,7 @@ function BlockView({
     >
       <View style={{ flexDirection: "row", gap: 6, flexWrap: "wrap" }}>
         <Pill label={fromCourse ? t.fromCourse : t.aiSupplement} tone={fromCourse ? "course" : "ai"} />
-        {targets.map(({ page, bbox }) => (
+        {targets.map(({ page, boxes }) => (
           <Pill
             key={page}
             label={fill(t.page, { n: page })}
@@ -143,7 +143,7 @@ function BlockView({
             onPress={() =>
               router.push({
                 pathname: "/pdf/[id]",
-                params: { id: documentId, page: String(page), ...(bbox ? { bbox: bbox.join(",") } : {}) },
+                params: { id: documentId, page: String(page), ...boxParam(boxes) },
               })
             }
           />

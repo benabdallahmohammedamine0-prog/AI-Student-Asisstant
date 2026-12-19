@@ -12,7 +12,8 @@ import { format } from "@/i18n/format";
 import { apiDelete, apiPatch, apiPost } from "@/lib/api";
 import {
   isGenerating,
-  type Citation,
+  type CitedPage,
+  citedPages,
   type SummaryBlock,
   type SummaryDetail,
   type SummarySection,
@@ -58,7 +59,7 @@ export function SummaryView({
     initial,
     isGenerating,
   );
-  const [target, setTarget] = useState<ViewerTarget>({ page: 1, bbox: null, nonce: 0 });
+  const [target, setTarget] = useState<ViewerTarget>({ page: 1, boxes: [], nonce: 0 });
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const [mobileViewer, setMobileViewer] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -67,15 +68,15 @@ export function SummaryView({
   const dir = directionOf(summary.language);
   const languageName = new Intl.DisplayNames([locale], { type: "language" }).of(summary.language);
 
-  function openCitation(key: string, citation: Pick<Citation, "page" | "bbox">) {
+  function openCitation(key: string, citation: Pick<CitedPage, "page" | "boxes">) {
     setActiveKey(key);
-    setTarget((prev) => ({ page: citation.page, bbox: citation.bbox, nonce: prev.nonce + 1 }));
+    setTarget((prev) => ({ page: citation.page, boxes: citation.boxes, nonce: prev.nonce + 1 }));
     setMobileViewer(true);
   }
 
   /** A page chip below the viewer: show the page, then scroll back up to the viewer. */
   function openPage(key: string, page: number) {
-    openCitation(key, { page, bbox: null });
+    openCitation(key, { page, boxes: [] });
     document.getElementById("pdf-viewer")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -201,7 +202,7 @@ export function SummaryView({
                         <CitationChip
                           label={format(t.citation, { n: gap.page })}
                           description={format(t.citationLabel, { n: gap.page })}
-                          onClick={() => openCitation(`gap-${i}`, { page: gap.page!, bbox: null })}
+                          onClick={() => openCitation(`gap-${i}`, { page: gap.page!, boxes: [] })}
                         />
                       )}
                       <span dir="auto">{gap.note}</span>
@@ -294,7 +295,7 @@ function SectionView({
   labels: Labels;
   summaryId: string;
   activeKey: string | null;
-  onCitation: (key: string, citation: Citation) => void;
+  onCitation: (key: string, citation: CitedPage) => void;
   onEdited: (block: SummaryBlock) => void;
 }) {
   return (
@@ -331,7 +332,7 @@ function BlockCard({
   labels: Labels;
   summaryId: string;
   activeKey: string | null;
-  onCitation: (key: string, citation: Citation) => void;
+  onCitation: (key: string, citation: CitedPage) => void;
   onEdited: (block: SummaryBlock) => void;
 }) {
   const [editing, setEditing] = useState(false);
@@ -382,15 +383,15 @@ function BlockCard({
           origin={block.origin}
           label={fromCourse ? labels.fromCourse : labels.aiSupplement}
         />
-        {block.citations.map((c, i) => {
-          const key = `${block.id}-${i}`;
+        {citedPages(block.citations).map((c) => {
+          const key = `${block.id}-${c.page}`;
           return (
             <CitationChip
               key={key}
               label={format(labels.citation, { n: c.page })}
               description={format(labels.citationLabel, { n: c.page })}
               active={activeKey === key}
-              title={c.quote}
+              title={c.quotes.join("\n")}
               onClick={() => onCitation(key, c)}
             />
           );

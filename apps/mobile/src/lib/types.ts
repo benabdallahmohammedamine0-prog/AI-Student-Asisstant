@@ -160,15 +160,21 @@ export const pagesOf = (citations: { page: number | null }[]) =>
     (a, b) => a - b,
   );
 
-/** One link per cited page, with the first passage box found on it. */
-export function pageTargets(citations: Citation[]): { page: number; bbox: number[] | null }[] {
-  const byPage = new Map<number, number[] | null>();
+/** One link per cited page, with the box of every passage cited on it, top to bottom. */
+export function pageTargets(citations: Citation[]): { page: number; boxes: number[][] }[] {
+  const byPage = new Map<number, number[][]>();
   for (const c of citations) {
     if (typeof c.page !== "number") continue;
-    if (!byPage.has(c.page) || (!byPage.get(c.page) && c.bbox)) byPage.set(c.page, c.bbox ?? null);
+    byPage.set(c.page, [...(byPage.get(c.page) ?? []), ...(c.bbox ? [c.bbox] : [])]);
   }
-  return [...byPage.entries()].sort((a, b) => a[0] - b[0]).map(([page, bbox]) => ({ page, bbox }));
+  return [...byPage.entries()]
+    .sort((a, b) => a[0] - b[0])
+    .map(([page, boxes]) => ({ page, boxes: boxes.sort((a, b) => a[1] - b[1]) }));
 }
+
+/** Boxes as a route param of the PDF screen ("l,t,r,b;l,t,r,b"), without repeats. */
+export const boxParam = (boxes: number[][]): { boxes?: string } =>
+  boxes.length ? { boxes: [...new Set(boxes.map((b) => b.join(",")))].join(";") } : {};
 
 export type TutorMode = "ask" | "simpler" | "example";
 

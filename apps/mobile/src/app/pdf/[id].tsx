@@ -32,23 +32,25 @@ const clamp = (z: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z));
 const imageWidth = (pixels: number) =>
   IMAGE_WIDTHS.find((w) => w >= pixels) ?? IMAGE_WIDTHS[IMAGE_WIDTHS.length - 1];
 
-/** "l,t,r,b" from the route params; null when absent or malformed. */
-function parseBox(raw: string | undefined): number[] | null {
-  const box = raw?.split(",").map(Number);
-  return box?.length === 4 && box.every(Number.isFinite) ? box : null;
+/** "l,t,r,b;l,t,r,b" from the route params; malformed boxes are left out. */
+function parseBoxes(raw: string | undefined): number[][] {
+  return (raw ?? "")
+    .split(";")
+    .map((box) => box.split(",").map(Number))
+    .filter((box) => box.length === 4 && box.every(Number.isFinite));
 }
 
 /**
- * The PDF, one page at a time, with the cited passage highlighted (spec §6.4). The server
+ * The PDF, one page at a time, with the cited passages highlighted (spec §6.4). The server
  * renders the page as an image, so the app needs no native PDF module; the box comes from
  * the same extraction as the page size, so it lines up at any width and zoom.
  */
 export default function PdfScreen() {
-  const params = useLocalSearchParams<{ id: string; page?: string; bbox?: string }>();
+  const params = useLocalSearchParams<{ id: string; page?: string; boxes?: string }>();
   const { t } = useSession();
   const id = params.id;
   const target = Math.max(1, Number(params.page) || 1);
-  const box = parseBox(params.bbox);
+  const boxes = parseBoxes(params.boxes);
 
   const [page, setPage] = useState(target);
   const [count, setCount] = useState<number | null>(null);
@@ -91,14 +93,15 @@ export default function PdfScreen() {
   const ready = shown?.page === page ? shown : null;
   const width = frame * zoom;
   const scale = ready ? width / ready.width : 0;
-  const mark = ready && box && page === target ? box : null;
+  const marks = ready && page === target ? boxes : [];
+  const first = marks[0]; // the highest one on the page
 
-  // Keep the highlighted passage in view, on arrival and after each zoom.
+  // Keep the first highlighted passage in view, on arrival and after each zoom.
   useEffect(() => {
-    if (!mark || !scale) return;
-    vertical.current?.scrollTo({ y: Math.max(0, mark[1] * scale - 120), animated: true });
-    horizontal.current?.scrollTo({ x: Math.max(0, mark[0] * scale - 24), animated: true });
-  }, [mark, scale]);
+    if (!first || !scale) return;
+    vertical.current?.scrollTo({ y: Math.max(0, first[1] * scale - 120), animated: true });
+    horizontal.current?.scrollTo({ x: Math.max(0, first[0] * scale - 24), animated: true });
+  }, [first, scale]);
 
   const pinchGesture = usePinchGesture({
     // Plain React state: the page is one image, re-rendering it per frame is cheap.
@@ -188,8 +191,9 @@ export default function PdfScreen() {
                   style={StyleSheet.absoluteFill}
                   accessibilityLabel={fill(t.pageOf, { n: page, total: count ?? page })}
                 />
-                {mark && (
+                {marks.map((mark) => (
                   <View
+                    key={mark.join()}
                     pointerEvents="none"
                     style={[
                       styles.mark,
@@ -201,7 +205,7 @@ export default function PdfScreen() {
                       },
                     ]}
                   />
-                )}
+                ))}
               </View>
             </GestureDetector>
           </ScrollView>

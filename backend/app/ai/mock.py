@@ -174,6 +174,8 @@ class MockAIProvider(AIProvider):
                 "text": sentence,
                 "citations": [{"chunk": label, "quote": _quote(body)}],
             }
+            # Often two passages of one page, as a real model cites them.
+            block["citations"].append({"chunk": label, "quote": " ".join(body.split()[-8:])})
             if kind == "definition" and ":" in sentence:
                 block["term"] = sentence.split(":", 1)[0][:80]
             return block

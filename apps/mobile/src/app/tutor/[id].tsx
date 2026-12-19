@@ -23,7 +23,7 @@ import {
   type Course,
   type DocumentSummary,
   type Lang,
-  pageTargets,
+  boxParam, pageTargets,
   type TutorBlock,
   type TutorMode,
   type TutorTurn,
@@ -263,7 +263,7 @@ function AnswerBlock({
     >
       <View style={{ flexDirection: "row", gap: 6, flexWrap: "wrap" }}>
         <Pill label={fromCourse ? t.fromCourse : t.aiSupplement} tone={fromCourse ? "course" : "ai"} />
-        {targets.map(({ page, bbox, pdf, file }) => (
+        {targets.map(({ page, boxes, pdf, file }) => (
           <Pill
             key={`${pdf}-${page}`}
             label={
@@ -276,7 +276,7 @@ function AnswerBlock({
             onPress={() =>
               router.push({
                 pathname: "/pdf/[id]",
-                params: { id: pdf, page: String(page), ...(bbox ? { bbox: bbox.join(",") } : {}) },
+                params: { id: pdf, page: String(page), ...boxParam(boxes) },
               })
             }
           />

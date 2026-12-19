@@ -21,7 +21,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { format } from "@/i18n/format";
 import { apiDelete, apiGet, apiPost } from "@/lib/api";
 import { POLL_MS } from "@/lib/library";
-import type { AIStatus, Citation } from "@/lib/summaries";
+import { type AIStatus, type CitedPage, citedPages } from "@/lib/summaries";
 import {
   isAnswering,
   shortFileName,
@@ -72,7 +72,7 @@ export function TutorChat({
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<AIStatus | null>(null);
   const [consent, setConsent] = useState(false);
-  const [target, setTarget] = useState<ViewerTarget>({ page: 1, bbox: null, nonce: 0 });
+  const [target, setTarget] = useState<ViewerTarget>({ page: 1, boxes: [], nonce: 0 });
   const [shownFile, setShownFile] = useState(files[0]?.id ?? null);
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const [mobileViewer, setMobileViewer] = useState(false);
@@ -141,10 +141,10 @@ export function TutorChat({
     else setError(summaryError(s, r.code));
   }
 
-  function openCitation(key: string, citation: Citation) {
+  function openCitation(key: string, citation: CitedPage) {
     setShownFile(citation.document_id ?? files[0]?.id ?? null);
     setActiveKey(key);
-    setTarget((prev) => ({ page: citation.page, bbox: citation.bbox, nonce: prev.nonce + 1 }));
+    setTarget((prev) => ({ page: citation.page, boxes: citation.boxes, nonce: prev.nonce + 1 }));
     setMobileViewer(true);
   }
 
@@ -368,7 +368,7 @@ function Answer({
   /** Set for a whole course: page chips then name their PDF. */
   files: TutorFile[] | null;
   activeKey: string | null;
-  onCitation: (key: string, citation: Citation) => void;
+  onCitation: (key: string, citation: CitedPage) => void;
   onRetry: () => void;
   onFollowUp: ((mode: TutorMode) => void) | null;
 }) {
@@ -426,8 +426,8 @@ function Answer({
                 origin={block.origin}
                 label={fromCourse ? s.fromCourse : s.aiSupplement}
               />
-              {block.citations.map((c, i) => {
-                const key = `${turn.id}-${block.id}-${i}`;
+              {citedPages(block.citations).map((c) => {
+                const key = `${turn.id}-${block.id}-${c.document_id}-${c.page}`;
                 const file = files?.find((f) => f.id === c.document_id);
                 return (
                   <CitationChip
@@ -443,7 +443,7 @@ function Answer({
                         : format(s.citationLabel, { n: c.page })
                     }
                     active={activeKey === key}
-                    title={c.quote}
+                    title={c.quotes.join("\n")}
                     onClick={() => onCitation(key, c)}
                   />
                 );
