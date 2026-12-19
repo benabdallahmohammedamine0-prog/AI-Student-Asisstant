@@ -17,8 +17,9 @@ npx expo start
 ```
 - Émulateur Android : l'API par défaut est `http://10.0.2.2:8000/api/v1`.
 - Simulateur iOS / Expo web : `http://localhost:8000/api/v1`.
-- Vrai téléphone (Expo Go, même Wi-Fi) : mettre l'adresse IP de l'ordinateur dans
-  `EXPO_PUBLIC_API_URL`, et lancer l'API avec `--host 0.0.0.0`.
+- Vrai téléphone (Expo Go, même Wi-Fi) : `.\scripts\demo.ps1 -Phone` à la racine du
+  projet, puis scanner le QR code. Le script trouve l'adresse du PC, ouvre l'API au réseau
+  local et règle `EXPO_PUBLIC_API_URL` : pas de `.env` à écrire.
 - Expo web (port 8081) : ajouter `http://localhost:8081` à `CORS_ORIGINS` de l'API.
 
 `EXPO_PUBLIC_*` est lisible par n'importe qui dans l'app : **aucune clé secrète ici**.

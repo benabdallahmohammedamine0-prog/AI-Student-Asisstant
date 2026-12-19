@@ -14,6 +14,12 @@
   (sur ce PC seulement). L'API accepte toujours cette adresse, donc on peut aussi
   lancer l'app à part avec "npx expo start --web" dans apps\mobile.
 
+.PARAMETER Phone
+  Pour essayer l'application sur un vrai téléphone, avec Expo Go et le même Wi-Fi.
+  Affiche un QR code à scanner. Sans tunnel ; Ctrl+C arrête tout.
+  Le PC devient joignable par les autres appareils du réseau : à utiliser chez toi,
+  pas sur un Wi-Fi public.
+
 .PARAMETER Local
   Sans tunnel : seulement http://localhost:3000 (pour essayer seul).
 
@@ -24,12 +30,15 @@
   .\scripts\demo.ps1
   .\scripts\demo.ps1 -Local -SkipBuild
   .\scripts\demo.ps1 -Local -Mobile
+  .\scripts\demo.ps1 -Phone
 #>
 param(
     [switch]$Local,
     [switch]$SkipBuild,
-    [switch]$Mobile
+    [switch]$Mobile,
+    [switch]$Phone
 )
+if ($Phone) { $Local = $true; $Mobile = $true }
 
 # Native tools (docker, npm, uv) write progress to stderr; Windows PowerShell 5.1 would
 # treat that as a fatal error under "Stop". Exit codes are checked one by one instead.
@@ -77,6 +86,11 @@ function Wait-Url($url, $seconds) {
 
 # --- 0. Vérifications ---------------------------------------------------------
 if (Test-Path $PidFile) {
+    # Left behind when the PC was shut down during a demo: nothing in it runs any more.
+    $alive = Get-Content $PidFile | Where-Object { Get-Process -Id ($_ -split " ", 2)[1] -ErrorAction SilentlyContinue }
+    if (-not $alive) { Remove-Item $PidFile -Force }
+}
+if (Test-Path $PidFile) {
     Write-Host "Une démo semble déjà lancée. Arrête-la d'abord : .\scripts\demo-stop.ps1" -ForegroundColor Red
     exit 1
 }
@@ -111,6 +125,20 @@ if (-not $Local -and -not (Get-Command cloudflared -ErrorAction SilentlyContinue
     exit 1
 }
 
+$ApiHost = "127.0.0.1"
+$PhoneIp = $null
+if ($Phone) {
+    # The network card that leads to the router: not Docker, WSL or a VPN.
+    $card = Get-NetIPConfiguration | Where-Object { $_.IPv4DefaultGateway -and $_.NetAdapter.Status -eq "Up" } |
+        Select-Object -First 1
+    if ($card) { $PhoneIp = @($card.IPv4Address)[0].IPAddress }
+    if (-not $PhoneIp) {
+        Write-Host "Pas de réseau : connecte ce PC au même Wi-Fi que le téléphone." -ForegroundColor Red
+        exit 1
+    }
+    $ApiHost = "0.0.0.0"
+}
+
 # --- 1. Services Docker ------------------------------------------------------------
 Write-Step "Services Docker (PostgreSQL, Redis, Mailpit)"
 Push-Location $Root
@@ -121,6 +149,7 @@ if ($composeOk -ne 0) { Stop-Demo "docker compose a échoué." }
 
 # --- 2. Tunnel -------------------------------------------------------------------
 $PublicUrl = "http://localhost:3000"
+if ($Phone) { $PublicUrl = "http://${PhoneIp}:3000" }
 if (-not $Local) {
     Write-Step "Tunnel Cloudflare (gratuit, sans compte)"
     Start-Logged "tunnel" "cloudflared" "tunnel --no-autoupdate --url http://localhost:3000" $Root | Out-Null
@@ -152,7 +181,7 @@ Pop-Location
 if ($migrateOk -ne 0) { Stop-Demo "Les migrations ont échoué." }
 
 Write-Step "API et worker"
-Start-Logged "api" "uv" "run uvicorn app.main:app --port 8000" $Backend | Out-Null
+Start-Logged "api" "uv" "run uvicorn app.main:app --host $ApiHost --port 8000" $Backend | Out-Null
 Start-Logged "worker" "uv" "run celery -A app.workers.celery_app worker -Q default,pdf,ai,render --pool=solo --loglevel=INFO -n demo@%h" $Backend | Out-Null
 
 # --- 4. Site web --------------------------------------------------------------------
@@ -168,7 +197,7 @@ if (-not $SkipBuild -or -not (Test-Path $buildId)) {
 Write-Step "Site web"
 Start-Logged "web" "npm.cmd" "run start --workspace apps/web -- -p 3000" $Root | Out-Null
 
-if ($Mobile) {
+if ($Mobile -and -not $Phone) {
     Write-Step "Application mobile (version navigateur)"
     # Its links (forgot password, open on the web) go to the same site as friends use.
     $env:EXPO_PUBLIC_WEB_URL = $PublicUrl
@@ -183,9 +212,39 @@ if ($Mobile) {
 Write-Step "Démarrage (l'API charge le modèle de recherche : jusqu'à 1 minute)"
 if (-not (Wait-Url "http://localhost:8000/api/v1/health" 180)) { Stop-Demo "L'API ne répond pas (voir .demo\api.err.log)." }
 if (-not (Wait-Url "http://localhost:3000/fr/login" 120)) { Stop-Demo "Le site ne répond pas (voir .demo\web.log)." }
-if ($Mobile -and -not (Wait-Url $MobileUrl 180)) { Stop-Demo "L'app mobile ne répond pas (voir .demo\mobile.log)." }
+if ($Mobile -and -not $Phone -and -not (Wait-Url $MobileUrl 180)) { Stop-Demo "L'app mobile ne répond pas (voir .demo\mobile.log)." }
 if (-not $Local) {
     if (-not (Wait-Url "$PublicUrl/fr/login" 60)) { Stop-Demo "Le tunnel ne répond pas (voir .demo\tunnel.err.log)." }
+}
+
+if ($Phone) {
+    if (-not (Wait-Url "http://${PhoneIp}:8000/api/v1/health" 20)) {
+        Stop-Demo "L'API ne répond pas sur $PhoneIp (pare-feu Windows ?)."
+    }
+    Write-Host ""
+    Write-Host "==========================================================" -ForegroundColor Green
+    Write-Host " Application sur ton téléphone" -ForegroundColor Green
+    Write-Host "   1. Téléphone et PC sur le même Wi-Fi ; Expo Go installé."
+    Write-Host "   2. Vérifie d'abord dans le navigateur du téléphone :"
+    Write-Host "      http://${PhoneIp}:8000/api/v1/health"
+    Write-Host "   3. Scanne le QR code ci-dessous (Android : dans Expo Go ; iPhone : appareil photo),"
+    Write-Host "      ou tape dans Expo Go : exp://${PhoneIp}:8081"
+    Write-Host "   Le site : $PublicUrl"
+    Write-Host "   Ctrl+C pour tout arrêter."
+    Write-Host "==========================================================" -ForegroundColor Green
+    $env:EXPO_PUBLIC_API_URL = "http://${PhoneIp}:8000/api/v1"
+    $env:EXPO_PUBLIC_WEB_URL = $PublicUrl
+    # Otherwise Expo may put the address of a VPN or of WSL in the QR code.
+    $env:REACT_NATIVE_PACKAGER_HOSTNAME = $PhoneIp
+    Push-Location $MobileApp
+    try {
+        npx.cmd expo start --go --lan --port 8081
+    } finally {
+        Pop-Location
+        Remove-Item Env:EXPO_PUBLIC_API_URL, Env:EXPO_PUBLIC_WEB_URL, Env:REACT_NATIVE_PACKAGER_HOSTNAME
+        & (Join-Path $PSScriptRoot "demo-stop.ps1")
+    }
+    exit 0
 }
 
 Write-Host ""
