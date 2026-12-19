@@ -7,6 +7,7 @@ what still does not compile. Only checked output reaches `visual_content`.
 """
 
 import json
+import logging
 import uuid
 from dataclasses import asdict
 from datetime import timedelta
@@ -25,6 +26,7 @@ from app.models.enums import SummaryStatus, VisualFormat, VisualKind
 from app.models.learning import Summary, VisualContent
 from app.models.operations import AIGenerationCache
 from app.models.user import User
+from app.render.browser import RenderUnavailable
 from app.render.mermaid import MermaidValidator
 from app.services.documents import NotFound
 from app.services.locks import Locks
@@ -35,6 +37,8 @@ from app.services.summaries import (
     _now,
     generations_used_today,
 )
+
+logger = logging.getLogger(__name__)
 
 STALE_AFTER = timedelta(minutes=20)
 RUNNING = (SummaryStatus.PENDING, SummaryStatus.RUNNING)
@@ -330,6 +334,14 @@ def run_visuals(
             db.commit()
         request = spec.build_request(content, language=language.value)
 
+        try:  # before the AI call: without Chromium its answer could not be checked
+            validator.check_ready()
+        except RenderUnavailable:
+            logger.exception("Chromium cannot start: diagrams cannot be checked")
+            with session_factory() as db:
+                fail_visuals(db, summary_id, "render_unavailable")
+            return "failed:render_unavailable"
+
         try:  # no database connection held during provider calls and compilation
             result = provider.generate(request)
         except AIProviderError as exc:
@@ -353,6 +365,9 @@ def run_visuals(
             )
         except spec.VisualsError as exc:
             output, error = None, exc.code
+        except RenderUnavailable:  # Chromium went away meanwhile: never cache this
+            logger.exception("Chromium cannot start: diagrams cannot be checked")
+            output, error = None, "render_unavailable"
 
         with session_factory() as db:
             for call, task in calls:  # every real call is logged, repairs included

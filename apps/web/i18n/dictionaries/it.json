@@ -310,6 +310,7 @@
       "too_many_attempts": "Troppe richieste. Riprova tra qualche minuto.",
       "ai_rate_limited": "Il servizio di IA è saturo (quota della modalità test raggiunta). Riprova più tardi.",
       "ai_unavailable": "Il servizio di IA non risponde. Riprova tra qualche minuto.",
+      "render_unavailable": "Il server non può disegnare gli schemi al momento. Riprova più tardi.",
       "ai_output_truncated": "Il riassunto era troppo lungo per essere completato. Scegli una lunghezza minore.",
       "ai_empty_output": "Il servizio di IA non ha restituito nulla. Riprova.",
       "ai_invalid_output": "L'IA ha restituito una risposta inutilizzabile. Riprova.",

@@ -14,6 +14,7 @@ from app.ai.base import AIProvider, GenerationResult
 from app.ai.mock import MockAIProvider
 from app.models.learning import VisualContent
 from app.models.operations import AIGenerationCache, AIUsageLog
+from app.render.browser import RenderUnavailable
 from app.services.locks import InMemoryLocks
 from app.services.visuals import run_visuals
 from tests.test_summaries import (
@@ -30,6 +31,9 @@ BAD = "flowchart TD\n  A[[[ --> "
 class FakeValidator:
     def __init__(self):
         self.seen: list[str] = []
+
+    def check_ready(self) -> None:
+        pass
 
     def validate(self, code: str) -> str | None:
         self.seen.append(code)
@@ -194,6 +198,36 @@ def test_failing_diagram_is_repaired(auth_client, ready_doc, session_factory, se
     tasks = sorted(db.scalars(select(AIUsageLog.task)).all())
     assert tasks == ["summary", "visuals", "visuals_repair"]
     assert auth_client.get("/api/v1/ai/status").json()["used_today"] == 2
+
+
+class NoChromium(FakeValidator):
+    """Chromium missing from the start, or only once the AI has answered."""
+
+    def __init__(self, at_start: bool):
+        super().__init__()
+        self.at_start = at_start
+
+    def check_ready(self) -> None:
+        if self.at_start:
+            raise RenderUnavailable("Executable doesn't exist")
+
+    def validate(self, code: str) -> str | None:
+        raise RenderUnavailable("Executable doesn't exist")
+
+
+@pytest.mark.parametrize(("at_start", "calls"), [(True, []), (False, ["visuals"])])
+def test_without_chromium_no_repair_is_paid_for_and_nothing_is_cached(
+    auth_client, ready_doc, session_factory, settings, db, at_start, calls
+):
+    sid = done_summary(auth_client, session_factory, settings, ready_doc)
+    auth_client.post(f"/api/v1/summaries/{sid}/visuals", json={})
+    provider = Scripted(GOOD, [])
+    outcome = run(session_factory, settings, sid, provider, NoChromium(at_start))
+    assert outcome == "failed:render_unavailable"
+    assert provider.calls == calls
+    state = auth_client.get(f"/api/v1/summaries/{sid}/visuals").json()
+    assert (state["status"], state["error_code"]) == ("failed", "render_unavailable")
+    assert db.scalar(select(AIGenerationCache).where(AIGenerationCache.task == "visuals")) is None
 
 
 def test_diagram_still_broken_after_two_repairs_is_never_shown(

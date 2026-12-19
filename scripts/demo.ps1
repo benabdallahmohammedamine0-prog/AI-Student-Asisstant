@@ -180,6 +180,13 @@ $migrateOk = $LASTEXITCODE
 Pop-Location
 if ($migrateOk -ne 0) { Stop-Demo "Les migrations ont échoué." }
 
+Write-Step "Chromium (export PDF et schémas ; ~300 Mo la première fois)"
+Push-Location $Backend
+uv run playwright install chromium
+$chromiumOk = $LASTEXITCODE
+Pop-Location
+if ($chromiumOk -ne 0) { Stop-Demo "Chromium n'a pas pu être installé (connexion internet ?)." }
+
 Write-Step "API et worker"
 Start-Logged "api" "uv" "run uvicorn app.main:app --host $ApiHost --port 8000" $Backend | Out-Null
 Start-Logged "worker" "uv" "run celery -A app.workers.celery_app worker -Q default,pdf,ai,render --pool=solo --loglevel=INFO -n demo@%h" $Backend | Out-Null

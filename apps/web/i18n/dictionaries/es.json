@@ -310,6 +310,7 @@
       "too_many_attempts": "Demasiadas solicitudes. Inténtalo de nuevo en unos minutos.",
       "ai_rate_limited": "El servicio de IA está saturado (cuota del modo de prueba alcanzada). Inténtalo más tarde.",
       "ai_unavailable": "El servicio de IA no responde. Inténtalo de nuevo en unos minutos.",
+      "render_unavailable": "El servidor no puede dibujar los esquemas por ahora. Inténtalo más tarde.",
       "ai_output_truncated": "El resumen era demasiado largo para terminarlo. Elige una extensión menor.",
       "ai_empty_output": "El servicio de IA no devolvió nada. Inténtalo de nuevo.",
       "ai_invalid_output": "La IA devolvió una respuesta inutilizable. Inténtalo de nuevo.",

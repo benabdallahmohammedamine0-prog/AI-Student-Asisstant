@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 from typing import Protocol
 
-from app.render.browser import RENDER_LOCK, offline_page
+from app.render.browser import RENDER_LOCK, RenderUnavailable, browser, offline_page
 
 VENDOR = Path(__file__).parent / "vendor"
 MERMAID_JS = VENDOR / "mermaid.min.js"
@@ -34,6 +34,10 @@ _RENDER = """async (code) => {
 
 
 class MermaidValidator(Protocol):
+    def check_ready(self) -> None:
+        """Raises RenderUnavailable when no diagram can be compiled at all."""
+        ...
+
     def validate(self, code: str) -> str | None:
         """None when the diagram compiles, else the compiler's error message."""
         ...
@@ -56,10 +60,16 @@ class PlaywrightMermaidValidator:
         self._page = page
         return page
 
+    def check_ready(self) -> None:
+        with RENDER_LOCK:
+            browser()
+
     def validate(self, code: str) -> str | None:
         with RENDER_LOCK:
             try:
                 return self._ready_page().evaluate(_RENDER, code)
+            except RenderUnavailable:
+                raise  # not the diagram's fault: no repair by the AI can help
             except Exception as exc:  # timeout or crash: start from a fresh page next time
                 if self._page is not None:
                     try:

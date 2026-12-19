@@ -310,6 +310,7 @@
       "too_many_attempts": "Zu viele Anfragen. Versuche es in ein paar Minuten erneut.",
       "ai_rate_limited": "Der KI-Dienst ist ausgelastet (Kontingent des Testmodus erreicht). Versuche es später erneut.",
       "ai_unavailable": "Der KI-Dienst antwortet nicht. Versuche es in ein paar Minuten erneut.",
+      "render_unavailable": "Der Server kann gerade keine Schaubilder zeichnen. Versuche es später erneut.",
       "ai_output_truncated": "Die Zusammenfassung war zu lang. Wähle eine kürzere Länge.",
       "ai_empty_output": "Der KI-Dienst hat nichts zurückgegeben. Versuche es erneut.",
       "ai_invalid_output": "Die KI hat eine unbrauchbare Antwort geliefert. Versuche es erneut.",

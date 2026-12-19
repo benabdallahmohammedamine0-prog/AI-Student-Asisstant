@@ -310,6 +310,7 @@
       "too_many_attempts": "Too many requests. Try again in a few minutes.",
       "ai_rate_limited": "The AI service is busy (test mode quota reached). Try again later.",
       "ai_unavailable": "The AI service is not responding. Try again in a few minutes.",
+      "render_unavailable": "The server cannot draw diagrams right now. Try again later.",
       "ai_output_truncated": "The summary was too long to finish. Choose a shorter length.",
       "ai_empty_output": "The AI service returned nothing. Try again.",
       "ai_invalid_output": "The AI returned an unusable answer. Try again.",

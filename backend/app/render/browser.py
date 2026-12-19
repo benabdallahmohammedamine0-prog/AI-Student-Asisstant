@@ -14,6 +14,10 @@ _playwright = None
 _browser = None
 
 
+class RenderUnavailable(RuntimeError):
+    """Chromium cannot start: nothing can be drawn, whatever the diagram or the summary."""
+
+
 def browser():
     """The shared browser, started on first use or after a crash. Call under RENDER_LOCK."""
     global _playwright, _browser
@@ -21,7 +25,10 @@ def browser():
 
     if _browser is None or not _browser.is_connected():
         _playwright = _playwright or sync_playwright().start()
-        _browser = _playwright.chromium.launch(headless=True)
+        try:
+            _browser = _playwright.chromium.launch(headless=True)
+        except Exception as exc:  # usually: `playwright install chromium` was never run
+            raise RenderUnavailable(str(exc)) from exc
     return _browser
 
 

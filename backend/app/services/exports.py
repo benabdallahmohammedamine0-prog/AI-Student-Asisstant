@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import io
 import json
+import logging
 import uuid
 from collections.abc import Callable
 from datetime import timedelta
@@ -24,6 +25,8 @@ from app.render.export_pdf import ExportDiagram, ExportInput
 from app.services.documents import NotFound
 from app.services.summaries import SummaryRefused, _now
 from app.storage.base import StorageProvider
+
+logger = logging.getLogger(__name__)
 
 STALE_AFTER = timedelta(minutes=10)
 ACTIVE = (JobStatus.QUEUED, JobStatus.RUNNING)
@@ -172,6 +175,7 @@ def run_export(
     try:
         pdf = render(data)  # no database connection held while Chromium works
     except Exception:
+        logger.exception("PDF export failed")
         with session_factory() as db:
             db.execute(
                 update(SummaryExport)
