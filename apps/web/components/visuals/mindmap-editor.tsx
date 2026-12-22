@@ -31,7 +31,11 @@ function at(tree: MindNode, path: string): MindNode {
     .reduce((node, i) => node.children[Number(i)], tree);
 }
 
-function update(tree: MindNode, path: string, change: (node: MindNode) => MindNode | null): MindNode {
+function update(
+  tree: MindNode,
+  path: string,
+  change: (node: MindNode) => MindNode | null,
+): MindNode {
   const walk = (node: MindNode, rest: number[]): MindNode | null => {
     if (rest.length === 0) return change(node);
     const [head, ...tail] = rest;
@@ -51,7 +55,12 @@ function layout(tree: MindNode, selected: string | null) {
   const place = (node: MindNode, path: string, depth: number): number => {
     const ys = node.children.map((child, i) => {
       const childPath = `${path}.${i}`;
-      edges.push({ id: `${path}-${childPath}`, source: path, target: childPath, type: "smoothstep" });
+      edges.push({
+        id: `${path}-${childPath}`,
+        source: path,
+        target: childPath,
+        type: "smoothstep",
+      });
       return place(child, childPath, depth + 1);
     });
     const y = ys.length ? (ys[0] + ys[ys.length - 1]) / 2 : row++ * Y_STEP;
@@ -98,7 +107,12 @@ export function MindMapEditor({
   function addChild() {
     if (total >= MAX_NODES || depth >= MAX_DEPTH) return;
     const index = current.children.length;
-    setTree((t) => update(t, selected, (n) => ({ ...n, children: [...n.children, { text: "…", children: [] }] })));
+    setTree((t) =>
+      update(t, selected, (n) => ({
+        ...n,
+        children: [...n.children, { text: "…", children: [] }],
+      })),
+    );
     setSelected(`${selected}.${index}`);
   }
 

@@ -71,7 +71,11 @@ async function Visuals({ dict, locale }: { dict: Dictionary; locale: LanguageCod
                       <p dir="auto" lang={v.language} className="truncate font-medium">
                         {v.title || (kind === "diagram" ? t.diagram : t.mindmap)}
                       </p>
-                      <p dir="auto" lang={v.language} className="mt-0.5 truncate text-sm text-muted-foreground">
+                      <p
+                        dir="auto"
+                        lang={v.language}
+                        className="mt-0.5 truncate text-sm text-muted-foreground"
+                      >
                         {v.summary_title}
                       </p>
                     </div>

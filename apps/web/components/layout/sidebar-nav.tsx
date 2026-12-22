@@ -38,7 +38,8 @@ export function SidebarNav({ dict, locale, quota, activeKey = "dashboard" }: Sid
                 )}
               </>
             );
-            const base = "flex h-9 items-center gap-3 rounded-md border border-transparent px-2.5 text-sm";
+            const base =
+              "flex h-9 items-center gap-3 rounded-md border border-transparent px-2.5 text-sm";
             return (
               <li key={key}>
                 {available ? (

@@ -8,10 +8,23 @@ import { cn } from "@/lib/utils";
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" aria-hidden="true" className={cn("size-8", className)}>
-      <rect x="4" y="3" width="24" height="26" rx="3" style={{ fill: "var(--card)", stroke: "var(--foreground)" }} strokeWidth="2" />
+      <rect
+        x="4"
+        y="3"
+        width="24"
+        height="26"
+        rx="3"
+        style={{ fill: "var(--card)", stroke: "var(--foreground)" }}
+        strokeWidth="2"
+      />
       <path d="M10 4v24" style={{ stroke: "var(--margin)" }} strokeWidth="1.6" />
       <rect x="12.5" y="9.5" width="12" height="5" rx="1" style={{ fill: "var(--highlight)" }} />
-      <path d="M13.5 12h10M13.5 18h10M13.5 23h6.5" style={{ stroke: "var(--primary)" }} strokeWidth="2" strokeLinecap="round" />
+      <path
+        d="M13.5 12h10M13.5 18h10M13.5 23h6.5"
+        style={{ stroke: "var(--primary)" }}
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }

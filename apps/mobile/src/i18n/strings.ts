@@ -115,7 +115,7 @@ const fr = {
   todayNone: "Aucune carte à réviser aujourd'hui.",
   todayMore: "Encore {n} carte(s) après cette série.",
   schedulePersonal: "Ton calendrier est adapté à ta mémoire, d'après tes révisions passées.",
-  scheduleAverage: "Ton calendrier suit pour l'instant des réglages moyens. Encore {n} révisions, faites un autre jour que la précédente, et il pourra s'adapter à ta mémoire.",
+  scheduleAverage: "Ton calendrier suit pour l'instant des réglages moyens. Après encore {n} révisions (chaque carte compte au plus une fois par jour), il pourra s'adapter à ta mémoire.",
   cardCourse: "Cours : {title}",
   unitMin: "{n} min",
   unitHour: "{n} h",

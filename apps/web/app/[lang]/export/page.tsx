@@ -73,7 +73,11 @@ async function Exports({ dict, locale }: { dict: Dictionary; locale: LanguageCod
             </p>
           </div>
           {item.status === "succeeded" && (
-            <a href={exportFileUrl(item.id)} download className={cn(buttonVariants({ size: "sm" }))}>
+            <a
+              href={exportFileUrl(item.id)}
+              download
+              className={cn(buttonVariants({ size: "sm" }))}
+            >
               <Download aria-hidden="true" />
               {item.page_count ? format(t.downloadPages, { n: item.page_count }) : t.download}
             </a>

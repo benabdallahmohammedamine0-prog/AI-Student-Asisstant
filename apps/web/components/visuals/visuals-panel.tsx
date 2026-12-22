@@ -43,8 +43,18 @@ export function VisualsPanel({
   describeError: (code: string | null | undefined) => string;
 }) {
   const t = dict.visuals;
-  const empty: VisualsState = { summary_id: summaryId, status: null, error_code: null, items: [], hidden: 0 };
-  const [state, setState] = usePoll<VisualsState>(`/summaries/${summaryId}/visuals`, empty, generating);
+  const empty: VisualsState = {
+    summary_id: summaryId,
+    status: null,
+    error_code: null,
+    items: [],
+    hidden: 0,
+  };
+  const [state, setState] = usePoll<VisualsState>(
+    `/summaries/${summaryId}/visuals`,
+    empty,
+    generating,
+  );
   const [loaded, setLoaded] = useState(false);
   const [status, setStatus] = useState<AIStatus | null>(null);
   const [consent, setConsent] = useState(false);
@@ -99,7 +109,9 @@ export function VisualsPanel({
         <p className="max-w-[70ch] text-sm text-muted-foreground">{t.intro}</p>
       </header>
 
-      {!loaded && <LoaderCircle className="size-5 animate-spin text-muted-foreground" aria-hidden="true" />}
+      {!loaded && (
+        <LoaderCircle className="size-5 animate-spin text-muted-foreground" aria-hidden="true" />
+      )}
 
       {loaded && state.status === null && (
         <div className="flex flex-col items-start gap-3">
@@ -149,7 +161,11 @@ export function VisualsPanel({
           </Button>
         </div>
       )}
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
 
       {state.status === "done" && (
         <>
@@ -290,7 +306,11 @@ function MindMapCard({
           <MindMapView tree={visual.tree!} label={visual.title || t.mindmap} />
         </div>
       )}
-      {note && <p aria-live="polite" className="text-xs text-muted-foreground">{note}</p>}
+      {note && (
+        <p aria-live="polite" className="text-xs text-muted-foreground">
+          {note}
+        </p>
+      )}
       <Pages visual={visual} labels={dict} onPage={onPage} />
     </figure>
   );
